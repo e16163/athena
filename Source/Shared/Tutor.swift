@@ -192,7 +192,9 @@ func readPicture(_ bytes:Data)throws->String {
             // Greedy with no repetition penalty scored best and stopped the second-guessing
             // loops (Tests/AppEval). Only Retry samples, so it can give a different answer.
             session=ChatSession(container,instructions:rules,history:history,generateParameters:.init(
-                maxTokens:limit,temperature:varied ? 0.6 : 0,topP:varied ? 0.9 : 1))
+                maxTokens:limit,temperature:varied ? 0.6 : 0,topP:varied ? 0.9 : 1),
+                // Qwen3.5 reasons aloud unless told not to. Other templates ignore this.
+                additionalContext:["enable_thinking":false])
         }
         cache=nil
         var picture:UserInput.Image?

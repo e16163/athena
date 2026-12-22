@@ -1,0 +1,101 @@
+[
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "Write a polite email asking my professor for a two day extension on an essay."
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "Give me a 3 day beginner workout plan."
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "Write a short scary story in about 100 words."
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "Compare renting vs buying a home. Keep it short."
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "My friend is ignoring me and I feel bad. What should I do?"
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "Explain how a car engine works to a 10 year old."
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "Summarize this in one sentence: Honeybees tell nestmates where food is by dancing. The angle of the dance shows direction relative to the sun, and its length shows distance."
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "Write a haiku about winter."
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "Give me 5 name ideas for a coffee shop."
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "Plan a cheap birthday party for 10 people."
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "What are the pros and cons of electric cars?"
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "Help me prepare for a job interview at a grocery store.",
+   "Ask me one practice question."
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "Rewrite this to sound professional: hey cant make it tmrw, somethin came up"
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{12,}",
+  "turns": [
+   "Tell me about the French Revolution in a short paragraph."
+  ]
+ }
+]

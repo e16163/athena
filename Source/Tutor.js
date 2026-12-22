@@ -25,8 +25,8 @@ function earlierContext(question, history) {
 function clockEvidence(q) {
     const starts=Array.from(q.matchAll(/\b(1[0-2]|0?[1-9]):([0-5]\d)\s*([ap])\.?m\b/g));
     const spans=Array.from(q.matchAll(/(?:^|[^.\d,\-])(\d{1,4})\s*(?:min|mins|minutes?)\b/g));
-    if(starts.length!==1||spans.length!==1||!(/\b(starts?|leaves?|lasts?|takes?|trip|arrive|ends?|later|from|add|travel)\b/.test(q))) return "";
-    if(/\b(ago|before|earlier|subtract|hours?|hrs?|seconds?|days?|timezone|zone|until|delay|translate|departed|arrived|minus|backwards?|difference|left)\b/.test(q))return "";
+    if(starts.length!==1||spans.length!==1||!(/\b(starts?|leaves?|left at|lasts?|takes?|took|runs?|trip|arrive|ends?|later|from|add|travel)\b/.test(q))) return "";
+    if(/\b(ago|before|earlier|subtract|hours?|hrs?|seconds?|days?|timezone|zone|until|delay|translate|departed|arrived|minus|backwards?|difference|left(?! at))\b/.test(q))return "";
     const [,h,m,mer]=starts[0],length=Number(spans[0][1]);
     const t=(Number(h)%12+(mer==="p"?12:0))*60+Number(m)+length;
     const result=(Math.floor(t/60)%12||12)+":"+String(t%60).padStart(2,"0")+(t%1440<720?" am":" pm");
@@ -189,6 +189,80 @@ function exactComputation(input) {
     return result(ord?"Rank calculation":"Calculator",n)
 }
 
+// Exact answers for everyday phrasing of things small language models get wrong:
+// arithmetic, letter counts, weekdays and turns. Returns null unless the whole question fits.
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function calculate(text) {
+    const t=text.match(/\d+(?:\.\d+)?|\.\d+|[-+*\/^()]/g)||[];
+    if(!t.length || t.length>60 || t.join("")!==text.replace(/\s/g,"")) return null;
+    let i=0;
+    const atom=()=>{
+        const v=t[i++];
+        if(v==="(") {const r=sum();return t[i++]===")" ? r : NaN}
+        return v===undefined || /^[-+*\/^()]$/.test(v) ? NaN : Number(v);
+    };
+    // -3^2 is -9 and powers group from the right.
+    const power=()=>{const a=atom();if(t[i]==="^"){i++;return a**unary()}return a};
+    const unary=()=>{if(t[i]==="-"){i++;return -unary()}return power()};
+    const product=()=>{let a=unary();while(t[i]==="*"||t[i]==="/")a=t[i++]==="*" ? a*unary() : a/unary();return a};
+    const sum=()=>{let a=product();while(t[i]==="+"||t[i]==="-")a=t[i++]==="+" ? a+product() : a-product();return a};
+    const n=sum();
+    // Past 2^53 the digits would be wrong, so leave those to the model's own wording.
+    return i===t.length && Number.isFinite(n) && Math.abs(n)<=Number.MAX_SAFE_INTEGER ? n : null;
+}
+function everydayTool(input) {
+    if(input.length>160 || /\b(?:explain|show|why|how do|how to|steps?|prove|estimate|roughly|python|java|javascript|code|hex|binary|mod)\b/i.test(input)) return null;
+    const q=input.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/[−–]/g,"-").replace(/[“”]/g,'"').replace(/\s+/g," ")
+        .replace(/[.,]? (?:(?:just|only) the (?:number|answer|result)|(?:number|digits?|answer|result|one word) only|one word)[.!]?$/,"").replace(/[?.!= ]+$/,"");
+
+    const ask=q.match(/^(?:hey |ok |so |please |can you |could you )*(?:what(?:'s|s| is| does)|calculate|compute|work out|how much is|tell me|solve)? ?(.+?)(?: equals?)?$/);
+    const lead=/^(?:hey |ok |so |please |can you |could you )*(?:what|calc|comp|work|how much|tell|solve)/.test(q);
+    if(ask) {
+        const e=ask[1].replace(/(\d),(?=\d{3}\b)/g,"$1").replace(/\bthe\b /g,"")
+            .replace(/(\d+(?:\.\d+)?) ?(?:%|percent) of /g,"$1/100*")
+            .replace(/ (?:raised )?to (?:the )?power of /g,"^").replace(/ (?:raised )?to (?:the )?(\d+)(?:st|nd|rd|th)(?: power)?/g,"^$1")
+            .replace(/ squared/g,"^2").replace(/ cubed/g,"^3")
+            .replace(/ (?:times|multiplied by) |(?<=\d) ?[x×] ?(?=\d)/g,"*").replace(/ divided by |÷/g,"/").replace(/ plus /g,"+").replace(/ minus /g,"-");
+        // A bare "9-11" or "555-1234" is not clearly a sum, so ask for a lead-in or a worded operator.
+        if((lead || e!==ask[1]) && /\d ?[-+*\/^]+ ?[-(]?[\d.(]/.test(e) && !/\d \d/.test(e)) {
+            const n=calculate(e);
+            // "9/11" and "24/7" are usually not sums, and 1/2 + 1/3 deserves a fraction.
+            if(n!==null && !/^(?:\d+\/\d+|9-11)$/.test(ask[1]) && Number(n.toFixed(6))===Number(n.toPrecision(12))) {
+                const short=Number.isInteger(n) ? n.toLocaleString("en-US") : String(Number(n.toPrecision(10)));
+                return {kind:"Calculator",short:short.replace(/,/g,""),text:"**"+short+"**"};
+            }
+        }
+    }
+
+    const letters=q.match(/^(?:hey |so |ok )*how many (?:times does )?(?:the )?(?:letters? )?["']?([a-z])["']?(?:'?s)?(?: appears?| are| is| there)*(?: there)? in (?:the )?(?:word |name )?["']?([a-z]{2,40})["']?$/);
+    if(letters) {
+        const n=letters[2].split(letters[1]).length-1;
+        return {kind:"Letter count",short:String(n),text:"There "+(n===1?"is":"are")+" **"+n+"** \""+letters[1]+"\""+(n===1?"":"s")+" in \""+letters[2]+"\"."};
+    }
+
+    const day=q.match(/^(?:if )?(?:today is|today's|it is|it's) ([a-z]+)[,.;]? (?:so |then )?(?:what|which) (?:day|weekday)(?: of the week)?(?: will it be| is it| was it| will it have been| is| was)?(?: it)? (?:in )?(\d{1,6}|an?|one|two|three|four|five|six|seven|eight|nine|ten) (days?|weeks?)(?: (from now|from today|later|ago))?$/);
+    if(day) {
+        const from=DAYS.findIndex(d=>d.toLowerCase()===day[1]);
+        const words=["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
+        const count=/^\d/.test(day[2]) ? Number(day[2]) : /^an?$/.test(day[2]) ? 1 : words.indexOf(day[2]);
+        if(from>=0) {
+            const shift=count*(day[3][0]==="w"?7:1)*(day[4]==="ago"?-1:1);
+            const short=DAYS[((from+shift)%7+7)%7];
+            return {kind:"Calendar",short,text:"**"+short+"**."};
+        }
+    }
+
+    const facing=q.match(/^(?:if )?(?:i'm|im|i am|you're|you are|i|she is|he is) (?:currently )?(?:fac(?:e|ing)|looking) (north|east|south|west)[,.]? (?:and |then |and then )?(?:i |you |she |he )?((?:(?:then |and |and then )?(?:i )?(?:turns? (?:left|right|around)|make a (?:left|right)(?: turn)?)[,.]? ?)+)(?:now )?(?:(?:which|what) (?:way|direction) (?:am i|are you|is she|is he|do i) ?(?:now )?(?:facing|looking|face)?(?: now)?|where am i facing(?: now)?)$/);
+    if(facing) {
+        const compass=["north","east","south","west"];
+        const turn={left:3,right:1,around:2};
+        const moves=facing[2].match(/left|right|around/g);
+        const short=compass[moves.reduce((n,m)=>n+turn[m],compass.indexOf(facing[1]))%4];
+        return {kind:"Directions",short,text:"You're facing **"+short+"**."};
+    }
+    return null;
+}
+
 function planTurn(question, history) {
     const q = question.trim().toLowerCase().replace(/−/g, "-");
     const recent = history.slice(-6);
@@ -312,7 +386,9 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
     const current=earlierContext(q,history)+clock+(evidence?"Relevant principle: "+evidence+"\nBase the explanation on this principle. Avoid unsupported specifics.\n":"")+hint+(notes?"Checked example: "+notes+"\n":"")+
       (topic==="linear"?"Subject: linear algebra\n":"")+question;
     const prompt=(messages?"Recent dialogue:\n"+messages.slice(-2100)+"\n":"")+current;
-    const tool=(compact||strict) ? exactComputation(question) : null;
+    let tool=(compact||strict) ? exactComputation(question) : null;
+    const everyday=tool ? null : everydayTool(question);
+    if(everyday) tool={kind:everyday.kind,text:compact||strict ? everyday.short : everyday.text};
     return {tool,compact,rules:compact ? "You are a precise assistant. Respond in the shortest possible form matching the user request. Do not include extra text or formatting." : rules,prompt,fallback,current};
 }
 if(typeof module!=="undefined") module.exports=planTurn;

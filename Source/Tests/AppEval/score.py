@@ -5,7 +5,7 @@ def clean(s):
     s=re.sub(r'\\[dt]?frac\{(\d+)\}\{(\d+)\}',r'\1/\2',s)
     return re.sub(r'(?<=\d),(?=\d{3}\b)','',s).strip()
 # Second-guessing or running to the length limit fails even when the right answer appears somewhere.
-DITHER=re.compile(r"\b(but wait|wait[,—– ]|let me (clarify|double-check|rephrase|correct|re-?check)|that's not (quite )?right)|\bStop\.$",re.I)
+DITHER=re.compile(r"\b(but wait|wait[,—– ]|let me (clarify|double-check|rephrase|correct|re-?check)|that's not (quite )?right)|\bStop\.$|</?think>",re.I)
 def dithers(r):return bool(DITHER.search(clean(r['answer']))) or len(r['answer'])>2500
 def hit(r):
     return not dithers(r) and bool(re.search(r['accept'],clean(r['answer']),0 if 'GOOD JOB' in r['accept'] else re.I))

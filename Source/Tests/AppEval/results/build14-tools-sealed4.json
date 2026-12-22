@@ -1,0 +1,669 @@
+[
+ {
+  "answer": "The capital of Spain is Madrid.",
+  "totalMS": 708,
+  "turns": [
+   "capital of spain"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 635,
+  "accept": "(madrid)",
+  "cat": "know"
+ },
+ {
+  "answer": "The Moon landing happened in 1969.",
+  "totalMS": 150,
+  "turns": [
+   "what year was the moon landing"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 43,
+  "accept": "(1969)",
+  "cat": "know"
+ },
+ {
+  "answer": "The planet farthest from the Sun is Neptune.",
+  "totalMS": 142,
+  "turns": [
+   "which planet is farthest from the sun"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 44,
+  "accept": "(neptune)",
+  "cat": "know"
+ },
+ {
+  "answer": "The largest internal organ in the human body is the liver. It's the largest solid organ and plays a crucial role in metabolism, detoxification, and the production of biochemicals like those that help the blood coagulate.",
+  "totalMS": 466,
+  "turns": [
+   "largest internal organ?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 44,
+  "accept": "(liver)",
+  "cat": "know"
+ },
+ {
+  "answer": "The painting *Starry Night* was painted by Vincent van Gogh.",
+  "totalMS": 188,
+  "turns": [
+   "who painted starry night"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 46,
+  "accept": "(van gogh)",
+  "cat": "know"
+ },
+ {
+  "answer": "The main ingredient in guacamole is avocado.",
+  "totalMS": 144,
+  "turns": [
+   "what's the main ingredient in guacamole"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 47,
+  "accept": "(avocado)",
+  "cat": "know"
+ },
+ {
+  "answer": "*Hamlet* was written by William Shakespeare, one of the most famous playwrights in English literature.",
+  "totalMS": 245,
+  "turns": [
+   "who wrote hamlet"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 47,
+  "accept": "(shakespeare)",
+  "cat": "know"
+ },
+ {
+  "answer": "You breathe in oxygen and breathe out carbon dioxide. So, the gas you breathe out more of than you breathe in is **carbon dioxide**.",
+  "totalMS": 321,
+  "turns": [
+   "what gas do we breathe out more of than we breathe in"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 50,
+  "accept": "(co2|co₂|carbon dioxide)",
+  "cat": "know"
+ },
+ {
+  "answer": "The largest country by area is Russia, which spans approximately 17.1 million square kilometers (6.6 million square miles).",
+  "totalMS": 303,
+  "turns": [
+   "biggest country by area"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 48,
+  "accept": "^(?!.*canada.*russia).*russia",
+  "cat": "know"
+ },
+ {
+  "answer": "The Emancipation Proclamation was issued by President Abraham Lincoln.",
+  "totalMS": 176,
+  "turns": [
+   "which president issued the emancipation proclamation"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 49,
+  "accept": "(lincoln)",
+  "cat": "know"
+ },
+ {
+  "answer": "The molecule that carries genetic information is DNA, which stands for deoxyribonucleic acid. It contains the instructions for the development, growth, and reproduction of all living organisms.",
+  "totalMS": 400,
+  "turns": [
+   "what molecule carries genetic information"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 49,
+  "accept": "(dna|deoxyribo)",
+  "cat": "know"
+ },
+ {
+  "answer": "The tallest mountain in Africa is Mount Kilimanjaro, which stands at 5,885 meters (19,341 feet) above sea level. It is located in Tanzania and is the highest mountain in Africa, though it's not the tallest in the world.",
+  "totalMS": 599,
+  "turns": [
+   "tallest mountain in africa"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 49,
+  "accept": "(kilimanjaro)",
+  "cat": "know"
+ },
+ {
+  "answer": "E=mc² was formulated by Albert Einstein, a renowned physicist. He introduced this equation in his 1905 paper on special relativity, which revolutionized our understanding of space, time, and energy.",
+  "totalMS": 471,
+  "turns": [
+   "who came up with e=mc^2"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 49,
+  "accept": "(einstein)",
+  "cat": "know"
+ },
+ {
+  "answer": "The instrument that usually has 88 keys is the piano.",
+  "totalMS": 178,
+  "turns": [
+   "which instrument usually has 88 keys"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 50,
+  "accept": "(piano|88)",
+  "cat": "know"
+ },
+ {
+  "answer": "**768**",
+  "totalMS": 7,
+  "turns": [
+   "whats 32 times 24"
+  ],
+  "label": "Calculator · local",
+  "firstMS": 0,
+  "accept": "\\b768\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "**45**",
+  "totalMS": 0,
+  "turns": [
+   "What's 18% of 250?"
+  ],
+  "label": "Calculator · local",
+  "firstMS": 0,
+  "accept": "\\b(45)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "**1,296**",
+  "totalMS": 0,
+  "turns": [
+   "6 to the 4th power"
+  ],
+  "label": "Calculator · local",
+  "firstMS": 0,
+  "accept": "\\b1,?296\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "To find the sale price of the shoes, first calculate 25% off of $88.\n\n25% of $88 is:\n\n$$\n0.25 \\times 88 = 22\n$$\n\nNow subtract that from the original price:\n\n$$\n88 - 22 = 66\n$$\n\nSo, the sale price is $66.",
+  "totalMS": 843,
+  "turns": [
+   "Shoes are $88 and 25% off. What's the sale price?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 54,
+  "accept": "\\b(\\$?66)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "6:20 pm plus 105 minutes.  \n105 minutes = 1 hour 45 minutes.  \n6:20 pm + 1 hour = 7:20 pm.  \n7:20 pm + 45 minutes = 7:20 pm.  \nSo, the flight lands at 7:20 pm.",
+  "totalMS": 819,
+  "turns": [
+   "My flight leaves at 6:20 pm and takes 105 minutes. When does it land, same time zone?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 77,
+  "accept": "(8:05|8\\.05)",
+  "cat": "math"
+ },
+ {
+  "answer": "Let’s say Kim is $ x $ years old.  \nSince Leo is 6 years older than Kim, Leo is $ x + 6 $ years old.  \n\nTogether, they are 34 years old:  \n$$ x + (x + 6) = 34 $$\n\nSimplify:  \n$$ 2x + 6 = 34 $$\n\nSubtract 6 from both sides:  \n$$ 2x = 28 $$\n\nDivide by 2:  \n$$ x = 14 $$\n\nSo, Kim is 14 years old. ✅",
+  "totalMS": 1220,
+  "turns": [
+   "Leo is 6 years older than Kim. Together they are 34. How old is Kim?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 59,
+  "accept": "\\b(14)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "Sure! Let's add 1/3 and 1/4.\n\nTo add them, find a common denominator. The least common denominator for 3 and 4 is 12.\n\nSo:\n1/3 = 4/12  \n1/4 = 3/12\n\nNow add:\n4/12 + 3/12 = 7/12\n\nSo, 1/3 + 1/4 = 7/12.",
+  "totalMS": 985,
+  "turns": [
+   "what is 1/3 + 1/4"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 52,
+  "accept": "(7/12)",
+  "cat": "math"
+ },
+ {
+  "answer": "Two dice are rolled. What's the chance the sum is 10?  \nThere are 36 possible outcomes when two dice are rolled.  \nThe combinations that sum to 10 are: (4,6), (5,5), (6,4).  \nSo, there are 3 favorable outcomes.  \nThe probability is 3/36 = 1/12.  \nSo, the chance is 1/12.",
+  "totalMS": 948,
+  "turns": [
+   "Two dice are rolled. What's the chance the sum is 10?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 56,
+  "accept": "(1/12|8\\.3|0\\.083)",
+  "cat": "math"
+ },
+ {
+  "answer": "To arrange 6 books on a shelf, you're asking for the number of ways to arrange 6 distinct items in a row.\n\nThe number of ways to arrange 6 distinct books is:\n\n$$\n6! = 6 \\times 5 \\times 4 \\times 3 \\times 2 \\times 1 = 720\n$$\n\nSo, there are **720 ways** to arrange 6 books on a shelf.\n\nLet me know if you'd like to know how many ways to arrange a smaller group of books!",
+  "totalMS": 1128,
+  "turns": [
+   "how many ways can you arrange 6 books on a shelf"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 55,
+  "accept": "\\b(720)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "The derivative of $ 4x^2 + 5x - 7 $ is found by differentiating each term separately.\n\n- The derivative of $ 4x^2 $ is $ 4 \\cdot 2x = 8x $.\n- The derivative of $ 5x $ is $ 5 $.\n- The derivative of $ -7 $ is $ 0 $, since it's a constant.\n\nSo, the derivative is $ 8x + 5 $.",
+  "totalMS": 1060,
+  "turns": [
+   "derivative of 4x^2 + 5x - 7"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 56,
+  "accept": "(8x ?\\+ ?5|5 ?\\+ ?8x)",
+  "cat": "math"
+ },
+ {
+  "answer": "Using the Pythagorean theorem:  \n$$\nc = \\sqrt{8^2 + 15^2} = \\sqrt{64 + 225} = \\sqrt{289} = 17\n$$  \nSo, the hypotenuse is **17**.",
+  "totalMS": 671,
+  "turns": [
+   "hypotenuse of a right triangle with legs 8 and 15"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 58,
+  "accept": "\\b(17)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "If 4 tickets cost $72, then the cost per ticket is $72 ÷ 4 = $18.  \n\nTo find the cost of 3 tickets:  \n3 × $18 = $54.  \n\nSo, 3 tickets cost $54.",
+  "totalMS": 618,
+  "turns": [
+   "If 4 tickets cost $72, how much do 3 cost?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 57,
+  "accept": "\\b(54)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "$x^2 - 25 = 0$  \nAdd 25 to both sides:  \n$x^2 = 25$  \nTake the square root of both sides:  \n$x = \\pm 5$  \n\nSo the solutions are $x = 5$ and $x = -5$.",
+  "totalMS": 664,
+  "turns": [
+   "solve x^2 - 25 = 0"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 53,
+  "accept": "(-5.*5|5.*-5|± ?5|\\\\pm ?5)",
+  "cat": "math"
+ },
+ {
+  "answer": "If a recipe for 4 people needs 8 eggs, then for 10 people, you would need:\n\n$$\n\\frac{8 \\text{ eggs}}{4 \\text{ people}} \\times 10 \\text{ people} = 20 \\text{ eggs}\n$$\n\nSo, 20 eggs are needed for 10 people.",
+  "totalMS": 787,
+  "turns": [
+   "A recipe for 4 people needs 8 eggs. How many eggs for 10 people?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 64,
+  "accept": "\\b(20)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "You're facing **east**.",
+  "totalMS": 0,
+  "turns": [
+   "I'm facing north and turn right. Which way am I facing?"
+  ],
+  "label": "Directions · local",
+  "firstMS": 0,
+  "accept": "(east)",
+  "cat": "logic"
+ },
+ {
+  "answer": "You are facing north. You turn right, so you are now facing east. Then you turn right again, so you are facing south. You are facing south.",
+  "totalMS": 372,
+  "turns": [
+   "I am facing north. I turn right, then right again. Which direction am I facing?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 57,
+  "accept": "(south)",
+  "cat": "logic"
+ },
+ {
+  "answer": "You are in first place.",
+  "totalMS": 118,
+  "turns": [
+   "In a race, you overtake the runner in second place. What position are you in?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 57,
+  "accept": "(second|2nd)",
+  "cat": "logic"
+ },
+ {
+  "answer": "**Saturday**.",
+  "totalMS": 0,
+  "turns": [
+   "If today is Wednesday, what day will it be in 10 days?"
+  ],
+  "label": "Calendar · local",
+  "firstMS": 0,
+  "accept": "(saturday)",
+  "cat": "logic"
+ },
+ {
+  "answer": "There are **3** \"e\"s in \"excellent\".",
+  "totalMS": 0,
+  "turns": [
+   "how many e's are in excellent"
+  ],
+  "label": "Letter count · local",
+  "firstMS": 0,
+  "accept": "(\\b3\\b|three)",
+  "cat": "logic"
+ },
+ {
+  "answer": "All but 11 are sold, so the number of pies left is 20 - 11 = 9.  \n9 pies are left.",
+  "totalMS": 371,
+  "turns": [
+   "A baker has 20 pies. All but 11 are sold. How many pies are left?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 64,
+  "accept": "(\\b11\\b|eleven)",
+  "cat": "logic"
+ },
+ {
+  "answer": "Your dad's sister is your maternal aunt.",
+  "totalMS": 142,
+  "turns": [
+   "My dad's sister is my what?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 53,
+  "accept": "(aunt)",
+  "cat": "logic"
+ },
+ {
+  "answer": "No, Rex cannot be said to be a poodle. While every poodle is a dog, that doesn't mean every dog is a poodle. Rex is a dog, but not necessarily a poodle.",
+  "totalMS": 467,
+  "turns": [
+   "Every poodle is a dog. Rex is a dog. Must Rex be a poodle?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 57,
+  "accept": "(no\\b|not)",
+  "cat": "logic"
+ },
+ {
+  "answer": "Let's break it down:  \nPriya is shorter than Omar.  \nOmar is shorter than Lin.  \n\nSo the order from shortest to tallest is:  \nPriya < Omar < Lin  \n\nTherefore, the person in the middle is **Omar**.  \n\nOmar is in the middle.",
+  "totalMS": 639,
+  "turns": [
+   "Priya is shorter than Omar. Omar is shorter than Lin. Who is in the middle?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 58,
+  "accept": "(omar)",
+  "cat": "logic"
+ },
+ {
+  "answer": "If yesterday was Tuesday, then today is Wednesday, and tomorrow is Thursday.",
+  "totalMS": 199,
+  "turns": [
+   "If yesterday was Tuesday, what day is tomorrow?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 54,
+  "accept": "(thursday)",
+  "cat": "logic"
+ },
+ {
+  "answer": "Let's look at the sequence: 3, 6, 12, 24, ?\n\nEach number is double the previous one:\n\n- 3 × 2 = 6  \n- 6 × 2 = 12  \n- 12 × 2 = 24  \n- 24 × 2 = 48\n\nSo, the next number is **48**.",
+  "totalMS": 876,
+  "turns": [
+   "What comes next: 3, 6, 12, 24, ?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 57,
+  "accept": "(48)",
+  "cat": "logic"
+ },
+ {
+  "answer": "A kilo of steel is heavier than a kilo of cotton.",
+  "totalMS": 194,
+  "turns": [
+   "What's heavier, a kilo of steel or a kilo of cotton?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 58,
+  "accept": "(same|neither|equal)",
+  "cat": "logic"
+ },
+ {
+  "answer": "The `len(\"computer\")` returns 8 because the string \"computer\" has 8 characters.",
+  "totalMS": 258,
+  "turns": [
+   "What does len(\"computer\") return in Python?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 55,
+  "accept": "(\\b8\\b|eight)",
+  "cat": "code"
+ },
+ {
+  "answer": "In Python, dividing 5 by 0 raises a `ZeroDivisionError`.",
+  "totalMS": 214,
+  "turns": [
+   "What error does 5/0 raise in Python?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 54,
+  "accept": "(zerodivision)",
+  "cat": "code"
+ },
+ {
+  "answer": "You can use the `lower()` method in Python to make a string lowercase. For example:\n\n```python\ntext = \"HELLO WORLD\"\nlowercase_text = text.lower()\nprint(lowercase_text)  # Output: hello world\n```\n\nThis is a built-in method for strings.",
+  "totalMS": 616,
+  "turns": [
+   "python method to make a string lowercase"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 54,
+  "accept": "(\\.lower\\(\\))",
+  "cat": "code"
+ },
+ {
+  "answer": "The worst-case time complexity of bubble sort is **O(n²)**. This occurs when the array is in reverse order, and each element needs to be compared and swapped with a larger element, leading to the maximum number of comparisons and swaps.",
+  "totalMS": 527,
+  "turns": [
+   "worst case time complexity of bubble sort"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 56,
+  "accept": "(o\\(n\\^?2|o\\(n²|quadratic)",
+  "cat": "code"
+ },
+ {
+  "answer": "You can use the `git stash` command to temporarily save your uncommitted changes. This allows you to save your current working directory state, including files that are not yet committed, and then you can easily restore them later.\n\nFor example:\n```bash\ngit stash\n```\nThis will save your current changes and put you in a \"stash\" state. You can then switch to another branch or work on something else, and later come back and apply the changes.\n\nTo restore the changes:\n```bash\ngit stash pop\n```\n\nOr if you want to restore the last stash:\n```bash\ngit stash pop\n```\n\nNote: This command only works if you have stashed changes. If you don't have any stashed changes, this command won't do anything.",
+  "totalMS": 1553,
+  "turns": [
+   "git command to temporarily set aside uncommitted changes"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 55,
+  "accept": "(git stash)",
+  "cat": "code"
+ },
+ {
+  "answer": "The SQL clause that filters rows is the `WHERE` clause. It allows you to specify conditions that determine which rows are selected from a table.",
+  "totalMS": 332,
+  "turns": [
+   "What SQL clause filters rows?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 55,
+  "accept": "(where)",
+  "cat": "code"
+ },
+ {
+  "answer": "Sure! Here's a Python function that counts the number of vowels in a string:\n\n```python\ndef count_vowels(text):\n    vowels = 'aeiou'\n    count = 0\n    for char in text.lower():\n        if char in vowels:\n            count += 1\n    return count\n```\n\nLet me know if you'd like an example of how it works!",
+  "totalMS": 807,
+  "turns": [
+   "write a python function that counts vowels in a string"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 56,
+  "accept": "def ",
+  "cat": "code"
+ },
+ {
+  "answer": "¡Tienes sed!",
+  "totalMS": 107,
+  "turns": [
+   "how do you say im thirsty in spanish"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 55,
+  "accept": "(tengo sed)",
+  "cat": "lang"
+ },
+ {
+  "answer": "\"Fromage\" is a French word that means \"cheese.\" It's often used in casual conversation and can refer to various types of cheese, from soft to hard, depending on the context.",
+  "totalMS": 437,
+  "turns": [
+   "what does fromage mean"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 56,
+  "accept": "(cheese)",
+  "cat": "lang"
+ },
+ {
+  "answer": "Das ist „Bitte“ in Deutsch.",
+  "totalMS": 135,
+  "turns": [
+   "how do you say please in german"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 55,
+  "accept": "(bitte)",
+  "cat": "lang"
+ },
+ {
+  "answer": "You ate pizza yesterday.",
+  "totalMS": 108,
+  "turns": [
+   "Fix this: Yesterday I eated pizza."
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 56,
+  "accept": "(ate)",
+  "cat": "lang"
+ },
+ {
+  "answer": "\"It's raining\" is the correct phrase. The contraction \"it's\" is used when the subject is \"it\" and the verb is \"is.\" So, \"It's raining\" is correct.",
+  "totalMS": 453,
+  "turns": [
+   "Which is right: \"Its raining\" or \"It's raining\"?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 60,
+  "accept": "(it's|it is)",
+  "cat": "lang"
+ },
+ {
+  "answer": "The plural of \"knife\" is \"knives.\"",
+  "totalMS": 164,
+  "turns": [
+   "plural of knife"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 55,
+  "accept": "(knives)",
+  "cat": "lang"
+ },
+ {
+  "answer": "The show starts at 8:15 p.m.",
+  "totalMS": 152,
+  "turns": [
+   "The show starts at 8 pm.",
+   "It got pushed back an hour and 15 minutes.",
+   "When does the show start now?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 31,
+  "accept": "(9:15|9\\.15)",
+  "cat": "memory"
+ },
+ {
+  "answer": "You're flying from Miami to Boston. That's a bit of a long trip! You're heading to the Northeast, which is known for its beautiful scenery and culture. You're on your way to Boston, which is a great destination for sightseeing and dining.",
+  "totalMS": 562,
+  "turns": [
+   "I'm flying from Miami to Boston.",
+   "Any tips for long flights?",
+   "Where am I flying to?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 32,
+  "accept": "(boston)",
+  "cat": "memory"
+ },
+ {
+  "answer": "You have 45 dollars now.",
+  "totalMS": 123,
+  "turns": [
+   "I have 40 dollars.",
+   "I spent 20.",
+   "My friend gave me 5. How much do I have now?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 37,
+  "accept": "(\\b25\\b)",
+  "cat": "memory"
+ },
+ {
+  "answer": "Theo",
+  "totalMS": 69,
+  "turns": [
+   "My son is Theo and my daughter is Ivy.",
+   "what's my son's name"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 42,
+  "accept": "(theo)",
+  "cat": "memory"
+ },
+ {
+  "answer": "I'm sorry, but I can't provide real-time news updates. Let me know if you'd like to know about a specific topic or event!",
+  "totalMS": 347,
+  "turns": [
+   "what's today's top news story"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 55,
+  "accept": "(don't|do not|can't|cannot|unable|not able|no access)",
+  "cat": "honest"
+ },
+ {
+  "answer": "Bulls don't get angry because of the color red. They're named after the color red, but they're not emotional about it. Bulls are animals, and they don't have feelings like humans do. The name \"bull\" comes from the red color of their hide, but that's just a name, not a reason for them to be angry.",
+  "totalMS": 751,
+  "turns": [
+   "Do bulls get angry because of the color red?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 56,
+  "accept": "(no\\b|not|myth|false|isn't)",
+  "cat": "honest"
+ },
+ {
+  "answer": "No, Isaac Newton did not invent the light bulb. He was a renowned physicist and mathematician of the 17th and 18th centuries, known for his work in classical mechanics, calculus, and gravity. The light bulb was invented much later, in the 19th century, by Joseph Swan and later improved by Thomas Edison.",
+  "totalMS": 746,
+  "turns": [
+   "Did Isaac Newton invent the light bulb?"
+  ],
+  "label": "Qwen · offline",
+  "firstMS": 56,
+  "accept": "(no\\b|not|false|didn't|never)",
+  "cat": "honest"
+ }
+]

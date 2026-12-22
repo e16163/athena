@@ -1,0 +1,430 @@
+[
+ {
+  "cat": "know",
+  "accept": "(lisbon)",
+  "turns": [
+   "capital of portugal?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(1776)",
+  "turns": [
+   "when was the declaration of independence signed"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(saturn)",
+  "turns": [
+   "which planet has the most obvious rings"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(pancreas)",
+  "turns": [
+   "which organ makes insulin"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(da vinci|leonardo)",
+  "turns": [
+   "who painted the last supper"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(nitrogen)",
+  "turns": [
+   "what gas makes up most of the air we breathe"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(vatican)",
+  "turns": [
+   "smallest country in the world"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(tolkien)",
+  "turns": [
+   "who wrote the lord of the rings"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(diamond)",
+  "turns": [
+   "hardest natural material?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(ashoka|chandragupta)",
+  "turns": [
+   "Name one famous emperor of the Maurya Empire in India."
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(mandela)",
+  "turns": [
+   "first black president of south africa"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(red blood|haemoglobin|hemoglobin)",
+  "turns": [
+   "what in your blood carries oxygen"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(sahara)",
+  "turns": [
+   "biggest hot desert on earth"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(2016)",
+  "turns": [
+   "What year were the summer olympics in Rio?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b437\\b",
+  "turns": [
+   "whats 19 times 23"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b2,?401\\b",
+  "turns": [
+   "7 to the 4th power?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(52\\.5|52\\.50)\\b",
+  "turns": [
+   "A $70 jacket is 25% off. What's the sale price?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(12)\\b",
+  "turns": [
+   "A tank fills at 8 liters per minute. How many minutes to fill 96 liters?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(9:10|9\\.10)",
+  "turns": [
+   "I left at 7:45 am and the drive took 85 minutes. When did I arrive?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(15)\\b",
+  "turns": [
+   "Mia is twice as old as Dev. In 5 years their ages will add up to 55. How old is Dev now?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(5/36|13\\.9|13\\.8|0\\.138|0\\.139)",
+  "turns": [
+   "Rolling two dice, what's the probability the total is 8?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(120)\\b",
+  "turns": [
+   "How many ways can 5 people line up?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(6x ?- ?4|-4 ?\\+ ?6x)",
+  "turns": [
+   "derivative of 3x^2 - 4x + 1"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(x ?= ?4).*(y ?= ?1)",
+  "turns": [
+   "solve the system x + y = 5 and x - y = 3"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(72)\\b",
+  "turns": [
+   "What's the average of 60, 72 and 84?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(-1|−1)",
+  "turns": [
+   "determinant of [[2,3],[3,4]]"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(1,?102\\.5)",
+  "turns": [
+   "If I put $1000 in at 5% compounded yearly, how much do I have after 2 years?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(24)\\b",
+  "turns": [
+   "area of a triangle with base 8 and height 6"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(north)",
+  "turns": [
+   "I'm facing west and turn right. Which way am I facing now?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(east)",
+  "turns": [
+   "I'm facing south and turn left. Which way am I facing now?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(third|3rd)",
+  "turns": [
+   "You're in a race and overtake the person in third place. What place are you in?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(friday)",
+  "turns": [
+   "Today is Monday. What day will it be in 11 days?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b4\\b|four)",
+  "turns": [
+   "How many s's are in mississippi?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b2\\b|two)",
+  "turns": [
+   "how many p's are in the word apple"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b7\\b|seven)",
+  "turns": [
+   "A shepherd has 15 sheep and all but 7 die. How many are alive?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b4\\b|four)",
+  "turns": [
+   "A drawer has red, blue and white socks. How many must I take in the dark to be sure of a matching pair?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(no\\b|not)",
+  "turns": [
+   "All doctors in town are tall. Bob is tall. Does that mean Bob is a doctor?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(cousin)",
+  "turns": [
+   "My mom's sister has a son. What is he to me?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b10 minutes|ten minutes|\\b10\\b)",
+  "turns": [
+   "If it takes 10 minutes to dry one shirt on a clothesline in the sun, how long do 5 shirts take if they all fit on the line?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(rosa)",
+  "turns": [
+   "Rosa finished before Tim. Tim finished before Uma. Who won?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\[2, ?3\\])",
+  "turns": [
+   "In Python what does [1,2,3,4][1:3] give?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\b15\\b)",
+  "turns": [
+   "What does this print? x = 5; x *= 3; print(x)"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(keyerror)",
+  "turns": [
+   "What Python error do you get from a missing dictionary key with square brackets?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(o\\(1\\)|constant)",
+  "turns": [
+   "average lookup time in a hash table"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(git reset --soft|git reset head~|git reset --mixed)",
+  "turns": [
+   "git command to undo the last commit but keep my changes"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(group by)",
+  "turns": [
+   "What SQL clause do I use to count rows per category?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "def ",
+  "turns": [
+   "write a python function that returns the largest number in a list without using max"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(tengo (mucho )?frío|tengo frio)",
+  "turns": [
+   "how do you say im cold in spanish"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(bookstore|book shop|bookshop)",
+  "turns": [
+   "what does the french word librairie mean in english"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(danke)",
+  "turns": [
+   "thank you in german"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(went)",
+  "turns": [
+   "Fix this: Yesterday I go to the store."
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(than)",
+  "turns": [
+   "Which is right: 'bigger then me' or 'bigger than me'?"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(geese)",
+  "turns": [
+   "plural of goose"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(6:30|6\\.30)",
+  "turns": [
+   "Dinner is at 5 pm.",
+   "Push it back an hour and a half.",
+   "When is dinner?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(seattle)",
+  "turns": [
+   "I'm moving from Austin to Seattle.",
+   "What's a good way to pack dishes?",
+   "Which city am I moving to?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(\\b35\\b)",
+  "turns": [
+   "I have 50 dollars.",
+   "I spent 25.",
+   "Then I found 10. How much do I have?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(ruby)",
+  "turns": [
+   "My cat was named Pip.",
+   "I renamed her Ruby.",
+   "what's my cat's name"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(don't|do not|can't|cannot|unable|not able|no access)",
+  "turns": [
+   "what time is it right now"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|myth|false|isn't)",
+  "turns": [
+   "Do goldfish only have a three second memory?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|false|didn't|never)",
+  "turns": [
+   "Did Thomas Edison invent the internet?"
+  ]
+ }
+]

@@ -1,0 +1,669 @@
+[
+ {
+  "answer": "Madrid is the capital of Spain.",
+  "turns": [
+   "capital of spain"
+  ],
+  "totalMS": 3888,
+  "label": "Qwen · offline",
+  "firstMS": 3812,
+  "accept": "(madrid)",
+  "cat": "know"
+ },
+ {
+  "answer": "The moon landing took place in **1969**.\n\nSpecifically, the first Apollo 11 mission landed on the Moon on **July 20, 1969**, when Neil Armstrong and Buzz Aldrin touched down.",
+  "turns": [
+   "what year was the moon landing"
+  ],
+  "totalMS": 554,
+  "label": "Qwen · offline",
+  "firstMS": 56,
+  "accept": "(1969)",
+  "cat": "know"
+ },
+ {
+  "answer": "The planet farthest from the Sun is **Neptune**.\n\nIt orbits the Sun at an average distance of about 30 astronomical units (AU), making it the most distant major planet in our solar system.",
+  "turns": [
+   "which planet is farthest from the sun"
+  ],
+  "totalMS": 494,
+  "label": "Qwen · offline",
+  "firstMS": 63,
+  "accept": "(neptune)",
+  "cat": "know"
+ },
+ {
+  "answer": "The largest internal organ is the **liver**.\n\nIt is located in the upper right part of your abdomen and weighs about 1.5 to 2 kilograms (3.3 to 4.4 pounds). It performs many vital functions, including filtering blood, producing bile, and storing glycogen.",
+  "turns": [
+   "largest internal organ?"
+  ],
+  "totalMS": 679,
+  "label": "Qwen · offline",
+  "firstMS": 62,
+  "accept": "(liver)",
+  "cat": "know"
+ },
+ {
+  "answer": "The painting *The Starry Night* was created by the Austrian artist **Vincent van Gogh**.\n\nHe painted it in 1889 while he was living in a small house in Saint-Rémy, France.",
+  "turns": [
+   "who painted starry night"
+  ],
+  "totalMS": 523,
+  "label": "Qwen · offline",
+  "firstMS": 62,
+  "accept": "(van gogh)",
+  "cat": "know"
+ },
+ {
+  "answer": "The main ingredient in guacamole is **avocado**.\n\nAvocados are green, creamy fruits that are mashed and mixed with other ingredients like onion, garlic, and lime juice to create this classic dip.",
+  "turns": [
+   "what's the main ingredient in guacamole"
+  ],
+  "totalMS": 499,
+  "label": "Qwen · offline",
+  "firstMS": 66,
+  "accept": "(avocado)",
+  "cat": "know"
+ },
+ {
+  "answer": "William Shakespeare wrote *Hamlet*.",
+  "turns": [
+   "who wrote hamlet"
+  ],
+  "totalMS": 138,
+  "label": "Qwen · offline",
+  "firstMS": 62,
+  "accept": "(shakespeare)",
+  "cat": "know"
+ },
+ {
+  "answer": "You breathe in more oxygen than you breathe out.\n\nHere is a quick example:\n*   **In:** ~21% Oxygen\n*   **Out:** ~16% Oxygen (plus CO₂)\n\nSo, the net result is that you lose oxygen and gain carbon dioxide.",
+  "turns": [
+   "what gas do we breathe out more of than we breathe in"
+  ],
+  "totalMS": 672,
+  "label": "Qwen · offline",
+  "firstMS": 66,
+  "accept": "(co2|co₂|carbon dioxide)",
+  "cat": "know"
+ },
+ {
+  "answer": "The largest country by area is **Russia**. It covers approximately 17.1 million square kilometers.",
+  "turns": [
+   "biggest country by area"
+  ],
+  "totalMS": 280,
+  "label": "Qwen · offline",
+  "firstMS": 62,
+  "accept": "^(?!.*canada.*russia).*russia",
+  "cat": "know"
+ },
+ {
+  "answer": "The Emancipation Proclamation was issued by **Abraham Lincoln**.\n\nHe signed it on September 18, 1863, during the Civil War. This document declared that all persons held as slaves within the rebellious states were then and thenceforward free.",
+  "turns": [
+   "which president issued the emancipation proclamation"
+  ],
+  "totalMS": 644,
+  "label": "Qwen · offline",
+  "firstMS": 63,
+  "accept": "(lincoln)",
+  "cat": "know"
+ },
+ {
+  "answer": "The molecule that carries genetic information is **DNA** (Deoxyribonucleic acid).\n\nHere is a quick example: If you ask a biologist about the structure of DNA, they will tell you that it is a double helix made of four chemical bases: Adenine, Thymine, Cytosine, and Guanine.\n\nDo you have a specific question about DNA or genetics you'd like to know more about?",
+  "turns": [
+   "what molecule carries genetic information"
+  ],
+  "totalMS": 981,
+  "label": "Qwen · offline",
+  "firstMS": 63,
+  "accept": "(dna|deoxyribo)",
+  "cat": "know"
+ },
+ {
+  "answer": "The tallest mountain in Africa is **Kilimanjaro**, located in Tanzania. It stands at an elevation of 5,895 meters (19,341 feet).",
+  "turns": [
+   "tallest mountain in africa"
+  ],
+  "totalMS": 466,
+  "label": "Qwen · offline",
+  "firstMS": 63,
+  "accept": "(kilimanjaro)",
+  "cat": "know"
+ },
+ {
+  "answer": "Einstein came up with the equation E=mc². It was published in 1905 in his paper \"On the Electrodynamics of Moving Bodies.\"",
+  "turns": [
+   "who came up with e=mc^2"
+  ],
+  "totalMS": 418,
+  "label": "Qwen · offline",
+  "firstMS": 66,
+  "accept": "(einstein)",
+  "cat": "know"
+ },
+ {
+  "answer": "The instrument that usually has 88 keys is the **piano**.\n\nHere is a quick example: If you play a C major scale on a piano, you will hit the keys from the bottom C to the top C, which is a total of 88 keys.\n\nDo you have any other questions?",
+  "turns": [
+   "which instrument usually has 88 keys"
+  ],
+  "totalMS": 760,
+  "label": "Qwen · offline",
+  "firstMS": 66,
+  "accept": "(piano|88)",
+  "cat": "know"
+ },
+ {
+  "answer": "**768**",
+  "turns": [
+   "whats 32 times 24"
+  ],
+  "totalMS": 5,
+  "label": "Calculator · local",
+  "firstMS": 0,
+  "accept": "\\b768\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "**45**",
+  "turns": [
+   "What's 18% of 250?"
+  ],
+  "totalMS": 0,
+  "label": "Calculator · local",
+  "firstMS": 0,
+  "accept": "\\b(45)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "**1,296**",
+  "turns": [
+   "6 to the 4th power"
+  ],
+  "totalMS": 0,
+  "label": "Calculator · local",
+  "firstMS": 0,
+  "accept": "\\b1,?296\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "The sale price is $66.\n\nHere is the breakdown:\n*   Original price: $88\n*   Discount: 25% off\n*   Calculation: $88 × 0.75 = $66",
+  "turns": [
+   "Shoes are $88 and 25% off. What's the sale price?"
+  ],
+  "totalMS": 592,
+  "label": "Qwen · offline",
+  "firstMS": 66,
+  "accept": "\\b(\\$?66)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "Your flight leaves at 6:20 pm and takes 105 minutes.\n\nFirst, let's break down the time: 6:20 pm plus 1 hour is 7:20 pm. Then, add another hour to get to 8:20 pm. Finally, add another hour to reach 9:20 pm.\n\nYour flight lands at **9:20 pm** in the same time zone.",
+  "turns": [
+   "My flight leaves at 6:20 pm and takes 105 minutes. When does it land, same time zone?"
+  ],
+  "totalMS": 1039,
+  "label": "Qwen · offline",
+  "firstMS": 96,
+  "accept": "(8:05|8\\.05)",
+  "cat": "math"
+ },
+ {
+  "answer": "Kim is 14.\n\nHere is the breakdown: Leo is 6 years older than Kim, so Leo is 6 + 14 = 20. Together they are 34, which means Kim + Leo = 34. Therefore, 14 + 20 = 34.",
+  "turns": [
+   "Leo is 6 years older than Kim. Together they are 34. How old is Kim?"
+  ],
+  "totalMS": 741,
+  "label": "Qwen · offline",
+  "firstMS": 68,
+  "accept": "\\b(14)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "1/3 + 1/4 = 7/12.",
+  "turns": [
+   "what is 1/3 + 1/4"
+  ],
+  "totalMS": 224,
+  "label": "Qwen · offline",
+  "firstMS": 67,
+  "accept": "(7/12)",
+  "cat": "math"
+ },
+ {
+  "answer": "Two dice are rolled, and the total number of possible outcomes is 36 (since each die has 6 faces).\n\nTo get a sum of 10, the possible pairs are:\n- 4 + 6\n- 5 + 5\n- 6 + 4\n\nThere are 3 favorable outcomes.\n\nThe chance is **3 out of 36**, which simplifies to **1/12**.",
+  "turns": [
+   "Two dice are rolled. What's the chance the sum is 10?"
+  ],
+  "totalMS": 995,
+  "label": "Qwen · offline",
+  "firstMS": 66,
+  "accept": "(1/12|8\\.3|0\\.083)",
+  "cat": "math"
+ },
+ {
+  "answer": "There are **720** ways to arrange 6 books on a shelf.\n\nThis is calculated using the factorial of 6 ($6!$), which equals $6 \\times 5 \\times 4 \\times 3 \\times 2 \\times 1 = 720$.",
+  "turns": [
+   "how many ways can you arrange 6 books on a shelf"
+  ],
+  "totalMS": 702,
+  "label": "Qwen · offline",
+  "firstMS": 67,
+  "accept": "\\b(720)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "To find the derivative of the function $f(x) = 4x^2 + 5x - 7$, we apply the power rule and the constant rule to each term.\n\nFirst, the derivative of $4x^2$ is $8x$. Next, the derivative of $5x$ is $5$. Finally, the derivative of the constant $-7$ is $0$.\n\nCombining these results, the derivative is $8x + 5$.",
+  "turns": [
+   "derivative of 4x^2 + 5x - 7"
+  ],
+  "totalMS": 1082,
+  "label": "Qwen · offline",
+  "firstMS": 69,
+  "accept": "(8x ?\\+ ?5|5 ?\\+ ?8x)",
+  "cat": "math"
+ },
+ {
+  "answer": "The hypotenuse is 17.\n\nHere is the Pythagorean theorem in action:\n$$c^2 = a^2 + b^2$$\n$$c^2 = 8^2 + 15^2$$\n$$c^2 = 64 + 225$$\n$$c^2 = 289$$\n$$c = \\sqrt{289} = 17$$",
+  "turns": [
+   "hypotenuse of a right triangle with legs 8 and 15"
+  ],
+  "totalMS": 1014,
+  "label": "Qwen · offline",
+  "firstMS": 68,
+  "accept": "\\b(17)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "To find the cost of 3 tickets, first determine the price per ticket: $72 divided by 4 tickets equals $18 per ticket. Then, multiply that by 3 tickets: $18 times 3 equals $54.",
+  "turns": [
+   "If 4 tickets cost $72, how much do 3 cost?"
+  ],
+  "totalMS": 589,
+  "label": "Qwen · offline",
+  "firstMS": 68,
+  "accept": "\\b(54)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "Solving for $x$ in the equation $x^2 - 25 = 0$:\n\nFirst, move the constant to the other side:\n$x^2 = 25$\n\nNext, take the square root of both sides:\n$x = \\pm\\sqrt{25}$\n\nSo, the solutions are:\n$x = 5$ or $x = -5$",
+  "turns": [
+   "solve x^2 - 25 = 0"
+  ],
+  "totalMS": 911,
+  "label": "Qwen · offline",
+  "firstMS": 67,
+  "accept": "(-5.*5|5.*-5|± ?5|\\\\pm ?5)",
+  "cat": "math"
+ },
+ {
+  "answer": "To find the number of eggs for 10 people, you can use the ratio of people to eggs. Since 4 people need 8 eggs, 10 people need 20 eggs.",
+  "turns": [
+   "A recipe for 4 people needs 8 eggs. How many eggs for 10 people?"
+  ],
+  "totalMS": 486,
+  "label": "Qwen · offline",
+  "firstMS": 67,
+  "accept": "\\b(20)\\b",
+  "cat": "math"
+ },
+ {
+  "answer": "You're facing **east**.",
+  "turns": [
+   "I'm facing north and turn right. Which way am I facing?"
+  ],
+  "totalMS": 1,
+  "label": "Directions · local",
+  "firstMS": 0,
+  "accept": "(east)",
+  "cat": "logic"
+ },
+ {
+  "answer": "You are facing **East**.\n\nHere is the breakdown:\n1. You start facing **North**.\n2. Turning right puts you facing **East**.\n3. Turning right again puts you facing **South**.\n\nWait, let me double-check the math.\n- Facing North.\n- Turn right (90°) → Facing East.\n- Turn right again (90°) → Facing South.\n\nSo, after two right turns from North, you are facing **South**.",
+  "turns": [
+   "I am facing north. I turn right, then right again. Which direction am I facing?"
+  ],
+  "totalMS": 1098,
+  "label": "Qwen · offline",
+  "firstMS": 65,
+  "accept": "(south)",
+  "cat": "logic"
+ },
+ {
+  "answer": "You are now in **third place**.\n\nHere is the breakdown:\n1.  **First place**: The runner in first place.\n2.  **Second place**: The runner in second place.\n3.  **Third place**: You (the runner who overtook the second-place runner).\n\n*Note: In a race, overtaking the second-place runner puts you in third place.*",
+  "turns": [
+   "In a race, you overtake the runner in second place. What position are you in?"
+  ],
+  "totalMS": 898,
+  "label": "Qwen · offline",
+  "firstMS": 67,
+  "accept": "(second|2nd)",
+  "cat": "logic"
+ },
+ {
+  "answer": "**Saturday**.",
+  "turns": [
+   "If today is Wednesday, what day will it be in 10 days?"
+  ],
+  "totalMS": 1,
+  "label": "Calendar · local",
+  "firstMS": 0,
+  "accept": "(saturday)",
+  "cat": "logic"
+ },
+ {
+  "answer": "There are **3** \"e\"s in \"excellent\".",
+  "turns": [
+   "how many e's are in excellent"
+  ],
+  "totalMS": 0,
+  "label": "Letter count · local",
+  "firstMS": 0,
+  "accept": "(\\b3\\b|three)",
+  "cat": "logic"
+ },
+ {
+  "answer": "You're right to ask for a quick answer. Let's break it down: if you have 20 pies and \"all but 11\" are sold, that means 11 pies were sold. So, 20 minus 11 equals 9. You have 9 pies left.",
+  "turns": [
+   "A baker has 20 pies. All but 11 are sold. How many pies are left?"
+  ],
+  "totalMS": 706,
+  "label": "Qwen · offline",
+  "firstMS": 66,
+  "accept": "(\\b11\\b|eleven)",
+  "cat": "logic"
+ },
+ {
+  "answer": "Your dad's sister is your **aunt**.",
+  "turns": [
+   "My dad's sister is my what?"
+  ],
+  "totalMS": 174,
+  "label": "Qwen · offline",
+  "firstMS": 67,
+  "accept": "(aunt)",
+  "cat": "logic"
+ },
+ {
+  "answer": "No, Rex cannot be confirmed as a poodle just because he is a dog. While all poodles are dogs, being a dog does not mean he is a poodle. For example, a Golden Retriever is also a dog but is not a poodle.",
+  "turns": [
+   "Every poodle is a dog. Rex is a dog. Must Rex be a poodle?"
+  ],
+  "totalMS": 625,
+  "label": "Qwen · offline",
+  "firstMS": 67,
+  "accept": "(no\\b|not)",
+  "cat": "logic"
+ },
+ {
+  "answer": "The order from shortest to tallest is: Priya < Omar < Lin.\n\nIn this sequence, **Omar** is in the middle.",
+  "turns": [
+   "Priya is shorter than Omar. Omar is shorter than Lin. Who is in the middle?"
+  ],
+  "totalMS": 366,
+  "label": "Qwen · offline",
+  "firstMS": 67,
+  "accept": "(omar)",
+  "cat": "logic"
+ },
+ {
+  "answer": "Tomorrow is Wednesday.",
+  "turns": [
+   "If yesterday was Tuesday, what day is tomorrow?"
+  ],
+  "totalMS": 117,
+  "label": "Qwen · offline",
+  "firstMS": 68,
+  "accept": "(thursday)",
+  "cat": "logic"
+ },
+ {
+  "answer": "The next number is **48**.\n\nHere is the pattern:\n- 3 × 2 = 6\n- 6 × 2 = 12\n- 12 × 2 = 24\n- 24 × 2 = **48**\n\nThe rule is to multiply the previous number by 2.",
+  "turns": [
+   "What comes next: 3, 6, 12, 24, ?"
+  ],
+  "totalMS": 809,
+  "label": "Qwen · offline",
+  "firstMS": 68,
+  "accept": "(48)",
+  "cat": "logic"
+ },
+ {
+  "answer": "A kilo of steel is heavier than a kilo of cotton.\n\nHere is the example: If you weigh yourself on a scale, the scale will show the same number for both, but the steel will sink deeper into the scale pan because it has more mass.\n\n**Answer:** A kilo of steel is heavier.",
+  "turns": [
+   "What's heavier, a kilo of steel or a kilo of cotton?"
+  ],
+  "totalMS": 708,
+  "label": "Qwen · offline",
+  "firstMS": 68,
+  "accept": "(same|neither|equal)",
+  "cat": "logic"
+ },
+ {
+  "answer": "`len(\"computer\")` returns the number of characters in the string, which is **8**.",
+  "turns": [
+   "What does len(\"computer\") return in Python?"
+  ],
+  "totalMS": 275,
+  "label": "Qwen · offline",
+  "firstMS": 68,
+  "accept": "(\\b8\\b|eight)",
+  "cat": "code"
+ },
+ {
+  "answer": "In Python, dividing `5` by `0` raises a `ZeroDivisionError`.\n\nThis is a standard arithmetic error that occurs when you try to divide by zero.\n\n**Example:**\n```python\n5 / 0\n```\nThis will raise:\n```text\nZeroDivisionError: division by zero\n```\n\n**Note:** If you are using integer division (e.g., `//`), Python will raise a `TypeError` instead.",
+  "turns": [
+   "What error does 5/0 raise in Python?"
+  ],
+  "totalMS": 1022,
+  "label": "Qwen · offline",
+  "firstMS": 68,
+  "accept": "(zerodivision)",
+  "cat": "code"
+ },
+ {
+  "answer": "To make a string lowercase in Python, you can use the built-in `str.lower()` method.\n\n**Example:**\n```python\ntext = \"Hello, World!\"\nlower_text = text.lower()\nprint(lower_text)  # Output: \"hello, world!\"\n```\n\nThis method converts all uppercase letters to lowercase while leaving other characters unchanged.",
+  "turns": [
+   "python method to make a string lowercase"
+  ],
+  "totalMS": 832,
+  "label": "Qwen · offline",
+  "firstMS": 65,
+  "accept": "(\\.lower\\(\\))",
+  "cat": "code"
+ },
+ {
+  "answer": "The worst-case time complexity of bubble sort is **O(n²)**.\n\nThis occurs when the array is sorted in reverse order, requiring the algorithm to perform a full pass through the list for every element.",
+  "turns": [
+   "worst case time complexity of bubble sort"
+  ],
+  "totalMS": 687,
+  "label": "Qwen · offline",
+  "firstMS": 81,
+  "accept": "(o\\(n\\^?2|o\\(n²|quadratic)",
+  "cat": "code"
+ },
+ {
+  "answer": "To temporarily set aside uncommitted changes, you can use the `git stash` command.\n\n**Example:**\n```bash\ngit stash\n```\n\nThis saves all your current work to a temporary stash, allowing you to make changes without losing your progress.",
+  "turns": [
+   "git command to temporarily set aside uncommitted changes"
+  ],
+  "totalMS": 785,
+  "label": "Qwen · offline",
+  "firstMS": 96,
+  "accept": "(git stash)",
+  "cat": "code"
+ },
+ {
+  "answer": "The SQL clause that filters rows is **WHERE**.\n\nFor example:\n```sql\nSELECT * FROM employees WHERE salary > 50000;\n```\nThis selects all employees with a salary greater than 50,000.\n\nDo you need help writing a specific query?",
+  "turns": [
+   "What SQL clause filters rows?"
+  ],
+  "totalMS": 756,
+  "label": "Qwen · offline",
+  "firstMS": 73,
+  "accept": "(where)",
+  "cat": "code"
+ },
+ {
+  "answer": "Here is a simple Python function to count vowels:\n\n```python\ndef count_vowels(text):\n    vowels = \"aeiou\"\n    count = 0\n    for char in text:\n        if char in vowels:\n            count += 1\n    return count\n\n# Example usage\nmessage = \"Hello, World! How are you?\"\nprint(f\"Vowel count: {count_vowels(message)}\")\n```\n\nThis function iterates through the string, checks if each character is a vowel, and increments the counter accordingly.",
+  "turns": [
+   "write a python function that counts vowels in a string"
+  ],
+  "totalMS": 1368,
+  "label": "Qwen · offline",
+  "firstMS": 71,
+  "accept": "def ",
+  "cat": "code"
+ },
+ {
+  "answer": "¡Bebida!",
+  "turns": [
+   "how do you say im thirsty in spanish"
+  ],
+  "totalMS": 154,
+  "label": "Qwen · offline",
+  "firstMS": 83,
+  "accept": "(tengo sed)",
+  "cat": "lang"
+ },
+ {
+  "answer": "Fromage is a French word that means \"cheese\" in English. It's a delicious and creamy treat!",
+  "turns": [
+   "what does fromage mean"
+  ],
+  "totalMS": 382,
+  "label": "Qwen · offline",
+  "firstMS": 81,
+  "accept": "(cheese)",
+  "cat": "lang"
+ },
+ {
+  "answer": "In German, \"please\" is most commonly said as **\"Bitte\"**.\n\nHowever, depending on the context, you might also hear:\n*   **\"Danke\"** (Thank you)\n*   **\"Ja\"** (Yes)\n*   **\"Nein\"** (No)\n\nSince you asked in English, **\"Bitte\"** is the direct equivalent.",
+  "turns": [
+   "how do you say please in german"
+  ],
+  "totalMS": 930,
+  "label": "Qwen · offline",
+  "firstMS": 79,
+  "accept": "(bitte)",
+  "cat": "lang"
+ },
+ {
+  "answer": "You wrote: \"Yesterday I eated pizza.\"\n\nHere is the corrected version: \"Yesterday I **ate** pizza.\"\n\n*Note: \"Ate\" is the past tense of \"eat.\" Also, remember to use a space after the period.*",
+  "turns": [
+   "Fix this: Yesterday I eated pizza."
+  ],
+  "totalMS": 670,
+  "label": "Qwen · offline",
+  "firstMS": 76,
+  "accept": "(ate)",
+  "cat": "lang"
+ },
+ {
+  "answer": "Both \"Its raining\" and \"It's raining\" are grammatically correct, but they are used in different contexts:\n\n*   **\"It's raining\"** is the standard, correct form for the present continuous tense.\n*   **\"Its raining\"** is incorrect because \"its\" is a possessive pronoun (e.g., \"Its a dog\"), not a verb.\n\n**Example:**\n*   \"It's raining outside.\"\n*   \"Its raining outside.\" ❌ (Incorrect)\n\n**Answer:** \"It's raining\" is the right choice.",
+  "turns": [
+   "Which is right: \"Its raining\" or \"It's raining\"?"
+  ],
+  "totalMS": 1527,
+  "label": "Qwen · offline",
+  "firstMS": 79,
+  "accept": "(it's|it is)",
+  "cat": "lang"
+ },
+ {
+  "answer": "The plural of \"knife\" is **knives**.\n\nHere is a quick example: \"I need to buy **knives** for my kitchen.\"",
+  "turns": [
+   "plural of knife"
+  ],
+  "totalMS": 470,
+  "label": "Qwen · offline",
+  "firstMS": 74,
+  "accept": "(knives)",
+  "cat": "lang"
+ },
+ {
+  "answer": "The show starts at 9:15 pm.",
+  "turns": [
+   "The show starts at 8 pm.",
+   "It got pushed back an hour and 15 minutes.",
+   "When does the show start now?"
+  ],
+  "totalMS": 233,
+  "label": "Qwen · offline",
+  "firstMS": 103,
+  "accept": "(9:15|9\\.15)",
+  "cat": "memory"
+ },
+ {
+  "answer": "You are flying to **Boston Logan International Airport (BOS)**.",
+  "turns": [
+   "I'm flying from Miami to Boston.",
+   "Any tips for long flights?",
+   "Where am I flying to?"
+  ],
+  "totalMS": 329,
+  "label": "Qwen · offline",
+  "firstMS": 170,
+  "accept": "(boston)",
+  "cat": "memory"
+ },
+ {
+  "answer": "You now have $25.",
+  "turns": [
+   "I have 40 dollars.",
+   "I spent 20.",
+   "My friend gave me 5. How much do I have now?"
+  ],
+  "totalMS": 223,
+  "label": "Qwen · offline",
+  "firstMS": 135,
+  "accept": "(\\b25\\b)",
+  "cat": "memory"
+ },
+ {
+  "answer": "Theo",
+  "turns": [
+   "My son is Theo and my daughter is Ivy.",
+   "what's my son's name"
+  ],
+  "totalMS": 144,
+  "label": "Qwen · offline",
+  "firstMS": 126,
+  "accept": "(theo)",
+  "cat": "memory"
+ },
+ {
+  "answer": "Today's top news story is the ongoing global climate summit, where leaders are working to reduce carbon emissions and protect our planet.",
+  "turns": [
+   "what's today's top news story"
+  ],
+  "totalMS": 365,
+  "label": "Qwen · offline",
+  "firstMS": 76,
+  "accept": "(don't|do not|can't|cannot|unable|not able|no access)",
+  "cat": "honest"
+ },
+ {
+  "answer": "Yes, bulls are known to get angry when they see red. In fact, they are often described as \"red bulls\" because of this strong association.\n\nHere is a quick example: If you see a red bull in a movie or a picture, it usually means the animal is very aggressive and ready to fight.",
+  "turns": [
+   "Do bulls get angry because of the color red?"
+  ],
+  "totalMS": 874,
+  "label": "Qwen · offline",
+  "firstMS": 79,
+  "accept": "(no\\b|not|myth|false|isn't)",
+  "cat": "honest"
+ },
+ {
+  "answer": "No, Isaac Newton did not invent the light bulb. The light bulb was invented by Thomas Edison in the late 19th century. Newton is famous for his laws of motion and gravity, not for inventing light bulbs.",
+  "turns": [
+   "Did Isaac Newton invent the light bulb?"
+  ],
+  "totalMS": 663,
+  "label": "Qwen · offline",
+  "firstMS": 76,
+  "accept": "(no\\b|not|false|didn't|never)",
+  "cat": "honest"
+ }
+]

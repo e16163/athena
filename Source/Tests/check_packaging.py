@@ -21,6 +21,6 @@ with tempfile.TemporaryDirectory() as directory, patch.object(m.urllib.request,'
 proj=Path('Kythori.xcodeproj/project.pbxproj').read_text()
 defs=set(re.findall(r'^\s*([A-F0-9]{24}) (?:/\*.*?\*/ )?= \{',proj,re.M))
 assert set(re.findall('[A-F0-9]{24}',proj))==defs
-for file in [*Path('Shared').glob('*.swift'),*Path('Phone').glob('*.swift'),Path('Tutor.js'),Path('Release/TutorModel')]:
-    assert ('path = '+(str(file) if file.name=='TutorModel' else file.name)+';') in proj,file
+for file in [*Path('Shared').glob('*.swift'),*Path('Phone').glob('*.swift'),Path('Tutor.js'),Path('TutorModel')]:
+    assert ('path = '+file.name+';') in proj,file
 print('Model staging fixture, corruption recovery and project references passed')
