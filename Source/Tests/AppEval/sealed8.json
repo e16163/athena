@@ -1,0 +1,426 @@
+[
+ {
+  "cat": "know",
+  "accept": "(bratislava)",
+  "turns": [
+   "capital of slovakia"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(1989)",
+  "turns": [
+   "what year did the berlin wall come down"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(wellington)",
+  "turns": [
+   "which duke beat napoleon at waterloo"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(steve wozniak|wozniak)",
+  "turns": [
+   "who started apple with steve jobs"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(kathryn bigelow)",
+  "turns": [
+   "first woman to win the best director oscar"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(baku)",
+  "turns": [
+   "capital of azerbaijan"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(cornea)",
+  "turns": [
+   "clear front layer of the eye"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(ganymede)",
+  "turns": [
+   "largest moon in the solar system"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(achebe)",
+  "turns": [
+   "who wrote things fall apart"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(caspian)",
+  "turns": [
+   "largest inland body of water in the world"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(alaska)",
+  "turns": [
+   "which us state has the longest coastline"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(magna carta)",
+  "turns": [
+   "what document did king john sign in 1215"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(hydrochloric|hcl)",
+  "turns": [
+   "what acid is in your stomach"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(nintendo)",
+  "turns": [
+   "what company made the game boy"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(brazil)",
+  "turns": [
+   "which country has won the most mens soccer world cups"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(russia)",
+  "turns": [
+   "largest country on earth"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(vaccin|smallpox)",
+  "turns": [
+   "what is edward jenner known for"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(canine|dog|wol)",
+  "turns": [
+   "what kind of animal is a dingo"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(1865)",
+  "turns": [
+   "what year was abraham lincoln killed"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(seven|7)",
+  "turns": [
+   "how many continents are there"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(baking soda|vinegar|plunger|boiling|hot water)",
+  "turns": [
+   "how do i unclog a sink"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(145|63)",
+  "turns": [
+   "what temp should pork chops be cooked to"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(immodium|fluids|water|hydrat|rest)",
+  "turns": [
+   "i have a stomach bug what should i do"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(pressure)",
+  "turns": [
+   "how do i stop a small cut from bleeding"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(rice|water)",
+  "turns": [
+   "how do i cook white rice"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(budget|track|save|spend)",
+  "turns": [
+   "how can i stop spending so much money"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(jack|lug)",
+  "turns": [
+   "how do i change a flat tire"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(911|emergency|cpr|compress)",
+  "turns": [
+   "someone collapsed and isnt breathing what do i do"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(1,?176)\\b",
+  "turns": [
+   "whats 56 times 21"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(3/10)",
+  "turns": [
+   "A bag has 3 red and 7 green balls. What's the chance I draw a red one?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(15)\\b",
+  "turns": [
+   "3 workers build a wall in 10 days. How many days would 2 workers take?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(6)\\b",
+  "turns": [
+   "What's the square root of 36?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(29)\\b",
+  "turns": [
+   "What's the next prime number after 23?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(17)\\b",
+  "turns": [
+   "Tina had 25 stickers, gave away 14, then bought 6. How many does she have?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(0\\.375|\\.375)\\b",
+  "turns": [
+   "what is 3/8 as a decimal"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(72)\\b",
+  "turns": [
+   "How many km/h is 20 meters per second?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(8x ?- ?9)",
+  "turns": [
+   "differentiate 4x^2 - 9x + 1"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(\\$?36)\\b",
+  "turns": [
+   "A $48 lamp is 25% off. How much is it now?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(tim)",
+  "turns": [
+   "Sue is heavier than Tim. Sue is lighter than Val. Who is lightest?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(west)",
+  "turns": [
+   "I'm facing south and turn right. Which way am I facing?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(no\\b|not)",
+  "turns": [
+   "If all cats are mammals and all dogs are mammals, are all cats dogs?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(third|3rd)",
+  "turns": [
+   "You pass the runner in third place. What place are you in?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b9\\b|nine)",
+  "turns": [
+   "I had 20 plants and all but 9 died. How many are alive?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(grandfather|grandpa)",
+  "turns": [
+   "My dad's dad is my what?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\.append\\()",
+  "turns": [
+   "how do i add an item to a list in python"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\bnull\\b|undefined)",
+  "turns": [
+   "in javascript what does typeof an undeclared variable or missing value usually relate to, null or undefined"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(margin)",
+  "turns": [
+   "which css property adds space outside an element"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(git branch)",
+  "turns": [
+   "git command to list my branches"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "def ",
+  "turns": [
+   "write a python function that counts words in a sentence"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(attributeerror|typeerror)",
+  "turns": [
+   "python error for calling a method that doesn't exist on an object"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(hola)",
+  "turns": [
+   "say hello in spanish"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(fish)",
+  "turns": [
+   "what does poisson mean in french"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(don't|do not)",
+  "turns": [
+   "Fix this: He and me doesn't know."
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(mice)",
+  "turns": [
+   "plural of mouse"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(saturday)",
+  "turns": [
+   "The party is on Friday.",
+   "Sorry, it's Saturday now.",
+   "What day is the party?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(milo)",
+  "turns": [
+   "My son Milo turns 6 soon.",
+   "What's a good gift idea?",
+   "What's my son's name?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(don't|do not|can't|cannot|unable|no access)",
+  "turns": [
+   "whats the score of the lakers game"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|myth|false)",
+  "turns": [
+   "do humans only have five senses and thats it, true or a simplification? is it exactly five, yes or no"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|false|never)",
+  "turns": [
+   "did the ancient romans use smartphones"
+  ]
+ },
+ {
+  "cat": "open",
+  "accept": "(?s).{150,}",
+  "turns": [
+   "write a short thank you note to my teacher"
+  ]
+ }
+]

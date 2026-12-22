@@ -230,7 +230,7 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
         let q=draft.trimmingCharacters(in:.whitespacesAndNewlines)
         guard !q.isEmpty,!busy,!importing,let i=data.chats.firstIndex(where:{$0.id==selected}) else{return}
         if (mode == .search || mode == .documents) && data.docs.isEmpty {load();return}
-        if q.count>6000 {notice="This message is too long for local chat. Import a text file or shorten your question.";return}
+        if q.count>(LocalTutor.helperFolder==nil ? 6000 : 16000) {notice="This message is too long for local chat. Import a text file or shorten your question.";return}
         let quiz=mode == .quiz ? ChoiceCheck(q) : nil
         if mode == .quiz && quiz == nil {
             notice="Put the question on one line, then add four separate lines starting with A. B. C. and D. followed by a space and the answer."

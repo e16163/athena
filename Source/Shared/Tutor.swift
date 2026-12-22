@@ -108,7 +108,9 @@ func readPicture(_ bytes:Data)throws->String {
 
 @MainActor final class LocalTutor {
     // Ships only beside the larger Mac model, so it also marks which model is in use.
-    static let helperFolder:URL? = Bundle.main.url(forResource:"TutorHelper",withExtension:nil)
+    nonisolated static let helperFolder:URL? = Bundle.main.url(forResource:"TutorHelper",withExtension:nil)
+    // Characters of conversation kept in the model. The phone model has far less memory to spend.
+    nonisolated static let memory=helperFolder==nil ? 4800 : 24000
     private(set) var reusedSession=false
     #if canImport(MLXVLM)
     private var container:ModelContainer?
@@ -176,7 +178,7 @@ func readPicture(_ bytes:Data)throws->String {
         container=loaded
         return loaded
     }
-    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=1024,emit:(String)->Void)async throws {
+    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=LocalTutor.helperFolder==nil ? 1024 : 4096,emit:(String)->Void)async throws {
         let container=try await prepare()
         try Task.checkCancellation()
         let session:ChatSession
@@ -184,21 +186,22 @@ func readPicture(_ bytes:Data)throws->String {
         reusedSession=false
         let canRemember=allowReuse && image==nil && !varied
         if let last=cache,canRemember,last.lastReply==prior.last?.id,
-           last.instructions==rules,last.compact==compact,last.characters+prompt.count<=4800 {
+           last.instructions==rules,last.compact==compact,last.characters+prompt.count<=Self.memory {
             reusedSession=true
             session=last.session
             historySize=last.characters
         } else {
-            var budget=3600
+            let space=Self.memory*3/4
+            var budget=space
             var history=[MLXLMCommon.Chat.Message]()
-            for turn in prior.suffix(8).reversed() where budget>0 {
-                let n=min(1200,budget)
+            for turn in prior.suffix(space/450).reversed() where budget>0 {
+                let n=min(space/3,budget)
                 let text=turn.text.count<=n ? turn.text : String(turn.text.prefix(n/3))+" … "+String(turn.text.suffix(n-n/3))
                 history.insert(turn.user ? .user(text):.assistant(text),at:0)
                 budget-=text.count
             }
             if history.count%2==1 {history.removeFirst()}
-            historySize=3600-budget
+            historySize=space-budget
             // Greedy with no repetition penalty scored best and stopped the second-guessing
             // loops (Tests/AppEval). Only Retry samples, so it can give a different answer.
             let guess=varied ? nil : try helper.map{try SpeculativeDecodingConfig(mtpDrafter:$0,blockSize:2)}
@@ -232,7 +235,7 @@ func readPicture(_ bytes:Data)throws->String {
         try Task.checkCancellation()
         if answer.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {throw LocalIssue.empty}
         let size=historySize+prompt.count+answer.count
-        if canRemember && !looped && size<=4800 {
+        if canRemember && !looped && size<=Self.memory {
             cache=Cache(session:session,lastReply:replyID,instructions:rules,compact:compact,characters:size)
         }
     }
