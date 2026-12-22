@@ -1,0 +1,427 @@
+[
+ {
+  "cat": "know",
+  "accept": "(ottawa)",
+  "turns": [
+   "capital of canada"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(1912)",
+  "turns": [
+   "what year did the titanic sink"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(venus)",
+  "turns": [
+   "hottest planet in the solar system"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(femur|thigh)",
+  "turns": [
+   "longest bone in the human body"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(michelangelo)",
+  "turns": [
+   "who painted the ceiling of the sistine chapel"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(oxygen)",
+  "turns": [
+   "what gas do plants give off during photosynthesis"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(pacific)",
+  "turns": [
+   "largest ocean"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(austen)",
+  "turns": [
+   "who wrote emma"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "\\bau\\b",
+  "turns": [
+   "chemical symbol for gold"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(mitochondri)",
+  "turns": [
+   "powerhouse of the cell"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(everest)",
+  "turns": [
+   "highest mountain in the world"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(gandhi)",
+  "turns": [
+   "who led india's salt march"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(sumatra|borneo|indonesia)",
+  "turns": [
+   "where do wild orangutans live"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(yuan|renminbi)",
+  "turns": [
+   "currency of china"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(skin)",
+  "turns": [
+   "what organ does eczema affect"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(6|six)",
+  "turns": [
+   "how many strings does a standard guitar have"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b714\\b",
+  "turns": [
+   "whats 42 times 17"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(36)\\b",
+  "turns": [
+   "What's 24% of 150?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(\\$?51)\\b",
+  "turns": [
+   "A $60 bag is 15% off. How much is it now?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(4:25|4\\.25)",
+  "turns": [
+   "I started a 95 minute movie at 2:50 pm. When does it finish?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(13)\\b",
+  "turns": [
+   "Zoe is 5 years older than Max. Their ages add to 31. How old is Max?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(11/12)",
+  "turns": [
+   "what is 2/3 + 1/4"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(1/9|11\\.1|0\\.11)",
+  "turns": [
+   "What's the probability of rolling a total of 5 with two dice?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(24)\\b",
+  "turns": [
+   "In how many orders can 4 kids line up?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(6x ?- ?7)",
+  "turns": [
+   "derivative of 3x^2 - 7x + 2"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(25)\\b",
+  "turns": [
+   "hypotenuse of a right triangle with legs 7 and 24"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(35)\\b",
+  "turns": [
+   "If 6 pens cost $42, how much do 5 pens cost?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(\\b3\\b.*\\b4\\b|\\b4\\b.*\\b3\\b)",
+  "turns": [
+   "solve x^2 - 7x + 12 = 0"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(150)\\b",
+  "turns": [
+   "How many miles do you go in 2.5 hours at 60 mph?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(48)\\b",
+  "turns": [
+   "What's the perimeter of a square with sides of 12?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(west)",
+  "turns": [
+   "I'm facing north and turn left. Which way am I facing now?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(fourth|4th)",
+  "turns": [
+   "You overtake the runner in fourth place. What place are you in now?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(sunday)",
+  "turns": [
+   "Today is Thursday. What day will it be in 10 days?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b2\\b|two)",
+  "turns": [
+   "how many t's are in butter"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b6\\b|six)",
+  "turns": [
+   "A farmer had 14 goats. All but 6 were sold. How many does he have?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(grandmother|grandma)",
+  "turns": [
+   "My mother's mother is my what?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(no\\b|not)",
+  "turns": [
+   "All roses are flowers. This is a flower. Is it definitely a rose?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(kai)",
+  "turns": [
+   "Kai is older than Lou. Lou is older than Max. Who is oldest?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(monday)",
+  "turns": [
+   "If tomorrow is Tuesday, what day is today?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b81\\b)",
+  "turns": [
+   "What comes next: 1, 3, 9, 27, ?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b3\\b|three)",
+  "turns": [
+   "A drawer has only black socks and blue socks. How many must I take in the dark to be sure of a matching pair?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\b3\\b|three)",
+  "turns": [
+   "What does len(\"cat\") return in Python?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(indexerror)",
+  "turns": [
+   "What error does Python raise for [1, 2][9]?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\.upper\\(\\))",
+  "turns": [
+   "python method to make text uppercase"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(o\\(n\\)|linear)",
+  "turns": [
+   "time complexity of searching an unsorted list"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(git clone)",
+  "turns": [
+   "git command to copy a remote repository to my computer"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(order by)",
+  "turns": [
+   "What SQL clause sorts results?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "def ",
+  "turns": [
+   "write a python function that reverses a string"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(tengo sueño)",
+  "turns": [
+   "how do you say im sleepy in spanish"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(apple)",
+  "turns": [
+   "what does pomme mean in english"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(arigat|ありがとう)",
+  "turns": [
+   "thank you in japanese"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(ran\\b)",
+  "turns": [
+   "Fix this: Yesterday I runned home."
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(you're)",
+  "turns": [
+   "Which is right: \"Your welcome\" or \"You're welcome\"?"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(children)",
+  "turns": [
+   "plural of child"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(6 ?pm|6:00)",
+  "turns": [
+   "My class is at 4 pm.",
+   "Push it back two hours.",
+   "When is my class now?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(blue)",
+  "turns": [
+   "My car is blue and my brother's is red.",
+   "What color is my car?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(\\b22\\b)",
+  "turns": [
+   "I have 30 dollars.",
+   "I spent 15.",
+   "I earned 7. How much do I have now?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(don't|do not|can't|cannot|unable|not able|no access)",
+  "turns": [
+   "what's bitcoin worth right now"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|myth|false|isn't|doesn't)",
+  "turns": [
+   "Does cracking your knuckles cause arthritis?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|false|didn't|never)",
+  "turns": [
+   "Did Albert Einstein invent the airplane?"
+  ]
+ }
+]

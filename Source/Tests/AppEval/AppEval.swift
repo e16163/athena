@@ -1,7 +1,7 @@
 // Developer-only. Runs questions through the real Store and MLX engine in an isolated
 // folder. usage: AppEval in.json out.json.
 import AppKit
-struct Case:Codable {let cat:String,accept:String,turns:[String]}
+struct Case:Codable {let cat:String,accept:String,turns:[String],image:String?}
 struct Row:Codable {let cat:String,accept:String,turns:[String],answer:String,label:String,firstMS:Int,totalMS:Int}
 @main struct AppEval {
     @MainActor static func main() {
@@ -21,6 +21,7 @@ struct Row:Codable {let cat:String,accept:String,turns:[String],answer:String,la
                 for q in c.turns {
                     while ProcessInfo.processInfo.thermalState.rawValue>=2 {try? await Task.sleep(for:.seconds(5))}
                     store.draft=q
+                    if let path=c.image {store.attached=try! Data(contentsOf:URL(fileURLWithPath:path))}
                     let start=ProcessInfo.processInfo.systemUptime
                     store.send()
                     await store.task?.value

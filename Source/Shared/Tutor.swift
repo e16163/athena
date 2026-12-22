@@ -54,7 +54,7 @@ struct Lesson {
         let history=turns.enumerated().map{ index,turn in
             index < turns.count-6 ? (turn.user ? String(turn.text.prefix(320)) : "") : String(turn.text.suffix(1100))
         }
-        let result=Self.planner?.call(withArguments:[question,history])?.toDictionary()
+        let result=Self.planner?.call(withArguments:[question,history,LocalTutor.helperFolder != nil])?.toDictionary()
         if let tool=result?["tool"] as? [String:String],let kind=tool["kind"],let text=tool["text"] {
             calculation=(kind,text)
         } else if let country=Reference.shared.reverseCapital(question) {
@@ -107,9 +107,13 @@ func readPicture(_ bytes:Data)throws->String {
 }
 
 @MainActor final class LocalTutor {
+    // Ships only beside the larger Mac model, so it also marks which model is in use.
+    static let helperFolder:URL? = Bundle.main.url(forResource:"TutorHelper",withExtension:nil)
     private(set) var reusedSession=false
     #if canImport(MLXVLM)
     private var container:ModelContainer?
+    // Optional helper that guesses the next words for the main model to check, for speed.
+    private var helper:MTPDrafterContainer?
     private struct Cache {
         let session:ChatSession
         let lastReply:UUID
@@ -135,6 +139,7 @@ func readPicture(_ bytes:Data)throws->String {
         pending=nil
         cache=nil
         container=nil
+        helper=nil
     }
     // Typing and Send share the same load, even when Send arrives mid-load.
     func warmUp() async {
@@ -163,6 +168,11 @@ func readPicture(_ bytes:Data)throws->String {
         defer {if version==generation {self.pending=nil}}
         let loaded=try await pending.value
         guard version==generation else{throw CancellationError()}
+        if let url=Self.helperFolder {
+            await Qwen35VLMMTPRegistration.register()
+            helper=try? await MTPDrafterModelFactory.visionLanguage.loadContainer(from:url,using:LocalVocabulary())
+            guard version==generation else{helper=nil;throw CancellationError()}
+        }
         container=loaded
         return loaded
     }
@@ -191,7 +201,8 @@ func readPicture(_ bytes:Data)throws->String {
             historySize=3600-budget
             // Greedy with no repetition penalty scored best and stopped the second-guessing
             // loops (Tests/AppEval). Only Retry samples, so it can give a different answer.
-            session=ChatSession(container,instructions:rules,history:history,generateParameters:.init(
+            let guess=varied ? nil : try helper.map{try SpeculativeDecodingConfig(mtpDrafter:$0,blockSize:2)}
+            session=ChatSession(container,instructions:rules,history:history,speculativeDecoding:guess,generateParameters:.init(
                 maxTokens:limit,temperature:varied ? 0.6 : 0,topP:varied ? 0.9 : 1),
                 // Qwen3.5 reasons aloud unless told not to. Other templates ignore this.
                 additionalContext:["enable_thinking":false])

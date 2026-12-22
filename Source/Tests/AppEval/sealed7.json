@@ -1,0 +1,430 @@
+[
+ {
+  "cat": "know",
+  "accept": "(berlin)",
+  "turns": [
+   "capital of germany"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(marie curie|curie)",
+  "turns": [
+   "who discovered radium"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(blue whale)",
+  "turns": [
+   "biggest animal in the ocean"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(lungs?)",
+  "turns": [
+   "which organ do you breathe with"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(1914)",
+  "turns": [
+   "when did world war 1 start"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(mercury)",
+  "turns": [
+   "closest planet to the sun"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(dickens)",
+  "turns": [
+   "who wrote oliver twist"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(asia)",
+  "turns": [
+   "largest continent"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(k\\b|potassium)",
+  "turns": [
+   "What element does the symbol K stand for?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(plates?|tectonic|magma|mantle)",
+  "turns": [
+   "why do volcanoes erupt"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(moon|gravit)",
+  "turns": [
+   "what causes ocean tides"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(roosevelt|fdr)",
+  "turns": [
+   "who was us president during most of world war 2"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(peso)",
+  "turns": [
+   "what money do they use in mexico"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(refract|dispers|bend)",
+  "turns": [
+   "how do rainbows form"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b902\\b",
+  "turns": [
+   "what's 41 times 22"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(\\$?12\\.60|12\\.6)\\b",
+  "turns": [
+   "I spent $70 at dinner. What's an 18% tip?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(9)\\b",
+  "turns": [
+   "Four friends split 36 candies evenly. How many each?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(11:15|11\\.15)",
+  "turns": [
+   "I put a roast in at 9:35 and it needs 100 minutes. When is it done?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(18)\\b",
+  "turns": [
+   "Dad is 3 times as old as Eli. The sum of their ages is 72. How old is Eli?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(1/12|8\\.3|0\\.083)",
+  "turns": [
+   "What's the chance of rolling a 4 with two dice added together?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(10)\\b",
+  "turns": [
+   "How many different pairs can you pick from 5 people?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(12x\\^?2|12x²|12x\\^\\{2\\})",
+  "turns": [
+   "derivative of 4x^3"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(\\b3\\b.*\\b5\\b|\\b5\\b.*\\b3\\b)",
+  "turns": [
+   "solve x^2 - 8x + 15 = 0"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(2,?200|2200)\\b",
+  "turns": [
+   "I save $550 a month. How much in 4 months?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(113|113\\.0|113\\.1)",
+  "turns": [
+   "area of a circle with radius 6"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(32)\\b",
+  "turns": [
+   "What's 40% of 80?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(3)\\b",
+  "turns": [
+   "x/3 + 4 = 5, what is x?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(second|2nd)",
+  "turns": [
+   "You pass the person in second place in a race. What place are you in?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(tuesday)",
+  "turns": [
+   "Today is Friday. What day is it in 4 days?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b3\\b|three)",
+  "turns": [
+   "how many a's are in banana"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b8\\b|eight)",
+  "turns": [
+   "A shop had 30 hats. All but 8 sold. How many are left?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(brother-in-law|brother in law)",
+  "turns": [
+   "My wife's brother is my what?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(no\\b|not)",
+  "turns": [
+   "Some birds can't fly. Tweety is a bird. Can we be sure Tweety can't fly?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(ivy)",
+  "turns": [
+   "Ivy finished ahead of Jo. Jo finished ahead of Ken. Who came first?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b25\\b)",
+  "turns": [
+   "What comes next: 1, 4, 9, 16, ?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b5\\b|five)",
+  "turns": [
+   "It takes 5 people 5 hours to paint 5 rooms. How many hours do 10 people take to paint 10 rooms?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b4\\b|four)",
+  "turns": [
+   "I have gloves in 3 colors in a drawer, ignoring left and right. How many must I grab to be sure two match?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(north)",
+  "turns": [
+   "I'm facing south and turn around. Which way am I facing?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\b2\\b|two)",
+  "turns": [
+   "What is 7 // 3 in Python?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(nameerror)",
+  "turns": [
+   "What error do you get for using an undefined variable in Python?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(git log)",
+  "turns": [
+   "git command to see commit history"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(html|hypertext)",
+  "turns": [
+   "what does html stand for"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\[1, ?4, ?9\\])",
+  "turns": [
+   "What does [x*x for x in [1,2,3]] give in Python?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(foreign key)",
+  "turns": [
+   "what do you call a column that points to another table's primary key"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "def ",
+  "turns": [
+   "write a python function that checks if a word is a palindrome"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(buenas noches)",
+  "turns": [
+   "how do you say good night in spanish"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(water)",
+  "turns": [
+   "what does agua mean"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(merci)",
+  "turns": [
+   "thank you in french"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(went)",
+  "turns": [
+   "Fix this: We goed to the park."
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(its\\b)",
+  "turns": [
+   "Which is right: \"The dog wagged it's tail\" or \"The dog wagged its tail\"?"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(brave|courageous|bold|valiant|fearless)",
+  "turns": [
+   "another word for brave"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(thursday)",
+  "turns": [
+   "My exam is on Tuesday.",
+   "They moved it to Thursday.",
+   "What day is my exam?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(sofia)",
+  "turns": [
+   "My sister is Sofia and my best friend is June.",
+   "Whats a good gift for a runner?",
+   "What's my sister's name?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(\\b17\\b)",
+  "turns": [
+   "I had 12 stickers.",
+   "I got 9 more.",
+   "I gave away 4. How many now?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(shellfish)",
+  "turns": [
+   "I can't eat shellfish.",
+   "Give me a dinner idea.",
+   "What can't I eat?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(don't|do not|can't|cannot|unable|not able|no access)",
+  "turns": [
+   "is it raining in chicago right now"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|myth|false|isn't|doesn't)",
+  "turns": [
+   "Does sugar make kids hyperactive?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|false|didn't|never)",
+  "turns": [
+   "Did Shakespeare write Don Quixote?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(don't|do not|haven't|not (?:been )?(?:mentioned|told|shared|said|provided))",
+  "turns": [
+   "what's my dog's name"
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "^\\W*(yes|no)\\W*$",
+  "turns": [
+   "Is ice cold? One word."
+  ]
+ }
+]

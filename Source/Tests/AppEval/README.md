@@ -35,5 +35,16 @@ regression tests from here on. Write new questions for the next honest score. Ma
 | Qwen3.5-4B + everyday tools, neutral instructions | 59 | 1132 ms |
 
 Qwen3.5-4B over dev, sealed, sealed2, sealed3 and sealed4: 319/323. Passing answers were also read by hand; some
-contain a wrong side detail the scorer cannot see. The 4B is not in the app yet. Its instructions were
-patched into the test copy only: "Answer accurately in a few plain sentences. For math or logic, reason briefly first, then give the answer."
+contain a wrong side detail the scorer cannot see. Those runs had no speed helper.
+
+## Build 15 (Mac: Qwen3.5-4B + MTP helper)
+
+| sealed7, 60 questions, first run, no tuning afterwards | Correct | Median reply | Mean reply |
+|---|---|---|---|
+| Build 14 | 54 | 588 ms | 953 ms |
+| Build 15 | 58 | 836 ms | 888 ms |
+
+Over the seven earlier sets, some used for tuning, Build 15 scored 433/443. The helper made replies about 24% faster
+on 18 mixed questions, but it can change wording. Asking for short answers everywhere cut the median to about 350 ms
+and broke reasoning, so only plain fact questions get that hint. Photos: 10/10 simple checks. Peak memory about 5.2 GB.
+All seven sets have now been read, so write new questions for the next honest score.

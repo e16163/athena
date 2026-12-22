@@ -15,6 +15,8 @@ Use Xcode with the iOS 26 or newer SDK and a toolchain compatible with MLX Swift
 
 ## Using Chat
 
+The installed Mac app (`Source/install_mac.sh`) uses Qwen3.5-4B, four bits, plus a small MTP helper that speeds up replies; `Source/prepare_mac_model.py` fetches both from mlx-community (Apache-2.0). The iPhone app and plain Xcode builds use the smaller model described next.
+
 Chat defaults to Qwen3-VL-2B-Instruct, quantized to four bits, when its files are available. It accepts text and a photo. It loads lazily. Under memory or thermal pressure, or if initialization fails, it can fall back to Apple's on-device model. The composer shows the preferred engine. Read each answer's label for the actual path. The Apple path uses optical character recognition only. The iPhone Plus menu and Mac toolbar let you switch engines. The Science quiz mode still uses Apple. New conversations reset to Chat.
 
 Chat uses a calculator for standalone expressions, presents local listings directly and provides checked context or source text to the model when available. A failed generation can show a labeled local result or a guided exercise instead. Vector lab is a separate, limited four-step exercise. File search returns excerpts. Ask files limits the model to matching passages. The outputs can still be wrong. Local place results are incomplete and use approximate centers. See DATA.md for coverage and import format.

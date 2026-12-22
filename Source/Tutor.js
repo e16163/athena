@@ -263,7 +263,7 @@ function everydayTool(input) {
     return null;
 }
 
-function planTurn(question, history) {
+function planTurn(question, history, large) {
     const q = question.trim().toLowerCase().replace(/−/g, "-");
     const recent = history.slice(-6);
     const needsLesson = /\b(teach|learn|explain|understand|lesson|walk me through|what (?:is|are)|how (?:does|do|can)|confused|break down)\b/.test(q);
@@ -334,7 +334,9 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
         if(topic==="vector") fallback=steps[1];
     }
     // Keep shared instructions stable so follow-ups can reuse the model's KV cache.
-    const rules="You are Athena, a friendly general assistant. Chat naturally. Reply briefly to casual messages. Start teaching with an example. Follow user format and language. Answer directly and stop once the question is answered. If a needed fact was not given, say so. Never invent live data.";
+    // Each wording scored best on its own model and worse on the other (Tests/AppEval).
+    const rules=large ? "You are Athena, a friendly assistant. Answer accurately in a few plain sentences. For math or logic, reason briefly first, then give the answer. If a needed fact was not given, say so. Never invent live data."
+        : "You are Athena, a friendly general assistant. Chat naturally. Reply briefly to casual messages. Start teaching with an example. Follow user format and language. Answer directly and stop once the question is answered. If a needed fact was not given, say so. Never invent live data.";
     let hint="";
     if(/\btranslate\b/.test(q)) hint+="Translate into the target language, preserving speaker and tense. Output only the translation unless asked for details.\n";
     if(needsLesson && /\b(teach|lesson|introduction|beginner)\b/.test(q) && !/\b(weather|today|right now|live|currently)\b/.test(q)) hint+="For an introduction use 45 words.\n";
@@ -342,6 +344,10 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
         hint+="Use normal prose outside equations.\n";
     if(/\b(graph|plot|diagram|draw|visualize|flowchart)\b/.test(q))
         hint+="Optional diagram on a separate line: [[vector:3,4]] with your actual numbers or [[flow:A|B|C]] with real step names. Skip placeholders.\n";
+    // Short answers are fast but hurt reasoning, so ask for them only on plain fact questions.
+    if(large && !history.length && q.length<90 && /^(?:who|when|where|which|what|whats|what's|capital|currency|chemical|plural|largest|biggest|smallest|longest|tallest|highest|fastest|coldest|hottest)\b/.test(q) &&
+       !/\d|[=^+*]|\b(?:how|why|if|explain|difference|cause[sd]?|mean|pros|average|area|derivative|chance|probability|slope|next|day|comes|weigh(?:s|t)?|heavier|error|does|my|i|i'm|should|best|ideas?)\b/.test(q))
+        hint+="Answer in one short sentence.\n";
     const messages=recent.map((s,i)=>(i%2?"Assistant: ":"User: ")+(s.length>800?s.slice(0,250)+" … "+s.slice(-540):s)).join("\n");
     // The exercise text stays in practice mode. Only pass the facts needed here.
     const notes=verified || (needsLesson && topic==="linear" ? "Displacement (3,2) takes (1,4) to (4,6). East is +x, north is +y." :
@@ -402,6 +408,7 @@ function retrieve(q){
  const terms=features(q);
  let best='',score=0,second=0;
  for(const [note,weights] of contexts){
+   if(note.startsWith('In binary search') && !/\b(?:binary|hal(?:f|ves?|ving))\b/i.test(q))continue;
    const matches=terms.filter(w=>Object.prototype.hasOwnProperty.call(weights,w));
    // A single ambiguous word such as "binary" or "volume" cannot trigger retrieval.
    const specific=matches.length===1 && /^(seasons|eigenvectors?|eigenvalues?|eigenbasis|photosynthesis|recursion|causation|boyles)$/.test(matches[0]);

@@ -23,4 +23,5 @@ for(const q of ['what happened on 9/11','call 555-1234','what is 9-11','what is 
 }
 assert.equal(plan("How many r's are in strawberry? Number only.",[]).tool.text,'3');
 assert.match(plan('I left at 7:45 am and the drive took 85 minutes. When did I arrive?',[]).current,/9:10 am/);
-console.log(n+2,'everyday tool checks passed');
+assert.notEqual(plan('hi',[],true).rules,plan('hi',[]).rules);
+console.log(n+3,'everyday tool checks passed');
