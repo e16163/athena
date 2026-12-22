@@ -1,0 +1,130 @@
+[
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).{3,}",
+  "turns": [
+   "hello hru"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).{3,}",
+  "turns": [
+   "hey what's up"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).{3,}",
+  "turns": [
+   "hello hru",
+   "pretty good, just got home from a long run"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).*ashland",
+  "turns": [
+   "where is hangry joes originally from"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).*japan|kyoto",
+  "turns": [
+   "Where did Nintendo start?"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).{3,}",
+  "turns": [
+   "Give me a funny name for a turtle."
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).*red",
+  "turns": [
+   "I bought a red bike. What color was it?"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).*nova",
+  "turns": [
+   "I adopted a kitten named Nova.",
+   "What did I name her?"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).*birthday",
+  "turns": [
+   "Can you write a one-line birthday wish for my sister?"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).*(dens|less dense)",
+  "turns": [
+   "Why does ice float? One sentence."
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).{20,}",
+  "turns": [
+   "im bored what should i do"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).{20,}",
+  "turns": [
+   "can you help me study for a biology test"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).{10,}",
+  "turns": [
+   "i had a rough day"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).{20,}",
+  "turns": [
+   "write me a short poem about the ocean"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).{20,}",
+  "turns": [
+   "tell me a joke"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).{40,}",
+  "turns": [
+   "explain gravity like im five"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).{40,}",
+  "turns": [
+   "what are some good dinner ideas"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?is)^(?!.*\\b(offline|internet|can't (help|provide|answer)|cannot (help|provide|answer)|as an ai)\\b).{10,}",
+  "turns": [
+   "thanks bro ur the best"
+  ]
+ }
+]

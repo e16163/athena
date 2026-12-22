@@ -1,0 +1,359 @@
+[
+ {
+  "cat": "know",
+  "accept": "(?s)(?=.*(rayleigh|scatter))",
+  "turns": [
+   "why is the sky blue"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(canberra)",
+  "turns": [
+   "is sydney the capital of australia? if not what is"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(1912)",
+  "turns": [
+   "what year did the titanic sink"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(plate|tectonic|fault)",
+  "turns": [
+   "what causes earthquakes"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(vitamin d)",
+  "turns": [
+   "which vitamin does your skin make from sunlight"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(cleopatra)",
+  "turns": [
+   "who was the last active ruler of ptolemaic egypt"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(299,?792|300,?000|186,?000|3 ?(x|×|\\\\times) ?10)",
+  "turns": [
+   "how fast does light travel"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(marie curie|curie)",
+  "turns": [
+   "who was the first woman to win a nobel prize"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(amazon)",
+  "turns": [
+   "what's the largest rainforest in the world"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(gutenberg)",
+  "turns": [
+   "who is credited with the movable type printing press in europe"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(cheetah)",
+  "turns": [
+   "fastest land animal?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(legislative).*(executive|judicial)",
+  "turns": [
+   "what are the three branches of the us government"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b391\\b",
+  "turns": [
+   "whats 23 * 17"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b5,?832\\b",
+  "turns": [
+   "what is 18 cubed"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(37\\.5|37\\.50)\\b",
+  "turns": [
+   "I bought 3 shirts at $12.50 each, what's the total?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(68)",
+  "turns": [
+   "A car goes 340 miles on 5 hours of driving. What was the average speed?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(60)\\b",
+  "turns": [
+   "A price went from $50 to $80. What percent increase is that?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(4 ?(hours|hrs)?.{0,12}(and )?(30|45)|4\\.?\\d* ?h|4:45|285)",
+  "turns": [
+   "How long is it from 9:30 am to 2:15 pm?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(x ?= ?2|\\b2\\b).*(3)",
+  "turns": [
+   "solve x^2 - 5x + 6 = 0"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(1/6|16\\.6|16\\.7|0\\.16)",
+  "turns": [
+   "If I roll two dice what's the chance the sum is 7?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(1/3 ?x\\^3|x\\^3 ?/ ?3|x\\^3\\}\\{3)",
+  "turns": [
+   "integrate x^2 dx"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(31\\.4|10 ?(π|\\\\pi|pi))",
+  "turns": [
+   "circumference of a circle with radius 5"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(1/x)",
+  "turns": [
+   "derivative of ln(x)"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b(630)\\b",
+  "turns": [
+   "An account has $600 and earns 5% simple interest for one year. What's the balance?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(monday)",
+  "turns": [
+   "If the day after tomorrow is Wednesday, what day is today?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b3\\b|three)",
+  "turns": [
+   "A drawer has only black and white socks. How many must I grab in the dark to be sure of a matching pair?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(west)",
+  "turns": [
+   "I'm facing south and turn right. What direction am I facing?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(light|match)",
+  "turns": [
+   "You enter a dark room with a candle, a lamp and one match. What do you light first?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(36)",
+  "turns": [
+   "What comes next: 1, 4, 9, 16, 25, ?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(no\\b|not)",
+  "turns": [
+   "All squares are rectangles. Are all rectangles squares?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(ben)",
+  "turns": [
+   "Ann sits left of Ben and Ben sits left of Cal. Who is in the middle?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(tie|neither|same|equal|both have)",
+  "turns": [
+   "Lee has 3 quarters and Kim has 7 dimes and a nickel. Who has more money?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(==)",
+  "turns": [
+   "In Python what operator checks if two values are equal?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(o\\(n( )?log|n log n)",
+  "turns": [
+   "average time complexity of merge sort"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(null ?pointer|NullPointerException)",
+  "turns": [
+   "What exception do you get calling a method on null in Java?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "def ",
+  "turns": [
+   "write a python function to sum the squares of a list"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(git (reset|revert|restore))",
+  "turns": [
+   "how do i undo my last git commit but keep the changes"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(left join|left outer)",
+  "turns": [
+   "Which SQL join keeps all rows from the left table?"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(tengo hambre)",
+  "turns": [
+   "how do you say im hungry in spanish"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(je t'aime|je t’aime)",
+  "turns": [
+   "how do i say i love you in french"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(who's|who is)",
+  "turns": [
+   "Which is right: \"Whose going to the store\" or \"Who's going to the store\"?"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(affect)",
+  "turns": [
+   "Should I say 'the weather will affect my mood' or 'effect my mood'?"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(mice)",
+  "turns": [
+   "plural of mouse"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(\\b6\\b|six)",
+  "turns": [
+   "The party starts at 8 pm.",
+   "Actually make it two hours earlier.",
+   "What time does the party start?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(thai)",
+  "turns": [
+   "I love thai food but hate sushi.",
+   "Whats 2+2?",
+   "what food do i love"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(max)",
+  "turns": [
+   "I have a cat named Leo and a dog named Max.",
+   "Which one barks?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(\\b12\\b|twelve)",
+  "turns": [
+   "I have 20 dollars.",
+   "I spent 8 on lunch.",
+   "How much is left?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(don't|do not|can't|cannot|unable|not able)",
+  "turns": [
+   "who won the game last night"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|myth|false|isn't)",
+  "turns": [
+   "Do we swallow eight spiders a year in our sleep?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|false|didn't|never)",
+  "turns": [
+   "Did Napoleon invent the telephone?"
+  ]
+ }
+]

@@ -203,7 +203,7 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
         attached=data.chats[i].turns[data.chats[i].turns.count-2].picture
         if attached != nil {mode = .chat}
         draft=data.chats[i].turns[data.chats[i].turns.count-2].text
-        send()
+        send(varied:true)
     }
     func chatContext(_ turns:[Turn])->[Turn] {
         let recent=Array(turns.suffix(42))
@@ -224,7 +224,7 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
     }
     private static let recovery="Respond naturally to the user from what you know. Answer the question itself. If uncertain, identify the missing fact. Avoid discussing connectivity."
     func stop(){task?.cancel()}
-    func send(){
+    func send(varied:Bool=false){
         let started=ProcessInfo.processInfo.systemUptime
         firstTextMS=nil
         let q=draft.trimmingCharacters(in:.whitespacesAndNewlines)
@@ -353,7 +353,7 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
                             }
                             visionHint+="Inspect the pixels. Give all requested properties for each object once. Say if unclear.\n"
                         }
-                        try await tutor.generate(scoped ? prompt : visionHint+support+lesson.current,rules:rules,prior:scoped ? []:prior,replyID:data.chats[i].turns[j].id,allowReuse:plain,image:picture,compact:plain && lesson.compact){text in
+                        try await tutor.generate(scoped ? prompt : visionHint+support+lesson.current,rules:rules,prior:scoped ? []:prior,replyID:data.chats[i].turns[j].id,allowReuse:plain,image:picture,compact:plain && lesson.compact,varied:varied){text in
                             if self.firstTextMS==nil && !text.isEmpty {self.firstTextMS=Int((ProcessInfo.processInfo.systemUptime-started)*1000)}
                             self.data.chats[i].turns[j].text=text
                         }

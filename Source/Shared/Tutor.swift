@@ -108,8 +108,6 @@ func readPicture(_ bytes:Data)throws->String {
 
 @MainActor final class LocalTutor {
     private(set) var reusedSession=false
-    // Developer experiments only. Do not change a live session's decoding policy.
-    var testGreedy=false { didSet { if oldValue != testGreedy { unload() } } }
     #if canImport(MLXVLM)
     private var container:ModelContainer?
     private struct Cache {
@@ -168,13 +166,13 @@ func readPicture(_ bytes:Data)throws->String {
         container=loaded
         return loaded
     }
-    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,limit:Int=1024,emit:(String)->Void)async throws {
+    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=1024,emit:(String)->Void)async throws {
         let container=try await prepare()
         try Task.checkCancellation()
         let session:ChatSession
         let historySize:Int
         reusedSession=false
-        let canRemember=allowReuse && image==nil
+        let canRemember=allowReuse && image==nil && !varied
         if let last=cache,canRemember,last.lastReply==prior.last?.id,
            last.instructions==rules,last.compact==compact,last.characters+prompt.count<=4800 {
             reusedSession=true
@@ -191,11 +189,10 @@ func readPicture(_ bytes:Data)throws->String {
             }
             if history.count%2==1 {history.removeFirst()}
             historySize=3600-budget
-            // Preserve literal tokens for constrained answers. Leave open conversations sampled.
-            let greedy=testGreedy || compact
+            // Greedy with no repetition penalty scored best and stopped the second-guessing
+            // loops (Tests/AppEval). Only Retry samples, so it can give a different answer.
             session=ChatSession(container,instructions:rules,history:history,generateParameters:.init(
-                maxTokens:limit,temperature:greedy ? 0 : 0.35,topP:greedy ? 1 : 0.9,
-                repetitionPenalty:compact ? nil : 1.08,repetitionContextSize:100))
+                maxTokens:limit,temperature:varied ? 0.6 : 0,topP:varied ? 0.9 : 1))
         }
         cache=nil
         var picture:UserInput.Image?
@@ -206,18 +203,23 @@ func readPicture(_ bytes:Data)throws->String {
         }
         var answer=""
         var lastUpdate=0.0
+        var looped=false
         for try await token in session.streamResponse(to:prompt,images:picture.map{[$0]} ?? []) {
             try Task.checkCancellation()
             guard ProcessInfo.processInfo.thermalState.rawValue<2 else{throw LocalIssue.heat}
             answer+=token
             let now=ProcessInfo.processInfo.systemUptime
-            if now-lastUpdate>0.06 {if looping(answer){throw LocalIssue.empty};emit(answer);lastUpdate=now}
+            if now-lastUpdate>0.06 {
+                // Keep the useful part of a reply that starts repeating itself.
+                if looping(answer){answer=beforeRepeat(answer);looped=true;break}
+                emit(answer);lastUpdate=now
+            }
         }
         emit(answer)
         try Task.checkCancellation()
         if answer.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {throw LocalIssue.empty}
         let size=historySize+prompt.count+answer.count
-        if canRemember && size<=4800 {
+        if canRemember && !looped && size<=4800 {
             cache=Cache(session:session,lastReply:replyID,instructions:rules,compact:compact,characters:size)
         }
     }
@@ -225,8 +227,19 @@ func readPicture(_ bytes:Data)throws->String {
     var installed:Bool {false}
     func warmUp() async {}
     func unload(){}
-    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,limit:Int=1024,emit:(String)->Void)async throws {throw LocalIssue.unavailable}
+    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=1024,emit:(String)->Void)async throws {throw LocalIssue.unavailable}
     #endif
+}
+
+// Text up to the first sentence that has already been said.
+func beforeRepeat(_ text:String)->String {
+    var seen=Set<String>()
+    var end=text.endIndex
+    text.enumerateSubstrings(in:text.startIndex...,options:.bySentences){sentence,range,_,stop in
+        let words=tokens(sentence ?? "")
+        if words.count>=4 && !seen.insert(words.joined(separator:" ")).inserted {end=range.lowerBound;stop=true}
+    }
+    return String(text[..<end]).trimmingCharacters(in:.whitespacesAndNewlines)
 }
 
 // Detect repeated multi-word loops even when a counter changes each iteration.

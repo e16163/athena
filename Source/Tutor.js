@@ -260,7 +260,7 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
         if(topic==="vector") fallback=steps[1];
     }
     // Keep shared instructions stable so follow-ups can reuse the model's KV cache.
-    const rules="You are Athena, a friendly general assistant. Chat naturally. Reply briefly to casual messages. Start teaching with an example. Follow user format and language. Admit uncertainty. Never invent live data.";
+    const rules="You are Athena, a friendly general assistant. Chat naturally. Reply briefly to casual messages. Start teaching with an example. Follow user format and language. Answer directly and stop once the question is answered. If a needed fact was not given, say so. Never invent live data.";
     let hint="";
     if(/\btranslate\b/.test(q)) hint+="Translate into the target language, preserving speaker and tense. Output only the translation unless asked for details.\n";
     if(needsLesson && /\b(teach|lesson|introduction|beginner)\b/.test(q) && !/\b(weather|today|right now|live|currently)\b/.test(q)) hint+="For an introduction use 45 words.\n";

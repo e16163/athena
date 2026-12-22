@@ -57,7 +57,7 @@
 		EA45672B2D82E165C79E814A /* Search.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Search.swift; sourceTree = "<group>"; };
 		F20ECAF8F31DFDD23CDE2FAC /* Books.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Books.swift; sourceTree = "<group>"; };
 		F56A67B62D6453BA2AEB08C6 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
-		F9AB5FD1D536EF85B35AF7E2 /* TutorModel */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TutorModel; path = Release/TutorModel; sourceTree = SOURCE_ROOT; };
+		F9AB5FD1D536EF85B35AF7E2 /* TutorModel */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TutorModel; path = TutorModel; sourceTree = SOURCE_ROOT; };
 		FB8A8373B24238F2B8A17A70 /* Kythori.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Kythori.png; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -315,7 +315,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				INFOPLIST_KEY_CFBundleDisplayName = Athena;
 				DEVELOPMENT_TEAM = N2JMQ4BTGJ;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -397,7 +397,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				INFOPLIST_KEY_CFBundleDisplayName = Athena;
 				DEVELOPMENT_TEAM = N2JMQ4BTGJ;
 				GENERATE_INFOPLIST_FILE = YES;

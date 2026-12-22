@@ -21,7 +21,7 @@ targets:
     - Assets.xcassets
     - path: Tutor.js
       buildPhase: resources
-    - path: Release/TutorModel
+    - path: TutorModel
       type: folder
       buildPhase: resources
     settings:
@@ -37,7 +37,7 @@ targets:
         TARGETED_DEVICE_FAMILY: '1'
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        CURRENT_PROJECT_VERSION: 13
+        CURRENT_PROJECT_VERSION: 14
         INFOPLIST_KEY_CFBundleDisplayName: Athena
         MARKETING_VERSION: '0.5'
         DEVELOPMENT_TEAM: N2JMQ4BTGJ

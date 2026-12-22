@@ -31,8 +31,10 @@ KythoriProbe starts fresh conversations in a temporary directory. It writes Kyth
 
 ## Development and evaluation
 
+Start with Source/Tests/AppEval, which tests the real engine offline. Build 14 uses the original Qwen weights; the fitted layer from Lab 12 lowered chat accuracy and is no longer used. Install on this Mac with `bash Source/install_mac.sh`.
+
 From Source, run node Tests/tutor.cjs, node Tests/clock.cjs, node Tests/retrieval.cjs and node Tests/performance.cjs. Run node Tests/fit-context.cjs to rebuild the auxiliary retrieval model. Test inputs are synthetic. Treat any examples that affected development as regression tests.
 
-The Probe executable runs the same 18 questions for Qwen and Apple followed by 27 additional Qwen audit turns. Outputs are in Application Support as KythoriChatProbe.json and AthenaAudit.json. Run node Tests/chat-report.cjs ../Evaluation/DeviceRuns.json --review to view the recorded paired comparison. Fields after the first six are cache status, visible Qwen output re-encoded with the tokenizer after generation, and sampling mode. Set KYTHORI_PROBE_GREEDY=1 for a separate developer experiment. This changes only the probe and creates KythoriGreedyProbe.json. Copy results before repeating a mode.
+The Probe executable runs the same 18 questions for Qwen and Apple followed by 27 additional Qwen audit turns. Outputs are in Application Support as KythoriChatProbe.json and AthenaAudit.json. Run node Tests/chat-report.cjs ../Evaluation/DeviceRuns.json --review to view the recorded paired comparison. Fields after the first six are cache status, visible Qwen output re-encoded with the tokenizer after generation, and sampling mode. Copy results before repeating a mode.
 
 The 1.7 GB model is omitted from the ZIP. Stage it before building as described above. The end-user app includes the model when built with these resources. Avoid pasting credentials into the project or committing model data. Legacy standalone scripts are for the older minimal Apple-only target.

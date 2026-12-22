@@ -7,3 +7,4 @@ build/
 Source/TutorModel/*
 !Source/TutorModel/SETUP.txt
 Source/Release/
+Backups/

@@ -51,6 +51,10 @@ import Foundation
     precondition(quiz.evidence(Index([Passage(source:"wrong",text:"Venus and Mars and Saturn.")]))==nil)
     precondition(quiz.evidence(Index([Passage(source:"right",text:"Saturn is a planet with a prominent ring system.")]))?.source=="right")
     precondition(ChoiceCheck(sample.replacingOccurrences(of:"Mars",with:"Earth")) != nil)
-    print("36 checks passed")
+    let loop="Paris is the capital of France. It sits on the Seine. "+String(repeating:"The answer is the city of Paris. ",count:20)
+    precondition(looping(loop))
+    precondition(beforeRepeat(loop)=="Paris is the capital of France. It sits on the Seine. The answer is the city of Paris.")
+    precondition(beforeRepeat("No repeats in this one. None at all here.")=="No repeats in this one. None at all here.")
+    print("39 checks passed")
  }
 }

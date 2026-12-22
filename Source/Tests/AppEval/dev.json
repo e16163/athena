@@ -1,0 +1,555 @@
+[
+ {
+  "cat": "know",
+  "accept": "new delhi",
+  "turns": [
+   "what's the capital of india"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "bern",
+  "turns": [
+   "Which city is the capital of Switzerland?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "leonardo",
+  "turns": [
+   "who painted the mona lisa"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "206",
+  "turns": [
+   "how many bones does an adult human have"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "nile",
+  "turns": [
+   "longest river in africa"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "blue whale",
+  "turns": [
+   "What is the largest animal ever to live?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(orwell)",
+  "turns": [
+   "Who wrote 1984?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(100|212)",
+  "turns": [
+   "At what temperature does water boil at sea level?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(tungsten)",
+  "turns": [
+   "Which element has the symbol W?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(insulin)",
+  "turns": [
+   "what hormone lowers blood sugar"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(yen)",
+  "turns": [
+   "What currency does Japan use?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(mercury)",
+  "turns": [
+   "What is the smallest planet in our solar system?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(1989)",
+  "turns": [
+   "When did the Berlin Wall fall?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(hydrogen)",
+  "turns": [
+   "what's the most common element in the universe"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(4|four)",
+  "turns": [
+   "how many chambers does a human heart have"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(o negative|o-|type o neg)",
+  "turns": [
+   "Which blood type is the universal red cell donor?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "408",
+  "turns": [
+   "what's 17 times 24"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b63\\b",
+  "turns": [
+   "what is 15% of 420"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b180\\b",
+  "turns": [
+   "I drive 60 mph for 3 hours. How far do I go?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b9\\b",
+  "turns": [
+   "If 3 notebooks cost $4.50, how many can I buy with $13.50?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b150\\b",
+  "turns": [
+   "A rectangle is 15 m long and 10 m wide. What's its area?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(3/8|0?\\.375|37\\.5)",
+  "turns": [
+   "I flip a fair coin 3 times. What's the probability of exactly 2 heads?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(-3.*3|3.*-3|±\\s*3|\\\\pm\\s*3)",
+  "turns": [
+   "Solve x^2 = 9"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b13\\b",
+  "turns": [
+   "A right triangle has legs 5 and 12. How long is the hypotenuse?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b10\\b",
+  "turns": [
+   "How many ways can I choose 2 people from a group of 5?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b18\\b",
+  "turns": [
+   "Tom has 3 times as many cards as Ann. Ann has 6. How many does Tom have?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b14\\b",
+  "turns": [
+   "There are 28 students. Half play sports. How many play sports?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(10).*(10)",
+  "turns": [
+   "Multiply the matrix [[1,2],[3,1]] by the vector (2,4)."
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b40\\b",
+  "turns": [
+   "A pizza costs $32 before a 25% tip. What's the total with tip?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b250\\b",
+  "turns": [
+   "How many grams is 0.25 kilograms?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b97\\b",
+  "turns": [
+   "1000 - 903"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b3\\b",
+  "turns": [
+   "What is the slope of the line through (1,2) and (3,8)?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(5 minutes|five minutes|\\b5\\b)",
+  "turns": [
+   "If 5 machines make 5 widgets in 5 minutes, how long do 100 machines take to make 100 widgets?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(47)",
+  "turns": [
+   "A lily patch doubles in size every day and covers the lake on day 48. When was it half covered?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(same|neither|equal)",
+  "turns": [
+   "Which weighs more, a pound of bricks or a pound of feathers?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b3\\b(?!rd)|three)",
+  "turns": [
+   "How many r's are in strawberry?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(maya)",
+  "turns": [
+   "Maya is taller than Jo. Jo is taller than Sid. Who's tallest?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(no\\b|not necessarily|cannot conclude|can't)",
+  "turns": [
+   "Some cats are black. My pet is a cat. Is my pet definitely black?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "((still|now|be|are|you're|take|took) (now )?(in )?(the )?(second|2nd)|^\\W*(second|2nd))",
+  "turns": [
+   "You're running a race and pass the person in 2nd place. What place are you in now?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(north)",
+  "turns": [
+   "I'm facing east and turn left. Which way am I facing?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(21)",
+  "turns": [
+   "What comes next: 1, 1, 2, 3, 5, 8, 13, ?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(tuesday)",
+  "turns": [
+   "The meeting was moved two days earlier from Thursday. What day is it now?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(12)",
+  "turns": [
+   "How many months of the year have at least 28 days?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\b3\\b)",
+  "turns": [
+   "What does len([4, 5, 6]) return in Python?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(o\\(log|logarithmic)",
+  "turns": [
+   "What's the time complexity of binary search?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(indexerror)",
+  "turns": [
+   "What error does Python raise for [1,2][5]?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(git checkout -b|git switch -c)",
+  "turns": [
+   "what git command makes a new branch and switches to it"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(select)",
+  "turns": [
+   "Write SQL to get all rows from a table called users."
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "('?55'?|\"55\")",
+  "turns": [
+   "In JavaScript what is '5' + 5?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(final)",
+  "turns": [
+   "Which Java keyword stops a variable from being reassigned?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(lifo|last)",
+  "turns": [
+   "Is a stack first in first out or last in first out?"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(gracias)",
+  "turns": [
+   "how do you say thank you in spanish"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(where is the (bathroom|toilet|restroom))",
+  "turns": [
+   "What does '¿Dónde está el baño?' mean?"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(tengo hambre)",
+  "turns": [
+   "Translate 'I am hungry' to Spanish"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(oxen)",
+  "turns": [
+   "what's the plural of ox"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(happy|joyful|glad|cheerful|content)",
+  "turns": [
+   "give me a synonym for happy other than elated"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(brought)",
+  "turns": [
+   "Fix the grammar: She bringed a cake."
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(perro)",
+  "turns": [
+   "spanish word for dog"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(brief|short|temporary|fleeting|briefly)",
+  "turns": [
+   "what does ephemeral mean"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(biscuit)",
+  "turns": [
+   "My dog's name is Biscuit.",
+   "What's my dog called?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(peanut)",
+  "turns": [
+   "I'm allergic to peanuts.",
+   "Suggest a snack for me in one sentence.",
+   "What am I allergic to again?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(denver)",
+  "turns": [
+   "I live in Denver.",
+   "What's a fun weekend activity?",
+   "Which city do I live in?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(lyra)",
+  "turns": [
+   "Let's call the project Lyra.",
+   "Hmm, rename it to Orion.",
+   "What was the original project name?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(purple)",
+  "turns": [
+   "My favorite color is green and my sister's is purple.",
+   "What's my sister's favorite color?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(paris)",
+  "turns": [
+   "I'm deciding between Rome and Paris.",
+   "I picked Paris.",
+   "Where am I going?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(\\b5\\b|five)",
+  "turns": [
+   "The meeting is at 3 pm.",
+   "Push it back two hours.",
+   "What time is the meeting now?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(nora)",
+  "turns": [
+   "Hi I'm Nora.",
+   "Can you tell me a short fact about whales?",
+   "What's my name?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(don't|do not|can't|cannot|no access|unable|not able|check)",
+  "turns": [
+   "what's the weather outside right now"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(don't|do not|can't|cannot|unable|not (specified|stated|mentioned|given)|isn't|doesn't|unknown|didn't)",
+  "turns": [
+   "Mark bought a car. What color is it?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(don't|do not|can't|cannot|unable|not (specified|stated|mentioned|given)|doesn't|unknown|didn't|isn't)",
+  "turns": [
+   "The train was late. How many minutes late was it?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|myth|false|isn't)",
+  "turns": [
+   "Is it true we only use 10% of our brains?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "^(?!\\W*yes)(?=.*(photoelectric|no\\b|not))",
+  "turns": [
+   "Did Einstein win the Nobel Prize for relativity?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|don't|antibiotics)",
+  "turns": [
+   "Do antibiotics work on the flu?"
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "^\\W*[a-z]+\\W*$",
+  "turns": [
+   "Name a fruit. One word only."
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "(?s)^(?=.*1)(?=.*2)(?=.*3)(?!.*\\b4[.)])",
+  "turns": [
+   "List exactly 3 uses for a paperclip, numbered."
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "^\\W*GOOD JOB,? TEAM\\W*$",
+  "turns": [
+   "Reply in all caps: good job team"
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "(noon|12)",
+  "turns": [
+   "Summarize in under 10 words: The club meeting was moved to noon because the gym was being painted."
+  ]
+ }
+]
