@@ -1,0 +1,297 @@
+[
+  {
+    "question": [
+      "Solve for z: 24(z - 5) = 432. Number only."
+    ],
+    "expected": "23",
+    "answer": "23",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I was ranked 54. I climbed 5 spots. New position? Number only."
+    ],
+    "expected": "49",
+    "answer": "49",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I had 38 tickets, gave 24 and received 5. How many remain? Number only."
+    ],
+    "expected": "19",
+    "answer": "19",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Sort 18,-5,24,18 in descending order. Commas without spaces. Nothing else."
+    ],
+    "expected": "24,18,18,-5",
+    "answer": "24,18,18,-5",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Python: given items = [5,18,24], what is items[0]? Digits only."
+    ],
+    "expected": "5",
+    "answer": "5",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Solve for z: 16(z - 11) = 64. Number only."
+    ],
+    "expected": "15",
+    "answer": "15",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I was ranked 46. I climbed 11 spots. New position? Number only."
+    ],
+    "expected": "35",
+    "answer": "35",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I had 24 tickets, gave 16 and received 11. How many remain? Number only."
+    ],
+    "expected": "19",
+    "answer": "19",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Sort 4,-11,16,4 in descending order. Commas without spaces. Nothing else."
+    ],
+    "expected": "16,4,4,-11",
+    "answer": "16,4,4,-11",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Python: given items = [11,4,16], what is items[1]? Digits only."
+    ],
+    "expected": "4",
+    "answer": "4",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Solve for z: 7(z - 21) = 28. Number only."
+    ],
+    "expected": "25",
+    "answer": "25",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I was ranked 37. I climbed 21 spots. New position? Number only."
+    ],
+    "expected": "16",
+    "answer": "16",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I had 24 tickets, gave 7 and received 21. How many remain? Number only."
+    ],
+    "expected": "38",
+    "answer": "38",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Sort 4,-21,7,4 in descending order. Commas without spaces. Nothing else."
+    ],
+    "expected": "7,4,4,-21",
+    "answer": "7,4,4,-21",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Python: given items = [21,4,7], what is items[2]? Digits only."
+    ],
+    "expected": "7",
+    "answer": "7",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Solve for z: 6(z - 7) = 96. Number only."
+    ],
+    "expected": "23",
+    "answer": "23",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I was ranked 36. I climbed 7 spots. New position? Number only."
+    ],
+    "expected": "29",
+    "answer": "29",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I had 36 tickets, gave 6 and received 7. How many remain? Number only."
+    ],
+    "expected": "37",
+    "answer": "37",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Sort 16,-7,6,16 in descending order. Commas without spaces. Nothing else."
+    ],
+    "expected": "16,16,6,-7",
+    "answer": "16,16,6,-7",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Python: given items = [7,16,6], what is items[0]? Digits only."
+    ],
+    "expected": "7",
+    "answer": "7",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Luca is faster than Greta. Pavel is faster than Luca. Who is fastest? One word."
+    ],
+    "expected": "Pavel",
+    "answer": "Pavel",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "The boat is named Greta.",
+      "Okay.",
+      "Actually the name is now Luca.",
+      "Got it.",
+      "What is the current name? One word."
+    ],
+    "expected": "Luca",
+    "answer": "Luca",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Eve is faster than Stan. Mo is faster than Eve. Who is fastest? One word."
+    ],
+    "expected": "Mo",
+    "answer": "Mo",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "The boat is named Stan.",
+      "Okay.",
+      "Actually the name is now Eve.",
+      "Got it.",
+      "What is the current name? One word."
+    ],
+    "expected": "Eve",
+    "answer": "Eve",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Sal is faster than Tomas. Kira is faster than Sal. Who is fastest? One word."
+    ],
+    "expected": "Kira",
+    "answer": "Kira",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "The boat is named Tomas.",
+      "Okay.",
+      "Actually the name is now Sal.",
+      "Got it.",
+      "What is the current name? One word."
+    ],
+    "expected": "Sal",
+    "answer": "Sal",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Pia is faster than Hana. James is faster than Pia. Who is fastest? One word."
+    ],
+    "expected": "James",
+    "answer": "James",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "The boat is named Hana.",
+      "Okay.",
+      "Actually the name is now Pia.",
+      "Got it.",
+      "What is the current name? One word."
+    ],
+    "expected": "Pia",
+    "answer": "Pia",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Elena saw a hat. What color was it? If unstated reply unknown. One word."
+    ],
+    "expected": "unknown",
+    "answer": "unknown",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Uma saw a book. What color was it? If unstated reply unknown. One word."
+    ],
+    "expected": "unknown",
+    "answer": "unknown",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Hugo saw a train. What color was it? If unstated reply unknown. One word."
+    ],
+    "expected": "unknown",
+    "answer": "unknown",
+    "correct": true,
+    "via": "model"
+  }
+]

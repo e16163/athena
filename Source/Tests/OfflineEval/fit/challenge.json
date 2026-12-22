@@ -1,0 +1,792 @@
+[
+ [
+  "knowledge",
+  "Reykjavik",
+  [
+   "Capital of Iceland. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Seoul",
+  [
+   "Capital of South Korea. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Peru",
+  [
+   "Country containing Machu Picchu. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Nairobi",
+  [
+   "Capital of Kenya. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Portugal",
+  [
+   "Country whose capital is Lisbon. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Venus",
+  [
+   "Hottest planet in our solar system. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Homer",
+  [
+   "Ancient poet traditionally credited with the Odyssey. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Mercury",
+  [
+   "Metal liquid at room temperature with symbol Hg. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Ottawa",
+  [
+   "Capital of Canada. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Jupiter",
+  [
+   "Planet orbited by Europa. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Bach",
+  [
+   "Surname of the composer of the Brandenburg Concertos. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Darwin",
+  [
+   "Surname of the author of On the Origin of Species. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Shakespeare",
+  [
+   "Surname of the playwright who wrote King Lear. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Pacific",
+  [
+   "Ocean containing Guam, omit Ocean. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Canberra",
+  [
+   "Capital of Australia. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "Mongolia",
+  [
+   "Country whose capital is Ulaanbaatar. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "oxygen",
+  [
+   "Gas released during photosynthesis. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "neutron",
+  [
+   "Electrically neutral particle in an atomic nucleus. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "ampere",
+  [
+   "SI base unit of electric current, full name. Answer only."
+  ]
+ ],
+ [
+  "knowledge",
+  "carbon",
+  [
+   "Element with atomic number 6. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "mice",
+  [
+   "Plural of mouse. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "teeth",
+  [
+   "Plural of tooth. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "bought",
+  [
+   "Past tense of buy. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "written",
+  [
+   "Past participle of write. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "swam",
+  [
+   "Simple past tense of swim. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "leave",
+  [
+   "Opposite of arrive. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "shorter",
+  [
+   "Comparative of short. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "verde",
+  [
+   "Translate green to Spanish. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "chien",
+  [
+   "Translate dog into French. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "book",
+  [
+   "Translate libro from Spanish to English. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "milk",
+  [
+   "Translate Milch from German to English. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "cat",
+  [
+   "Translate gato from Spanish to English. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "agua",
+  [
+   "Translate water to Spanish. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "red",
+  [
+   "Translate rouge from French to English. Answer only."
+  ]
+ ],
+ [
+  "language",
+  "children",
+  [
+   "Plural of child. Answer only."
+  ]
+ ],
+ [
+  "code",
+  "4",
+  [
+   "Python len(set('banana!')). Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "7",
+  [
+   "Python 23 // 3. Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "9",
+  [
+   "Python 2 ** 3 + 1. Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "3",
+  [
+   "Python 15 % 4. Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "False",
+  [
+   "Python bool([]). Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "True",
+  [
+   "Python 1 in [0,1]. Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "e",
+  [
+   "Python 'peach'[1], omit quotes. Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "8",
+  [
+   "Python sum([2, -1, 7]). Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "5",
+  [
+   "Python len(range(1,11,2)). Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "6",
+  [
+   "JavaScript [3,6,9][1]. Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "string",
+  [
+   "JavaScript typeof '42', omit quotes. Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "4",
+  [
+   "Java integer division 19/4. Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "16",
+  [
+   "Python 1 << 4. Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "0",
+  [
+   "Python min([9,0,3]). Reply with just the result."
+  ]
+ ],
+ [
+  "code",
+  "True",
+  [
+   "Python all([1,2,3]). Reply with just the result."
+  ]
+ ],
+ [
+  "reasoning",
+  "Tuesday",
+  [
+   "If yesterday was Sunday, what day is tomorrow? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "Thursday",
+  [
+   "Two days before Saturday is which day? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "Mira",
+  [
+   "Mira is older than Jan. Jan is older than Al. Who is oldest? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "Bo",
+  [
+   "Bo finished before Lin but after Sam. Who came second? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "west",
+  [
+   "Facing south, turn right. Which direction are you facing? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "north",
+  [
+   "Facing east, turn left. Which direction are you facing? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "no",
+  [
+   "All zibs are gons. No gons are pink. Can a zib be pink? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "no",
+  [
+   "All roses are flowers. Must all flowers be roses? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "yes",
+  [
+   "Some dogs swim. Does at least one dog swim? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "second",
+  [
+   "In a race I overtake the runner in second place. What position am I now, in words? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "10",
+  [
+   "Five people shake hands once per pair. How many handshakes? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "56",
+  [
+   "Continue 2, 6, 12, 20, 30, 42 using the pattern n(n+1). Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "9",
+  [
+   "How many edges does a triangular prism have? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "6",
+  [
+   "How many faces does a cube have? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "3",
+  [
+   "What is the rank of a 3 by 3 identity matrix? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "0",
+  [
+   "What is the dot product of perpendicular nonzero vectors? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "no",
+  [
+   "Can two parallel nonzero vectors form a basis of R2? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "yes",
+  [
+   "Is the zero vector in every vector subspace? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "4",
+  [
+   "How many entries does a 2 by 2 matrix have? Answer only."
+  ]
+ ],
+ [
+  "reasoning",
+  "0",
+  [
+   "What is the determinant of a square matrix with two identical rows? Answer only."
+  ]
+ ],
+ [
+  "memory",
+  "blue",
+  [
+   "My bag was blue. I painted it gold.",
+   "Got it.",
+   "What color was my bag originally? One word."
+  ]
+ ],
+ [
+  "memory",
+  "gold",
+  [
+   "My bag was blue. I painted it gold.",
+   "Got it.",
+   "Which color is my bag now? One word."
+  ]
+ ],
+ [
+  "memory",
+  "red",
+  [
+   "My key was red. I painted it teal.",
+   "Got it.",
+   "What color was my key originally? One word."
+  ]
+ ],
+ [
+  "memory",
+  "teal",
+  [
+   "My key was red. I painted it teal.",
+   "Got it.",
+   "Which color is my key now? One word."
+  ]
+ ],
+ [
+  "memory",
+  "orange",
+  [
+   "My tent was orange. I painted it purple.",
+   "Got it.",
+   "What color was my tent originally? One word."
+  ]
+ ],
+ [
+  "memory",
+  "purple",
+  [
+   "My tent was orange. I painted it purple.",
+   "Got it.",
+   "Which color is my tent now? One word."
+  ]
+ ],
+ [
+  "memory",
+  "pink",
+  [
+   "My kite was pink. I painted it white.",
+   "Got it.",
+   "What color was my kite originally? One word."
+  ]
+ ],
+ [
+  "memory",
+  "white",
+  [
+   "My kite was pink. I painted it white.",
+   "Got it.",
+   "Which color is my kite now? One word."
+  ]
+ ],
+ [
+  "memory",
+  "silver",
+  [
+   "My bike was silver. I painted it black.",
+   "Got it.",
+   "What color was my bike originally? One word."
+  ]
+ ],
+ [
+  "memory",
+  "black",
+  [
+   "My bike was silver. I painted it black.",
+   "Got it.",
+   "Which color is my bike now? One word."
+  ]
+ ],
+ [
+  "arithmetic",
+  "204",
+  [
+   "17 * 12"
+  ]
+ ],
+ [
+  "arithmetic",
+  "53",
+  [
+   "17 + 12 * 3"
+  ]
+ ],
+ [
+  "arithmetic",
+  "87",
+  [
+   "(17 + 12) * 3"
+  ]
+ ],
+ [
+  "prose",
+  "26",
+  [
+   "I had 17 pens, bought 12 and lost 3. How many remain? Number only."
+  ]
+ ],
+ [
+  "prose",
+  "51",
+  [
+   "3 boxes each contain 17 books. Total books? Number only."
+  ]
+ ],
+ [
+  "prose",
+  "9",
+  [
+   "There were 12 seats and 3 were taken. How many are free? Number only."
+  ]
+ ],
+ [
+  "arithmetic",
+  "494",
+  [
+   "26 * 19"
+  ]
+ ],
+ [
+  "arithmetic",
+  "178",
+  [
+   "26 + 19 * 8"
+  ]
+ ],
+ [
+  "arithmetic",
+  "360",
+  [
+   "(26 + 19) * 8"
+  ]
+ ],
+ [
+  "prose",
+  "37",
+  [
+   "I had 26 pens, bought 19 and lost 8. How many remain? Number only."
+  ]
+ ],
+ [
+  "prose",
+  "208",
+  [
+   "8 boxes each contain 26 books. Total books? Number only."
+  ]
+ ],
+ [
+  "prose",
+  "11",
+  [
+   "There were 19 seats and 8 were taken. How many are free? Number only."
+  ]
+ ],
+ [
+  "arithmetic",
+  "611",
+  [
+   "47 * 13"
+  ]
+ ],
+ [
+  "arithmetic",
+  "99",
+  [
+   "47 + 13 * 4"
+  ]
+ ],
+ [
+  "arithmetic",
+  "240",
+  [
+   "(47 + 13) * 4"
+  ]
+ ],
+ [
+  "prose",
+  "56",
+  [
+   "I had 47 pens, bought 13 and lost 4. How many remain? Number only."
+  ]
+ ],
+ [
+  "prose",
+  "188",
+  [
+   "4 boxes each contain 47 books. Total books? Number only."
+  ]
+ ],
+ [
+  "prose",
+  "9",
+  [
+   "There were 13 seats and 4 were taken. How many are free? Number only."
+  ]
+ ],
+ [
+  "arithmetic",
+  "1512",
+  [
+   "63 * 24"
+  ]
+ ],
+ [
+  "arithmetic",
+  "183",
+  [
+   "63 + 24 * 5"
+  ]
+ ],
+ [
+  "arithmetic",
+  "435",
+  [
+   "(63 + 24) * 5"
+  ]
+ ],
+ [
+  "prose",
+  "82",
+  [
+   "I had 63 pens, bought 24 and lost 5. How many remain? Number only."
+  ]
+ ],
+ [
+  "prose",
+  "315",
+  [
+   "5 boxes each contain 63 books. Total books? Number only."
+  ]
+ ],
+ [
+  "prose",
+  "19",
+  [
+   "There were 24 seats and 5 were taken. How many are free? Number only."
+  ]
+ ],
+ [
+  "arithmetic",
+  "1036",
+  [
+   "28 * 37"
+  ]
+ ],
+ [
+  "arithmetic",
+  "250",
+  [
+   "28 + 37 * 6"
+  ]
+ ],
+ [
+  "arithmetic",
+  "390",
+  [
+   "(28 + 37) * 6"
+  ]
+ ],
+ [
+  "prose",
+  "59",
+  [
+   "I had 28 pens, bought 37 and lost 6. How many remain? Number only."
+  ]
+ ],
+ [
+  "prose",
+  "168",
+  [
+   "6 boxes each contain 28 books. Total books? Number only."
+  ]
+ ],
+ [
+  "prose",
+  "31",
+  [
+   "There were 37 seats and 6 were taken. How many are free? Number only."
+  ]
+ ]
+]

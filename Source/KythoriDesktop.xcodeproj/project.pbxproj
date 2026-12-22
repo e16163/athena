@@ -1,0 +1,671 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		07D1BEA3FDB26CCA1209371F /* Places.json in Resources */ = {isa = PBXBuildFile; fileRef = FF65895254E85609B5CFF716 /* Places.json */; };
+		19D0B813B62882EEED2C6264 /* SwiftMath in Frameworks */ = {isa = PBXBuildFile; productRef = 5171D7DD1CB8AC936720A103 /* SwiftMath */; };
+		1B7BD0765EF2B45AAE325FDD /* LessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50376548828A743DC161DD3B /* LessonView.swift */; };
+		2E7585EBFDC7FC79F340A08E /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846737AB308D494B092F93FB /* Conversation.swift */; };
+		316F9304D1102D1503ADBA89 /* Tutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 195740BA9F4C80C92F0E66E4 /* Tutor.swift */; };
+		323B24268D30480096E971B7 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4D9FA25A88AC5697DDD331C /* Store.swift */; };
+		33B47BA213C0F1ACF5B1C1C2 /* Sidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A179D3B7F679A1D046296D7 /* Sidebar.swift */; };
+		3641CC7589BF20579A5C73BD /* TutorModel in Resources */ = {isa = PBXBuildFile; fileRef = 8E1FE45B3F4E393C233BF4B1 /* TutorModel */; };
+		3938E77F581A2AD3A3B6D595 /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = CBA0D722BD222949091C3278 /* Tokenizers */; };
+		3972A568DAF6B5F0218D9687 /* Kythori.icns in Resources */ = {isa = PBXBuildFile; fileRef = E302D9F10C9922775128927F /* Kythori.icns */; };
+		40794046BEED0B1BEC7DF294 /* Tools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65DADCEDC23BDE52F49A0DEB /* Tools.swift */; };
+		414489B73AEC2C57FABFFCFC /* Books.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6737436D985986E37031E27C /* Books.swift */; };
+		47D55298B1BE435EC80BFCA0 /* Tutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 195740BA9F4C80C92F0E66E4 /* Tutor.swift */; };
+		489654C0EDAF9CD55DCFCE7E /* Rank.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8FE8004C304B0FDDCE07BA5 /* Rank.swift */; };
+		4ADB8174F6E03F828587B43E /* Kythori.png in Resources */ = {isa = PBXBuildFile; fileRef = F5E8AED9F7BAD750590D0546 /* Kythori.png */; };
+		51AAF46919A06B875400AD54 /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = A61F40E22723FDE8ADA24F98 /* Search.swift */; };
+		5583B266D7FAE4F555C71C71 /* Tutor.js in Resources */ = {isa = PBXBuildFile; fileRef = CB4C904BDEA0521FE4107D29 /* Tutor.js */; };
+		5A01F640A707901ED587B2A4 /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05A202D32B5C4E4E1086EC69 /* Style.swift */; };
+		5C7C0DDB9926D3AEDE9946F8 /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = A61F40E22723FDE8ADA24F98 /* Search.swift */; };
+		5E88BD2934978E347F3F97CE /* Choice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F3E72F66582DFC9800AC328 /* Choice.swift */; };
+		60DE541511861C2152DA53C5 /* Tutor.js in Resources */ = {isa = PBXBuildFile; fileRef = CB4C904BDEA0521FE4107D29 /* Tutor.js */; };
+		6D00C5D7C8E4CA783FFE2937 /* Sidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A179D3B7F679A1D046296D7 /* Sidebar.swift */; };
+		6F946233107FE454426A337C /* Places.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1E08939EEA83F5E232A45BB /* Places.swift */; };
+		72E7E5297ED5C657DD2E64EE /* MLXVLM in Frameworks */ = {isa = PBXBuildFile; productRef = A60F44D04EFA4143D89628B3 /* MLXVLM */; };
+		73FCE1A4E6A003F9B360A7BE /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05A202D32B5C4E4E1086EC69 /* Style.swift */; };
+		7E0CF5EC870DA78DD575F400 /* Places.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1E08939EEA83F5E232A45BB /* Places.swift */; };
+		7F838EA8522F733304E1DA56 /* Grounding.swift in Sources */ = {isa = PBXBuildFile; fileRef = C32BFE9C516C3A845C940AED /* Grounding.swift */; };
+		807EA354464A16C4052660AB /* Grounding.swift in Sources */ = {isa = PBXBuildFile; fileRef = C32BFE9C516C3A845C940AED /* Grounding.swift */; };
+		80D303D3690F63C5EA154BC3 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56ADCDB53BFE43AFC94F1BA1 /* Library.swift */; };
+		8364DC242FB22936F22C72A1 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = A7371D882318F85031538756 /* MLXLMCommon */; };
+		88D5ADE067C5B10462960E58 /* View.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429A5791CCE50C13AA78C61E /* View.swift */; };
+		9015A56E8ABBE7E0F639C0D4 /* Knowledge.json in Resources */ = {isa = PBXBuildFile; fileRef = DB2131FC29EB16FA67B6690F /* Knowledge.json */; };
+		9122422DBD7481835522C790 /* Tools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65DADCEDC23BDE52F49A0DEB /* Tools.swift */; };
+		9DA975DD0B46A8D1D84FE164 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 26489BE092478B7D23219177 /* MLXLMCommon */; };
+		9DB98B0EE37200B8F4FD1BCB /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846737AB308D494B092F93FB /* Conversation.swift */; };
+		9F4C90620B054D5230E24500 /* Kythori.png in Resources */ = {isa = PBXBuildFile; fileRef = F5E8AED9F7BAD750590D0546 /* Kythori.png */; };
+		BAD576044648664C455B3E53 /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = 2C3BDC1A20EA569F36377E05 /* Tokenizers */; };
+		BD65181A53081803F11B46F6 /* Rank.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8FE8004C304B0FDDCE07BA5 /* Rank.swift */; };
+		C02D23A84B37D993FD17DE24 /* Postal.tsv in Resources */ = {isa = PBXBuildFile; fileRef = 255AE4A29585F4A67C6A64B9 /* Postal.tsv */; };
+		C5B17854885D7E5D8B61CA35 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4D9FA25A88AC5697DDD331C /* Store.swift */; };
+		C772EEA36AA41A82530F0676 /* Kythori.icns in Resources */ = {isa = PBXBuildFile; fileRef = E302D9F10C9922775128927F /* Kythori.icns */; };
+		D79EBE21A135455C47E9A3A9 /* ChatProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38F14906500954987E0F7BF9 /* ChatProbe.swift */; };
+		DCA0D751530446675B3F71BC /* Knowledge.json in Resources */ = {isa = PBXBuildFile; fileRef = DB2131FC29EB16FA67B6690F /* Knowledge.json */; };
+		DD1D4B39A0D3FFC3667569C5 /* LessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50376548828A743DC161DD3B /* LessonView.swift */; };
+		E355AD8C5D95C22D25DF3B96 /* Places.json in Resources */ = {isa = PBXBuildFile; fileRef = FF65895254E85609B5CFF716 /* Places.json */; };
+		EBF7C70B0D52F1C931C29122 /* Choice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F3E72F66582DFC9800AC328 /* Choice.swift */; };
+		EE927D934F315E581DA1706B /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56ADCDB53BFE43AFC94F1BA1 /* Library.swift */; };
+		F574CAFB9365AFE1E376E8E7 /* TutorModel in Resources */ = {isa = PBXBuildFile; fileRef = 8E1FE45B3F4E393C233BF4B1 /* TutorModel */; };
+		F64D917932C8CBFDB7C844EA /* Postal.tsv in Resources */ = {isa = PBXBuildFile; fileRef = 255AE4A29585F4A67C6A64B9 /* Postal.tsv */; };
+		F7C1265703BD66048BAFA670 /* SwiftMath in Frameworks */ = {isa = PBXBuildFile; productRef = FFD5ED543F4155ED2FA4C88C /* SwiftMath */; };
+		F85DBF6BB7CE438911EE05F5 /* Books.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6737436D985986E37031E27C /* Books.swift */; };
+		F98C49DF7E9E6FFB156F9717 /* MLXVLM in Frameworks */ = {isa = PBXBuildFile; productRef = 32F4AC7871BF4460E99C23E6 /* MLXVLM */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		05A202D32B5C4E4E1086EC69 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
+		195740BA9F4C80C92F0E66E4 /* Tutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tutor.swift; sourceTree = "<group>"; };
+		255AE4A29585F4A67C6A64B9 /* Postal.tsv */ = {isa = PBXFileReference; path = Postal.tsv; sourceTree = "<group>"; };
+		38F14906500954987E0F7BF9 /* ChatProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProbe.swift; sourceTree = "<group>"; };
+		429A5791CCE50C13AA78C61E /* View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = View.swift; sourceTree = "<group>"; };
+		50376548828A743DC161DD3B /* LessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonView.swift; sourceTree = "<group>"; };
+		56ADCDB53BFE43AFC94F1BA1 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		65DADCEDC23BDE52F49A0DEB /* Tools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tools.swift; sourceTree = "<group>"; };
+		6737436D985986E37031E27C /* Books.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Books.swift; sourceTree = "<group>"; };
+		846737AB308D494B092F93FB /* Conversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversation.swift; sourceTree = "<group>"; };
+		8A179D3B7F679A1D046296D7 /* Sidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sidebar.swift; sourceTree = "<group>"; };
+		8E1FE45B3F4E393C233BF4B1 /* TutorModel */ = {isa = PBXFileReference; lastKnownFileType = folder; path = TutorModel; sourceTree = SOURCE_ROOT; };
+		8F3E72F66582DFC9800AC328 /* Choice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Choice.swift; sourceTree = "<group>"; };
+		9DD2C9C88ED0F9A9B4E8A8FB /* KythoriProbe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KythoriProbe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A61F40E22723FDE8ADA24F98 /* Search.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Search.swift; sourceTree = "<group>"; };
+		C32BFE9C516C3A845C940AED /* Grounding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Grounding.swift; sourceTree = "<group>"; };
+		C6CCB1BEC470D82AD8518392 /* KythoriDesktop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KythoriDesktop.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CB4C904BDEA0521FE4107D29 /* Tutor.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Tutor.js; sourceTree = "<group>"; };
+		D4D9FA25A88AC5697DDD331C /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		DB2131FC29EB16FA67B6690F /* Knowledge.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Knowledge.json; sourceTree = "<group>"; };
+		E1E08939EEA83F5E232A45BB /* Places.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Places.swift; sourceTree = "<group>"; };
+		E302D9F10C9922775128927F /* Kythori.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Kythori.icns; sourceTree = "<group>"; };
+		F5E8AED9F7BAD750590D0546 /* Kythori.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Kythori.png; sourceTree = "<group>"; };
+		F8FE8004C304B0FDDCE07BA5 /* Rank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rank.swift; sourceTree = "<group>"; };
+		FF65895254E85609B5CFF716 /* Places.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Places.json; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6FDCDE744159743545AD900D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				72E7E5297ED5C657DD2E64EE /* MLXVLM in Frameworks */,
+				9DA975DD0B46A8D1D84FE164 /* MLXLMCommon in Frameworks */,
+				3938E77F581A2AD3A3B6D595 /* Tokenizers in Frameworks */,
+				19D0B813B62882EEED2C6264 /* SwiftMath in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AFB051DF0EA772C494B949DB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F98C49DF7E9E6FFB156F9717 /* MLXVLM in Frameworks */,
+				8364DC242FB22936F22C72A1 /* MLXLMCommon in Frameworks */,
+				BAD576044648664C455B3E53 /* Tokenizers in Frameworks */,
+				F7C1265703BD66048BAFA670 /* SwiftMath in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2A29D742422E717A33030C93 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				6737436D985986E37031E27C /* Books.swift */,
+				8F3E72F66582DFC9800AC328 /* Choice.swift */,
+				846737AB308D494B092F93FB /* Conversation.swift */,
+				C32BFE9C516C3A845C940AED /* Grounding.swift */,
+				50376548828A743DC161DD3B /* LessonView.swift */,
+				56ADCDB53BFE43AFC94F1BA1 /* Library.swift */,
+				E1E08939EEA83F5E232A45BB /* Places.swift */,
+				F8FE8004C304B0FDDCE07BA5 /* Rank.swift */,
+				A61F40E22723FDE8ADA24F98 /* Search.swift */,
+				8A179D3B7F679A1D046296D7 /* Sidebar.swift */,
+				D4D9FA25A88AC5697DDD331C /* Store.swift */,
+				05A202D32B5C4E4E1086EC69 /* Style.swift */,
+				65DADCEDC23BDE52F49A0DEB /* Tools.swift */,
+				195740BA9F4C80C92F0E66E4 /* Tutor.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		368D86DAE68012B979E0ABBE = {
+			isa = PBXGroup;
+			children = (
+				DB2131FC29EB16FA67B6690F /* Knowledge.json */,
+				FF65895254E85609B5CFF716 /* Places.json */,
+				255AE4A29585F4A67C6A64B9 /* Postal.tsv */,
+				CB4C904BDEA0521FE4107D29 /* Tutor.js */,
+				8E1FE45B3F4E393C233BF4B1 /* TutorModel */,
+				3EE8A114F44B475F0BBAB2D5 /* Art */,
+				B7B94140FC823200AC79218C /* Mac */,
+				2A29D742422E717A33030C93 /* Shared */,
+				C7AF95D2451346E4979F2AAF /* Tests */,
+				B9BCC5E540A1F6A9E03B5583 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3EE8A114F44B475F0BBAB2D5 /* Art */ = {
+			isa = PBXGroup;
+			children = (
+				E302D9F10C9922775128927F /* Kythori.icns */,
+				F5E8AED9F7BAD750590D0546 /* Kythori.png */,
+			);
+			path = Art;
+			sourceTree = "<group>";
+		};
+		B7B94140FC823200AC79218C /* Mac */ = {
+			isa = PBXGroup;
+			children = (
+				429A5791CCE50C13AA78C61E /* View.swift */,
+			);
+			path = Mac;
+			sourceTree = "<group>";
+		};
+		B9BCC5E540A1F6A9E03B5583 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C6CCB1BEC470D82AD8518392 /* KythoriDesktop.app */,
+				9DD2C9C88ED0F9A9B4E8A8FB /* KythoriProbe.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C7AF95D2451346E4979F2AAF /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				38F14906500954987E0F7BF9 /* ChatProbe.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		DC0A32ACA226A434F8E29F4D /* KythoriDesktop */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 18A9506E23A60EF57D423AB3 /* Build configuration list for PBXNativeTarget "KythoriDesktop" */;
+			buildPhases = (
+				E082F0BCCC83CD8BCF5B0699 /* Sources */,
+				A7A5CF65771A5C2CA093778D /* Resources */,
+				6FDCDE744159743545AD900D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KythoriDesktop;
+			packageProductDependencies = (
+				A60F44D04EFA4143D89628B3 /* MLXVLM */,
+				26489BE092478B7D23219177 /* MLXLMCommon */,
+				CBA0D722BD222949091C3278 /* Tokenizers */,
+				5171D7DD1CB8AC936720A103 /* SwiftMath */,
+			);
+			productName = KythoriDesktop;
+			productReference = C6CCB1BEC470D82AD8518392 /* KythoriDesktop.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E520AE8B727E84C688B134A6 /* KythoriProbe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1AC46580899E317DDB9B4F4D /* Build configuration list for PBXNativeTarget "KythoriProbe" */;
+			buildPhases = (
+				57B5763710A6AA4CEC0561E3 /* Sources */,
+				F8995017FAF4530DBCC61382 /* Resources */,
+				AFB051DF0EA772C494B949DB /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KythoriProbe;
+			packageProductDependencies = (
+				32F4AC7871BF4460E99C23E6 /* MLXVLM */,
+				A7371D882318F85031538756 /* MLXLMCommon */,
+				2C3BDC1A20EA569F36377E05 /* Tokenizers */,
+				FFD5ED543F4155ED2FA4C88C /* SwiftMath */,
+			);
+			productName = KythoriProbe;
+			productReference = 9DD2C9C88ED0F9A9B4E8A8FB /* KythoriProbe.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2E64672C75C8CC470072B07C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					DC0A32ACA226A434F8E29F4D = {
+						ProvisioningStyle = Manual;
+					};
+					E520AE8B727E84C688B134A6 = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 839D7E26E372B8544598D296 /* Build configuration list for PBXProject "KythoriDesktop" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 368D86DAE68012B979E0ABBE;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				129A046EDBBF710ABE67849E /* XCRemoteSwiftPackageReference "SwiftMath" */,
+				3F920295912A0AA5BB4C0120 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
+				68F617B4FED8285B584D1502 /* XCRemoteSwiftPackageReference "swift-transformers" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B9BCC5E540A1F6A9E03B5583 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DC0A32ACA226A434F8E29F4D /* KythoriDesktop */,
+				E520AE8B727E84C688B134A6 /* KythoriProbe */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A7A5CF65771A5C2CA093778D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DCA0D751530446675B3F71BC /* Knowledge.json in Resources */,
+				C772EEA36AA41A82530F0676 /* Kythori.icns in Resources */,
+				9F4C90620B054D5230E24500 /* Kythori.png in Resources */,
+				07D1BEA3FDB26CCA1209371F /* Places.json in Resources */,
+				F64D917932C8CBFDB7C844EA /* Postal.tsv in Resources */,
+				5583B266D7FAE4F555C71C71 /* Tutor.js in Resources */,
+				F574CAFB9365AFE1E376E8E7 /* TutorModel in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F8995017FAF4530DBCC61382 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9015A56E8ABBE7E0F639C0D4 /* Knowledge.json in Resources */,
+				3972A568DAF6B5F0218D9687 /* Kythori.icns in Resources */,
+				4ADB8174F6E03F828587B43E /* Kythori.png in Resources */,
+				E355AD8C5D95C22D25DF3B96 /* Places.json in Resources */,
+				C02D23A84B37D993FD17DE24 /* Postal.tsv in Resources */,
+				60DE541511861C2152DA53C5 /* Tutor.js in Resources */,
+				3641CC7589BF20579A5C73BD /* TutorModel in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		57B5763710A6AA4CEC0561E3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				414489B73AEC2C57FABFFCFC /* Books.swift in Sources */,
+				D79EBE21A135455C47E9A3A9 /* ChatProbe.swift in Sources */,
+				5E88BD2934978E347F3F97CE /* Choice.swift in Sources */,
+				2E7585EBFDC7FC79F340A08E /* Conversation.swift in Sources */,
+				807EA354464A16C4052660AB /* Grounding.swift in Sources */,
+				DD1D4B39A0D3FFC3667569C5 /* LessonView.swift in Sources */,
+				EE927D934F315E581DA1706B /* Library.swift in Sources */,
+				6F946233107FE454426A337C /* Places.swift in Sources */,
+				489654C0EDAF9CD55DCFCE7E /* Rank.swift in Sources */,
+				51AAF46919A06B875400AD54 /* Search.swift in Sources */,
+				33B47BA213C0F1ACF5B1C1C2 /* Sidebar.swift in Sources */,
+				323B24268D30480096E971B7 /* Store.swift in Sources */,
+				5A01F640A707901ED587B2A4 /* Style.swift in Sources */,
+				9122422DBD7481835522C790 /* Tools.swift in Sources */,
+				47D55298B1BE435EC80BFCA0 /* Tutor.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E082F0BCCC83CD8BCF5B0699 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F85DBF6BB7CE438911EE05F5 /* Books.swift in Sources */,
+				EBF7C70B0D52F1C931C29122 /* Choice.swift in Sources */,
+				9DB98B0EE37200B8F4FD1BCB /* Conversation.swift in Sources */,
+				7F838EA8522F733304E1DA56 /* Grounding.swift in Sources */,
+				1B7BD0765EF2B45AAE325FDD /* LessonView.swift in Sources */,
+				80D303D3690F63C5EA154BC3 /* Library.swift in Sources */,
+				7E0CF5EC870DA78DD575F400 /* Places.swift in Sources */,
+				BD65181A53081803F11B46F6 /* Rank.swift in Sources */,
+				5C7C0DDB9926D3AEDE9946F8 /* Search.swift in Sources */,
+				6D00C5D7C8E4CA783FFE2937 /* Sidebar.swift in Sources */,
+				C5B17854885D7E5D8B61CA35 /* Store.swift in Sources */,
+				73FCE1A4E6A003F9B360A7BE /* Style.swift in Sources */,
+				40794046BEED0B1BEC7DF294 /* Tools.swift in Sources */,
+				316F9304D1102D1503ADBA89 /* Tutor.swift in Sources */,
+				88D5ADE067C5B10462960E58 /* View.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		07318BDB75C9AD7ACDF2A31C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 10;
+				INFOPLIST_KEY_CFBundleDisplayName = Athena;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleIconFile = Kythori.icns;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.5;
+				PRODUCT_BUNDLE_IDENTIFIER = local.bd.Kythori;
+				PRODUCT_NAME = Athena;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		193BBB19FE495DAD4681DA09 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		2F4BF5E7D31B3A6B7420654E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4E7D51ECA026BCACE5B17087 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 10;
+				INFOPLIST_KEY_CFBundleDisplayName = Athena;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleIconFile = Kythori.icns;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.5;
+				PRODUCT_BUNDLE_IDENTIFIER = local.bd.Kythori;
+				PRODUCT_NAME = Athena;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		600F3CE3DF5CFFA0FB83D2EF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 10;
+				INFOPLIST_KEY_CFBundleDisplayName = Athena;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleIconFile = Kythori.icns;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.5;
+				PRODUCT_BUNDLE_IDENTIFIER = local.bd.KythoriProbe;
+				PRODUCT_NAME = KythoriProbe;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		EF76D1A556DC9A311FDBBDF9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 10;
+				INFOPLIST_KEY_CFBundleDisplayName = Athena;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleIconFile = Kythori.icns;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.5;
+				PRODUCT_BUNDLE_IDENTIFIER = local.bd.KythoriProbe;
+				PRODUCT_NAME = KythoriProbe;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		18A9506E23A60EF57D423AB3 /* Build configuration list for PBXNativeTarget "KythoriDesktop" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				07318BDB75C9AD7ACDF2A31C /* Debug */,
+				4E7D51ECA026BCACE5B17087 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1AC46580899E317DDB9B4F4D /* Build configuration list for PBXNativeTarget "KythoriProbe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EF76D1A556DC9A311FDBBDF9 /* Debug */,
+				600F3CE3DF5CFFA0FB83D2EF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		839D7E26E372B8544598D296 /* Build configuration list for PBXProject "KythoriDesktop" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2F4BF5E7D31B3A6B7420654E /* Debug */,
+				193BBB19FE495DAD4681DA09 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		129A046EDBBF710ABE67849E /* XCRemoteSwiftPackageReference "SwiftMath" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/mgriebling/SwiftMath.git";
+			requirement = {
+				kind = exactVersion;
+				version = 1.8.1;
+			};
+		};
+		3F920295912A0AA5BB4C0120 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift-lm.git";
+			requirement = {
+				kind = exactVersion;
+				version = 3.33.0;
+			};
+		};
+		68F617B4FED8285B584D1502 /* XCRemoteSwiftPackageReference "swift-transformers" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/huggingface/swift-transformers.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.3.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		26489BE092478B7D23219177 /* MLXLMCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3F920295912A0AA5BB4C0120 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXLMCommon;
+		};
+		2C3BDC1A20EA569F36377E05 /* Tokenizers */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 68F617B4FED8285B584D1502 /* XCRemoteSwiftPackageReference "swift-transformers" */;
+			productName = Tokenizers;
+		};
+		32F4AC7871BF4460E99C23E6 /* MLXVLM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3F920295912A0AA5BB4C0120 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXVLM;
+		};
+		5171D7DD1CB8AC936720A103 /* SwiftMath */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 129A046EDBBF710ABE67849E /* XCRemoteSwiftPackageReference "SwiftMath" */;
+			productName = SwiftMath;
+		};
+		A60F44D04EFA4143D89628B3 /* MLXVLM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3F920295912A0AA5BB4C0120 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXVLM;
+		};
+		A7371D882318F85031538756 /* MLXLMCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3F920295912A0AA5BB4C0120 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXLMCommon;
+		};
+		CBA0D722BD222949091C3278 /* Tokenizers */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 68F617B4FED8285B584D1502 /* XCRemoteSwiftPackageReference "swift-transformers" */;
+			productName = Tokenizers;
+		};
+		FFD5ED543F4155ED2FA4C88C /* SwiftMath */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 129A046EDBBF710ABE67849E /* XCRemoteSwiftPackageReference "SwiftMath" */;
+			productName = SwiftMath;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 2E64672C75C8CC470072B07C /* Project object */;
+}

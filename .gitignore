@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+xcuserdata/
+DerivedData/
+build/
+# Model weights: 1.7 GB each, over GitHub's file limit. Rebuild with Source/prepare_model.py.
+Source/TutorModel/*
+!Source/TutorModel/SETUP.txt
+Source/Release/

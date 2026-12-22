@@ -1,0 +1,172 @@
+import SwiftUI
+#if os(iOS)
+import PhotosUI
+import CoreLocationUI
+#endif
+struct Conversation:View {
+    @ObservedObject var s:Store
+    @FocusState var focused:Bool
+    @Environment(\.colorScheme) var scheme
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) var width
+    var compact:Bool {width == .compact}
+    #else
+    var compact:Bool {false}
+    #endif
+    var empty:Bool {s.current?.turns.isEmpty != false}
+    var body: some View {
+        VStack(spacing:0){
+            if !s.useQwen && !s.available && s.mode != .search && s.mode != .practice {
+                Text("Apple model unavailable. Check Apple Intelligence or use a local model.").font(ChatType.small).padding(12)
+            }
+            if empty {
+                Spacer(minLength:0)
+                if !focused || !compact {
+                    VStack(spacing:16) {
+                        Text("How can I help?").font(ChatType.heading).tracking(-0.65).multilineTextAlignment(.center)
+                    }.padding(.bottom,20)
+                    if compact {Spacer(minLength:0)}
+                }
+            } else {
+                ScrollViewReader { reader in
+                    ScrollView {
+                        LazyVStack(spacing:25) {
+                            ForEach(s.current?.turns ?? []) { item in Bubble(item:item,s:s) }
+                            Color.clear.frame(height:1).id("bottom")
+                        }.frame(maxWidth:730).padding(20).frame(maxWidth:.infinity)
+                    }.onChange(of:s.current?.turns.last?.id,initial:true){reader.scrollTo("bottom",anchor:.bottom)}
+                    .onChange(of:s.selected){reader.scrollTo("bottom",anchor:.bottom)}
+                    .scrollDismissesKeyboard(.interactively)
+                }
+            }
+            if empty && compact && !focused {
+                ScrollView(.horizontal,showsIndicators:false){
+                    HStack(spacing:8){suggestions}.padding(.horizontal,16)
+                }.padding(.bottom,10)
+            }
+            composer
+            if empty && !compact {
+                HStack(spacing:9){suggestions}.padding(.top,18)
+                Spacer(minLength:0)
+            }
+            if !empty && !compact {Text("Check important answers.").font(.caption).foregroundStyle(.secondary).padding(.vertical,9)}
+        }.padding(.bottom,compact ? 10:6).frame(maxWidth:.infinity,maxHeight:.infinity)
+        .onChange(of:s.draft.isEmpty){_,empty in
+            guard !empty,s.useQwen,!s.busy,s.mode == .chat else{return}
+            Task {await s.tutor.warmUp()}
+        }
+        .onChange(of:s.selected){s.draft="";s.attached=nil;s.mode = .chat}
+        #if os(iOS)
+        .onReceive(NotificationCenter.default.publisher(for:UIApplication.didReceiveMemoryWarningNotification)){_ in
+            if s.busy {s.stop()}
+            s.tutor.unload()
+        }
+        #endif
+        .onAppear{
+            #if os(macOS)
+            focused=true
+            #endif
+        }
+    }
+    @ViewBuilder var suggestions:some View {
+        suggestion("Write","pencil","Help me write ")
+        suggestion("Explore","safari","I’m curious about ")
+        suggestion("Plan","list.bullet","Help me plan ")
+    }
+    func suggestion(_ title:String,_ icon:String,_ prompt:String)->some View {
+        Button {s.mode = .chat;s.draft=prompt;focused=true} label:{
+            HStack(spacing:6){Image(systemName:icon).foregroundStyle(sky);Text(title)}
+                .font(ChatType.small).fixedSize().padding(.vertical,10).padding(.horizontal,13)
+                .overlay(Capsule().stroke(.secondary.opacity(0.2)))
+        }.buttonStyle(.plain)
+    }
+    var composer:some View {
+        VStack(spacing:compact ? 9:14){
+            #if os(iOS)
+            if s.current?.turns.last?.label=="Choose an area" && s.mode == .chat {
+                LocationButton(.shareCurrentLocation){s.locate()}.labelStyle(.titleAndIcon).frame(height:44)
+            }
+            if let bytes=s.attached,let preview=UIImage(data:bytes) {
+                HStack {
+                    Image(uiImage:preview).resizable().scaledToFit().frame(height:54).clipShape(RoundedRectangle(cornerRadius:8))
+                    Text(s.useQwen ? "Image attached" : "Text recognition only").font(.caption)
+                    Spacer()
+                    Button {s.attached=nil} label:{Image(systemName:"xmark.circle.fill")}.accessibilityLabel("Remove image")
+                }.padding(.horizontal,8)
+            }
+            #endif
+            TextField(s.mode == .practice ? "Try a vector or an answer" : s.mode == .quiz ? "Paste a question and choices A–D" : s.mode == .chat ? "Ask Athena" : (s.mode == .search ? "Search your files" : "Ask about your files"),text:$s.draft,axis:.vertical)
+                .lineLimit(1...6).font(ChatType.body).textFieldStyle(.plain).focused($focused)
+                .padding(.horizontal,8).padding(.top,6)
+                #if os(macOS)
+                .onKeyPress(.return){
+                    if NSEvent.modifierFlags.contains(.shift){return .ignored}
+                    s.send();return .handled
+                }
+                #endif
+            HStack(spacing:12){
+                if s.importing {ProgressView().controlSize(.small)}
+                else {
+                    #if os(iOS)
+                    Menu {
+                        PhotosPicker(selection:$s.photo,matching:.images){Label("Ask about a photo",systemImage:"photo")}
+                        if s.tutor.installed && (s.available || s.systemOnly) {
+                            Button(s.systemOnly ? "Use Qwen" : "Use Apple model"){s.systemOnly.toggle();s.tutor.unload()}
+                        }
+                        Button("Import files",systemImage:"doc"){s.load()}
+                        if UIImagePickerController.isSourceTypeAvailable(.camera){Button("Take a photo",systemImage:"camera"){s.camera=true}}
+                    } label:{plus}.accessibilityLabel("Add an image or file").disabled(s.busy)
+                    .onChange(of:s.photo) {
+                        guard let choice=s.photo else{return}
+                        s.importing=true
+                        Task {
+                            defer {s.photo=nil;s.importing=false}
+                            do {
+                                guard let bytes=try await choice.loadTransferable(type:Data.self) else{throw CocoaError(.fileReadUnknown)}
+                                let task=Task<Data,Error>.detached {try smallImage(bytes)}
+                                s.attached=try await task.value
+                                s.mode = .chat
+                            } catch {s.notice=error.localizedDescription}
+                        }
+                    }
+                    #else
+                    Button {s.load()} label:{plus}.help("Import files").accessibilityLabel("Import files").disabled(s.busy)
+                    #endif
+                }
+                Menu {
+                    ForEach(Mode.allCases,id:\.self) { mode in
+                        Button {
+                            s.mode=mode
+                        } label:{
+                            if s.mode==mode {Label(mode.rawValue,systemImage:"checkmark")}
+                            else {Text(mode.rawValue)}
+                        }
+                    }
+                } label:{
+                    HStack(spacing:6) {
+                        ChatGlyph(.tools)
+                        if s.mode != .chat {Text(s.mode.rawValue).font(.subheadline.weight(.medium)).lineLimit(1)}
+                    }.foregroundStyle(s.mode == .chat ? Color.primary:sky)
+                    .frame(minWidth:44,minHeight:44).contentShape(Rectangle())
+                }.menuStyle(.borderlessButton).menuIndicator(.hidden).accessibilityLabel("Mode: "+s.mode.rawValue).disabled(s.busy || s.importing || s.attached != nil)
+                if s.mode != .chat {
+                    Button {s.mode = .chat} label:{Image(systemName:"xmark.circle.fill").foregroundStyle(.secondary).frame(width:32,height:44)}
+                        .disabled(s.busy).accessibilityLabel("Return to chat")
+                }
+                Spacer(minLength:0)
+                #if os(iOS)
+                if focused && s.mode == .chat {Button{focused=false} label:{Image(systemName:"keyboard.chevron.compact.down").frame(width:38,height:44)}.accessibilityLabel("Dismiss keyboard")}
+                #endif
+                Button {if s.busy{s.stop()}else{s.send()}} label:{
+                    Group {if s.busy {RoundedRectangle(cornerRadius:3).frame(width:15,height:15)} else {ChatGlyph(.send)}}.foregroundStyle(.white).frame(width:compact ? 44:37,height:compact ? 44:37).background(sky,in:Circle())
+                }.disabled(s.importing || (!s.busy && s.draft.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty))
+                .accessibilityLabel(s.busy ? "Stop generating":"Send message")
+            }.buttonStyle(.plain)
+        }.padding(compact ? 10:13)
+            .background(.background,in:RoundedRectangle(cornerRadius:28))
+            .shadow(color:Color.black.opacity(scheme == .dark ? 0.2:0.07),radius:13,y:4)
+            .overlay(RoundedRectangle(cornerRadius:28).stroke(.secondary.opacity(0.24)))
+            .frame(maxWidth:730).padding(.horizontal,16)
+    }
+    var plus:some View {ChatGlyph(.attach).frame(width:compact ? 44:35,height:compact ? 44:35).background(.quaternary,in:Circle())}
+}

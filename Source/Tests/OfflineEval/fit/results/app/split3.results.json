@@ -1,0 +1,448 @@
+[
+  {
+    "question": [
+      "Name Saturn's largest moon. One word."
+    ],
+    "expected": "titan",
+    "answer": "Titan",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Which country is Buenos Aires in? Name only."
+    ],
+    "expected": "argentina",
+    "answer": "Argentina",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Giant pandas eat mostly which plant? One word."
+    ],
+    "expected": "bamboo",
+    "answer": "bamboo",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Give the chemical symbol for potassium. Symbol only."
+    ],
+    "expected": "k",
+    "answer": "K",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Largest hot desert in Africa? One word."
+    ],
+    "expected": "sahara",
+    "answer": "Sahara",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Element with atomic number eleven? One word."
+    ],
+    "expected": "sodium",
+    "answer": "Na",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "A 60 dollar coat has a 25 percent discount. What is the amount saved in dollars? Digits only."
+    ],
+    "expected": "15",
+    "answer": "15",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Half of my number is six. What is my number? Digits only."
+    ],
+    "expected": "12",
+    "answer": "6",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "How many seconds is half a minute? Just the number."
+    ],
+    "expected": "30",
+    "answer": "30",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Find x if 4x - 7 = 13. Just the number."
+    ],
+    "expected": "5",
+    "answer": "5",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Nine desks each hold five books. Total books? Number only."
+    ],
+    "expected": "45",
+    "answer": "45",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "How many full sets of 4 can I get from 14 marbles? Number only."
+    ],
+    "expected": "3",
+    "answer": "3",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I face west and turn right once by 90 degrees. What direction now? One word."
+    ],
+    "expected": "north",
+    "answer": "North",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Ken had less water than Jess. Mina had more than Jess. Who had the most? Name only."
+    ],
+    "expected": "mina",
+    "answer": "Mina",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Only riders with tickets may board. Joe has no ticket. May Joe board? Yes or no."
+    ],
+    "expected": "no",
+    "answer": "No",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "How many pairs can be made from four socks, with none left over? Return a digit."
+    ],
+    "expected": "2",
+    "answer": "To find how many pairs can be made from four socks, with none left over, we need to determine how many pairs",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Today is Saturday. What day is the day after tomorrow? One word."
+    ],
+    "expected": "monday",
+    "answer": "Monday",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "What comes next when doubling: 3, 6, 12? Number only."
+    ],
+    "expected": "24",
+    "answer": "24",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Python expression max([2,9,1]) returns what? Number only."
+    ],
+    "expected": "9",
+    "answer": "9",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "In Java, what does 3 != 3 evaluate to? Boolean only."
+    ],
+    "expected": "false",
+    "answer": "false",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Python expression len('hi') returns what? Number only."
+    ],
+    "expected": "2",
+    "answer": "2",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "In Python what does 5+5 print? Digits only."
+    ],
+    "expected": "10",
+    "answer": "10",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Evaluate 20 // 5 in Python. Output only the number."
+    ],
+    "expected": "4",
+    "answer": "4",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "In Python what is 13 % 4? Digits only."
+    ],
+    "expected": "1",
+    "answer": "1",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "More than one goose is called what? One word."
+    ],
+    "expected": "geese",
+    "answer": "quack",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Translate leche from Spanish to English. One word."
+    ],
+    "expected": "milk",
+    "answer": "milk",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Past tense of speak? One word."
+    ],
+    "expected": "spoke",
+    "answer": "spoke",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Opposite of near in distance? One word."
+    ],
+    "expected": "far",
+    "answer": "far",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Translate poisson from French to English. One word."
+    ],
+    "expected": "fish",
+    "answer": "Poisson",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Superlative of small? One word."
+    ],
+    "expected": "smallest",
+    "answer": "greatest",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Return JSON only with one key id and integer value 8."
+    ],
+    "expected": "{\"id\":8}",
+    "answer": "{\"id\":8}",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Give the last word from \"birds at sea\". One word."
+    ],
+    "expected": "sea",
+    "answer": "sea",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Extract the digits from X305Y. Digits only."
+    ],
+    "expected": "305",
+    "answer": "305",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Lowercase the word NEW. Result only."
+    ],
+    "expected": "new",
+    "answer": "new",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Which letter begins rabbit? One letter."
+    ],
+    "expected": "r",
+    "answer": "R",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Join the strings '1' and '5' in that order. Output only the result."
+    ],
+    "expected": "15",
+    "answer": "15",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "My favorite fruit is pear.",
+      "Great.",
+      "Actually I prefer peach now.",
+      "Thanks for the update.",
+      "My favorite fruit? One word."
+    ],
+    "expected": "peach",
+    "answer": "peach",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Ava drove and Sam read the map.",
+      "Understood.",
+      "Who was the navigator? Name only."
+    ],
+    "expected": "sam",
+    "answer": "Sam",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "We have a picnic on Sunday.",
+      "Okay.",
+      "Which day is our outing? One word."
+    ],
+    "expected": "sunday",
+    "answer": "Sunday",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I have five books.",
+      "Okay.",
+      "I donate three. How many remain? Digits only."
+    ],
+    "expected": "2",
+    "answer": "2",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Call the new branch Copper.",
+      "Got it.",
+      "Which branch did I name? One word."
+    ],
+    "expected": "copper",
+    "answer": "Copper",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I chose a kite, and my friend chose a ball.",
+      "Okay.",
+      "What did I choose? One word."
+    ],
+    "expected": "kite",
+    "answer": "Kite",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "A man bought a hat. What color is it? If not stated say unknown. One word."
+    ],
+    "expected": "unknown",
+    "answer": "unknown",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "In the novel the sky is green. What color is the sky in the novel? One word."
+    ],
+    "expected": "green",
+    "answer": "green",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "The notice says \"closed for repairs\". When does the store reopen? Reply unknown if unstated. No other text."
+    ],
+    "expected": "unknown",
+    "answer": "closed for repairs",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "The room has one lamp but no windows. What provides light? One word."
+    ],
+    "expected": "lamp",
+    "answer": "lamp",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "A note says Ivy has the key and Pat has the lock. Who has the key? Name only."
+    ],
+    "expected": "ivy",
+    "answer": "Ivy",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "In a fictional land, lemons are purple. What color are lemons there? One word."
+    ],
+    "expected": "purple",
+    "answer": "purple",
+    "correct": true,
+    "via": "model"
+  }
+]

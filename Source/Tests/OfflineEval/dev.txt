@@ -1,0 +1,32 @@
+fact|sweden|Which country is Stockholm in? One word.
+fact|jupiter|What planet has the Great Red Spot? Give just the name.
+fact|au|Give only the chemical symbol for gold.
+fact|tokyo|Japan's capital? One word.
+math|42|How many minutes is 0.7 hours? Number only.
+math|18|What is 15 percent of 120? Just a number.
+math|9.8|Which is larger, 9.8 or 9.12? Just the number.
+math|56|How many legs do 7 spiders have in total? Answer with digits only.
+logic|no|Can a square have 5 sides? Answer yes or no.
+logic|mara|Mara is older than Leo, who is older than Pia. Who is oldest? Just a name.
+logic|no|All zeds are nims. No nims are blue. Can any zed be blue? Yes or no only.
+logic|4|How many distinct letters are in banana plus the letter z? Answer with a digit.
+code|3|What does Python len({1,1,2,3}) return? Value only.
+code|false|Java: what is 7 < 4? Only the boolean.
+code|10|Python: output of print(sum(range(5)))? Digits only.
+code|b|What is 'abc'[1] in Python? Just the character.
+language|bonjour|Say hello in French in one word.
+language|went|What is the simple past of go? One word.
+language|gato|Translate cat into Spanish. Just the noun, masculine.
+language|children|Plural of child? One word.
+format|red,blue|Return red and blue separated by a comma without spaces. Nothing else.
+format|42|Extract only the number from 'Lot 42'.
+format|tac|Reverse cat. Output only the result.
+format|{"x":3}|Only JSON with key x and numeric value 3.
+context|teal|My mug is teal.~Nice!~What color is my mug? One word.
+context|miso|I got a cat called Bean.~Cute name!~I renamed her Miso. What is her name now? Only her name.
+context|7|I have 4 pens.~Okay.~I get 3 more. How many now? Only a digit.
+context|max|My dog is Max and my cat is Kim.~Got it.~Who barks? One name.
+grounding|unknown|The box is heavy. What color is it? If unspecified reply unknown. One word.
+grounding|wren|In my game a bird is called a wren. What is the bird called? One word.
+grounding|lily|Lily brought rice and Jay brought beans. Who brought rice? Name only.
+grounding|unknown|The town has a library. How many books does it have? If not stated say unknown. Nothing else.

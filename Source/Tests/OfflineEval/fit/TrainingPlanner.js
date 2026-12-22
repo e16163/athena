@@ -1,0 +1,168 @@
+// Pure local tools. Neither student input nor generated text is evaluated as code.
+// Retrieve one short, relevant user message within this chat. Avoid feeding
+// old generated claims back as authoritative material.
+function earlierContext(question, history) {
+    if(history.length<=8) return "";
+    const skip=new Set("about again before could earlier explain first have just last more please remember said show that their them then they this those what when where which with would your".split(" "));
+    const words=s=>new Set((s.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu)||[]).filter(w=>!skip.has(w)));
+    const terms=words(question);
+    const recall=/\b(earlier|remember|previously|before|originally|told you|my first)\b/i.test(question);
+    if(!terms.size && !recall) return "";
+    let best="",score=0;
+    const older=history.slice(-40,-8);
+    for(let i=older.length-2;i>=0;i-=2) {
+        const found=words(older[i]);
+        let count=0;
+        for(const w of terms) if(found.has(w)) count++;
+        if(count>score){score=count;best=older[i]}
+    }
+    if(/\bmy first (message|question|request)\b/i.test(question) && history.length<=40) best=history[0];
+    else if(score<(recall?1:2)) return "";
+    return best ? "Earlier user message, context only: "+JSON.stringify(best.slice(0,320))+"\n":"";
+}
+// Use exact integer arithmetic for an unambiguous forward duration.
+// The model still handles phrasing and interpretation of the problem.
+function clockEvidence(q) {
+    const starts=Array.from(q.matchAll(/\b(1[0-2]|0?[1-9]):([0-5]\d)\s*([ap])\.?m\b/g));
+    const spans=Array.from(q.matchAll(/(?:^|[^.\d,\-])(\d{1,4})\s*(?:min|mins|minutes?)\b/g));
+    if(starts.length!==1||spans.length!==1||!(/\b(starts?|leaves?|lasts?|takes?|trip|arrive|ends?|later|from|add|travel)\b/.test(q))) return "";
+    if(/\b(ago|before|earlier|subtract|hours?|hrs?|seconds?|days?|timezone|zone|until|delay|translate|departed|arrived|minus|backwards?|difference|left)\b/.test(q))return "";
+    const [,h,m,mer]=starts[0],length=Number(spans[0][1]);
+    const t=(Number(h)%12+(mer==="p"?12:0))*60+Number(m)+length;
+    const result=(Math.floor(t/60)%12||12)+":"+String(t%60).padStart(2,"0")+(t%1440<720?" am":" pm");
+    return "Clock calculation (forward, same zone): "+starts[0][0]+" + "+length+" min = "+result+" (day +"+Math.floor(t/1440)+").\n";
+}
+
+function planTurn(question, history) {
+    const q = question.trim().toLowerCase().replace(/−/g, "-");
+    const recent = history.slice(-6);
+    const needsLesson = /\b(teach|learn|explain|understand|lesson|walk me through|what (?:is|are)|how (?:does|do|can)|confused|break down)\b/.test(q);
+    let topic = "";
+    if (/\blinear\s+(?:algebra|algerba|algbra|lagrbra|algerbra|alg)\b/.test(q)) topic="linear";
+    if (!q.includes("c++") && /\bvectors?\b/.test(q) && !/\b(diseases?|virus|biology|graphics?|illustrator|programming|cpp|embedding|clone|plasmid|genetic|space|eigen)\b/.test(q)) topic="vector";
+    const steps=[
+      String.raw`**Linear algebra starts with movement.** Imagine a map with east to the right and north pointing up. Walking three blocks east and two north gives a displacement called a **vector**.
+
+$$\vec v=\begin{pmatrix}3\\2\end{pmatrix}$$
+[[vector:3,2]]
+
+The arrow describes the change in position. You can start somewhere else and take the same walk. A **matrix** can describe a rule that changes every arrow, like stretching every horizontal distance by two.
+
+We'll build up from vectors to combinations, systems of equations and transformations.
+
+**Try it** From (1, 4), where would that walk end? Add the horizontal and vertical changes separately.`,
+      String.raw`**A vector describes a change.** A point says where you are. A displacement vector says how to move. For example, (3, 4) means go three units right and four up, regardless of where you start.
+[[vector:3,4]]
+The arrow is the diagonal of a right triangle. Its length follows from the Pythagorean theorem.
+$$\|\vec v\|=\sqrt{3^2+4^2}=5$$
+
+The entries are its components. In higher dimensions the same idea lets us add lists of changes one component at a time.
+
+**Try it** What is the length of (6, 8)?`,
+      String.raw`**Combine two moves.** Start with (2, 1), then move (−1, 3). East and west partly cancel, while both upward moves add.
+$$\begin{pmatrix}2\\1\end{pmatrix}+\begin{pmatrix}-1\\3\end{pmatrix}=\begin{pmatrix}1\\4\end{pmatrix}$$
+[[vector:1,4]]
+Multiplying a vector by a scalar stretches or reverses it. Combining scaled vectors gives a **linear combination**.
+
+**Try it** What is twice (2, 1) plus (−1, 3)?`,
+      String.raw`**A matrix describes where the basic steps go.** Suppose one step right becomes two steps right, and one step up stays the same. Put those outputs into the columns.
+$$A=\begin{pmatrix}2&0\\0&1\end{pmatrix}$$
+The vector (3, 4) takes three right steps and four up steps. Its image is three times the first column plus four times the second.
+$$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
+[[vector:6,4]]
+**Try it** What input would produce (10, 7)?`
+    ];
+    const last=recent[recent.length-1] || "";
+    const previous=steps.findIndex(s=>last.endsWith(s));
+    let fallback = "";
+    let verified = "";
+    if(previous>=0 && /^(?:next|continue|go on|next lesson|show me more)[.! ]*$/.test(q)) {
+        fallback = steps[previous+1] || "You've finished the short offline lesson. Try finding a dot product of two vectors, for example (2,3) and (4,5).";
+    }
+    if(previous>=0 && /^[\s()[\]\d,.-]+$/.test(q)) {
+        const answers=["4,6","10","3,5","5,7"];
+        const reasoning=["(1 + 3, 4 + 2) = (4, 6)","√(36 + 64) = 10","(4, 2) + (−1, 3) = (3, 5)","(10 ÷ 2, 7) = (5, 7)"];
+        const correct=q.replace(/[\s()[\]]/g,"")===answers[previous];
+        verified=(correct?"**Exactly.** ":"**Let's check it.** ")+reasoning[previous]+".";
+        fallback=verified+(steps[previous+1]?"\n\n"+steps[previous+1]:"\n\nTry another example with a different starting vector.");
+    }
+    const pairs=Array.from(q.matchAll(/[(\[]\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*[)\]]/g),m=>[Number(m[1]),Number(m[2])]);
+    if (pairs.length && pairs.length<=2 && pairs.flat().every(x=>Number.isSafeInteger(x)&&Math.abs(x)<=1000000)) {
+        const [x,y]=pairs[0];
+        if (pairs.length===1 && /\b(magnitude|norm|length|draw|plot|graph)\b/.test(q) && !/\b(point|line|slope|circle|l1|manhattan|distance between)\b/.test(q)) {
+            const n=x*x+y*y;
+            verified="**Vector ("+x+", "+y+")**\n[[vector:"+x+","+y+"]]\nUse the horizontal and vertical changes as the legs of a right triangle.\n$$\\sqrt{("+x+")^2+("+y+")^2}=\\sqrt{"+n+"}"+(Number.isInteger(Math.sqrt(n))?"="+Math.sqrt(n):"\\approx "+Number(Math.sqrt(n).toPrecision(6)))+"$$";
+        }
+        if (pairs.length===2 && /\bdot\b|·/.test(q)) {
+            const [u,v]=pairs[1];
+            verified="Multiply corresponding components, then add the products.\n$$("+x+")("+u+")+("+y+")("+v+")="+(x*u+y*v)+"$$";
+        }
+        if(verified && !fallback) fallback=verified;
+    }
+    if (!fallback && (needsLesson || /^(?:vectors?|linear algebra)\??$/.test(q))) {
+        if(topic==="linear") fallback=steps[0];
+        if(topic==="vector") fallback=steps[1];
+    }
+    // Keep shared instructions stable so follow-ups can reuse the model's KV cache.
+    const rules="You are Athena, a friendly general assistant. Chat naturally. Reply briefly to casual messages. Start teaching with an example. Follow user format and language. Admit uncertainty. Never invent live data.";
+    let hint="";
+    if(/\btranslate\b/.test(q)) hint+="Translate into the target language, preserving speaker and tense. Output only the translation unless asked for details.\n";
+    if(needsLesson && /\b(teach|lesson|introduction|beginner)\b/.test(q) && !/\b(weather|today|right now|live|currently)\b/.test(q)) hint+="For an introduction use 45 words.\n";
+    if(topic || /\b(math|latex|equation|formula|integral|matrix|derivative|fraction|theorem|eigenvalues?)\b/.test(q))
+        hint+="Use normal prose outside equations.\n";
+    if(/\b(graph|plot|diagram|draw|visualize|flowchart)\b/.test(q))
+        hint+="Optional diagram on a separate line: [[vector:3,4]] with your actual numbers or [[flow:A|B|C]] with real step names. Skip placeholders.\n";
+    const messages=recent.map((s,i)=>(i%2?"Assistant: ":"User: ")+(s.length>800?s.slice(0,250)+" … "+s.slice(-540):s)).join("\n");
+    // The exercise text stays in practice mode. Only pass the facts needed here.
+    const notes=verified || (needsLesson && topic==="linear" ? "Displacement (3,2) takes (1,4) to (4,6). East is +x, north is +y." :
+        needsLesson && topic==="vector" ? "Translation preserves a free vector. (3,4) has length 5." : "");
+    const clock=clockEvidence(q);
+    const evidence=verified || clock ? "" : retrieve(q);
+    // Keep narrow output constraints in the latest turn, never in sticky session state.
+    const strict=/\b(only|nothing else|no explanation|no introduction|one digit|return a number|just the answer|no other text)\b/.test(q) && !/\b(based only|using only|only if)\b/.test(q);
+    if(/[.!]\s+[^.!?]+\?\s*$/.test(q)) hint+="Use the facts provided in the message.\n";
+    if(/\b(?:one|single|1)[ -]line\b/.test(q)) hint+="Return a single line with no introduction or follow-up.\n";
+    // Apply exact-output instructions only to this turn, never to normal conversation.
+    const compact = !/\b(?:and explain|then explain|explain why|with reasoning|with an explanation)\b/.test(q) && /\b(?:one|single|return a|answer with a) (?:word|digit|letter|number|name|character)\b|\b(?:digits?|words?|names?|letters?|numbers?|surname|value|output|result|boolean|json|answer|character|noun) only\b|\b(?:just|only) (?:a |an |the |valid |its |his |her |their )?(?:digits?|numbers?|names?|letters?|character|noun|boolean|json|output|value|result|answer)\b|\b(?:nothing else|no extra text|no other text|no explanation|yes or no(?: only)?(?=[.!?]*$))\b/.test(q);
+    if(strict && !compact) hint="Output the requested value alone. No reasoning, preamble, markdown or extra text.\n";
+    if(compact) {
+        hint="";
+        if(history.length || /[.!]\s|\b(?:fictional|unstated|unspecified|unknown|story|according to)\b/.test(q)){
+            hint="Use the latest supplied facts, even in fiction. Never guess missing details.\n";
+        }
+    }
+    if(compact && /\bunknown\b/.test(q) && /\b(?:unstated|unspecified|not stated|missing|not specified|if|or unknown)\b/.test(q)) {
+        hint="Extract only what the text states. If it does not say, the answer is unknown.\n";
+    }
+    if(!compact && history.length<=2 && /\b(?:did i|what(?:'s| is| was) my|do you remember|have i|i tell you|i told you|my favorite)\b/.test(q)){
+        if(!history.length && /\b(?:did i|have i)\b/.test(q)) hint+="This is the first message in this chat. There are no earlier messages here. Answer questions about this chat accordingly.\n";
+        else hint+="Use only this conversation for personal facts. Answer directly from what the user shared. If absent say it hasn't been mentioned here.\n";
+    }
+    if(!compact && /\b(remember|rename|renamed|change the name|now called|correction|from now on|instead of|updated name)\b/.test(q))
+        hint+="Use the user's latest facts for this conversation, including fictional updates. Acknowledge requested edits in chat.\n";
+    const current=earlierContext(q,history)+clock+(evidence?"Relevant principle: "+evidence+"\nBase the explanation on this principle. Avoid unsupported specifics.\n":"")+hint+(notes?"Checked example: "+notes+"\n":"")+
+      (topic==="linear"?"Subject: linear algebra\n":"")+question;
+    const prompt=(messages?"Recent dialogue:\n"+messages.slice(-2100)+"\n":"")+current;
+    return {compact,rules:compact ? "You are a precise assistant. Respond in the shortest possible form matching the user request. Do not include extra text or formatting." : rules,prompt,fallback,current};
+}
+if(typeof module!=="undefined") module.exports=planTurn;
+// BEGIN FITTED CONTEXT
+const contexts=[["Earth’s axial tilt changes daylight length and solar angle over its orbit. Northern summer is around June, southern summer around December. Distance to the Sun does not drive seasons.",{"changing":0.1701,"seasons":0.4501,"opposite":0.1701,"hemispheres":0.1701,"winter":0.2947,"summer":0.2947,"reversed":0.1701,"southern":0.2406,"northern":0.1701,"earth":0.2406,"sunlight":0.1266,"axial":0.1701,"tilt":0.2406,"december":0.1701,"south":0.1701,"june":0.1701,"hemisphere":0.1701,"seasonal":0.1701,"daylight":0.1701,"equator":0.1701,"different":0.1701,"countries":0.1701}],["Sliding both endpoints by the same amount changes only their positions. The difference head minus tail, length and direction all stay identical.",{"move":0.3103,"arrow":0.3801,"turning":0.2194,"slide":0.2194,"vector":0.3265,"length":0.2194,"translate":0.2194,"translating":0.2194,"vectors":0.1633,"starting":0.2194,"position":0.2194,"shift":0.2194,"both":0.2194,"endpoints":0.2194,"direction":0.2194,"magnitude":0.2194,"location":0.2194}],["Linear independence means only the zero coefficients give the zero vector. A nonzero solution to Ax=0 means the columns are dependent. Check pivot columns.",{"linear":0.3797,"independence":0.2825,"linearly":0.3797,"independent":0.2825,"columns":0.465,"dependent":0.3797,"vectors":0.2825,"matrix":0.1997,"dependence":0.2685}],["Projection of x onto a nonzero u equals (x dot u)/(u dot u) times u. Residual is perpendicular. For a subspace use an orthonormal basis and sum the projections.",{"orthogonal":0.3639,"projection":0.3639,"project":0.3639,"onto":0.3639,"vector":0.2707,"projecting":0.2573,"formula":0.2573,"perpendicular":0.2573,"residual":0.2573,"projections":0.2573,"subspace":0.2573}],["An eigenvector v must be nonzero and satisfy Av=lambda v. Zero can be an eigenvalue. In an eigenbasis each coefficient is multiplied by the corresponding eigenvalue to the kth power under A^k.",{"eigenvectors":0.4161,"eigenvalue":0.2942,"eigenvalues":0.4161,"matrix":0.2189,"powers":0.2942,"eigenvector":0.2942,"definition":0.2942,"diagonalization":0.2942,"eigenbasis":0.4161}],["Use a terminating base case and a recursive call with a strictly smaller remaining problem. Check the base case before recursing and trace a small input.",{"recursive":0.4804,"function":0.2774,"recursion":0.4804,"method":0.2774,"calls":0.2774,"java":0.2774,"recurse":0.2774,"base":0.2774,"case":0.2774}],["In a vacuum all objects near Earth fall with the same gravitational acceleration regardless of mass. Air resistance depends on speed, shape and size.",{"falling":0.3974,"vacuum":0.2294,"heavier":0.3244,"fall":0.3974,"faster":0.2294,"objects":0.3244,"mass":0.2294,"feather":0.2294,"hammer":0.2294,"gravity":0.2294,"free":0.2294,"acceleration":0.2294,"resistance":0.2294}],["The Moon reflects sunlight. Phases change as the visible fraction of the sunlit half changes with orbital geometry. A lunar eclipse requires a full moon near a node of its tilted orbit, so most full moons miss Earth’s shadow.",{"moon":0.5164,"phases":0.4472,"waxing":0.2582,"waning":0.2582,"crescent":0.2582,"lunar":0.3651,"shape":0.2582,"eclipse":0.2582,"shadow":0.2582}],["Photosynthesis stores light energy in chemical bonds using carbon dioxide and water. Released oxygen comes from splitting water. Plants also respire.",{"photosynthesis":0.5433,"plants":0.4705,"oxygen":0.3841,"sunlight":0.2021,"produce":0.2716,"plant":0.2716,"light":0.2716,"reactions":0.2716}],["For independent events multiply probabilities for both. For either event add probabilities and subtract the intersection. Mutually exclusive positive-probability events are not independent.",{"independent":0.2957,"events":0.4868,"mutually":0.281,"exclusive":0.281,"probability":0.5621,"disjoint":0.281,"intersection":0.281,"independence":0.2091}],["A correlation can reflect confounding or reverse causation. An association alone cannot establish cause. Compare with a controlled experiment.",{"correlation":0.5774,"causation":0.5,"imply":0.2887,"confounding":0.2887,"variables":0.2887,"causal":0.2887,"relationship":0.2887}],["In binary search on sorted input, compare the midpoint and discard the impossible half. Update past the midpoint to ensure termination. Time O(log n).",{"binary":0.6202,"search":0.5547,"searching":0.2774,"complexity":0.2774,"algorithm":0.2774,"sorted":0.2774}],["At constant temperature and amount of ideal gas, pressure times volume is constant. Use absolute pressure, and kelvin for temperature comparisons.",{"boyles":0.3162,"pressure":0.4472,"volume":0.4472,"ideal":0.3162,"compression":0.3162,"constant":0.3162,"temperature":0.3162,"boyle":0.3162}],["In ordinary forward time, 60 minutes make one hour. Carry full hours, then wrap the hour at noon or midnight. Keep units consistent.",{"elapsed":0.2582,"time":0.3651,"minutes":0.6325,"later":0.2582,"travel":0.2582,"trip":0.2582,"arrival":0.2582,"arrive":0.3651}]];
+function features(q){
+ const words=q.toLowerCase().match(/[a-z]{4,}/g)||[];
+ return [...new Set(words.filter(w=>!['what','with','this','that','teach','explain','about','does','please','could','from','without','example','change','changes','when'].includes(w)))];
+}
+function retrieve(q){
+ const terms=features(q);
+ let best='',score=0,second=0;
+ for(const [note,weights] of contexts){
+   const matches=terms.filter(w=>Object.prototype.hasOwnProperty.call(weights,w));
+   // A single ambiguous word such as "binary" or "volume" cannot trigger retrieval.
+   const specific=matches.length===1 && /^(seasons|eigenvectors?|eigenvalues?|eigenbasis|photosynthesis|recursion|causation|boyles)$/.test(matches[0]);
+   if(matches.length<2 && !specific)continue;
+   if(specific && matches[0]==="seasons" && !/\b(earth|winter|summer|spring|countries|australia|canada|south|north|opposite|reversed|climate|sun|hemispheres?|equinox|solstice)\b/i.test(q))continue;
+   const s=specific?1:matches.reduce((a,w)=>a+weights[w],0)/Math.sqrt(Math.max(matches.length,1));
+   if(s>score){second=score;score=s;best=note}else second=Math.max(second,s);
+ }
+ return score>=0.35 && score-second>0.09 ? best : '';
+}

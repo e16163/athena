@@ -1,0 +1,48 @@
+fact|titan|Name Saturn's largest moon. One word.
+fact|argentina|Which country is Buenos Aires in? Name only.
+fact|bamboo|Giant pandas eat mostly which plant? One word.
+fact|k|Give the chemical symbol for potassium. Symbol only.
+fact|sahara|Largest hot desert in Africa? One word.
+fact|sodium|Element with atomic number eleven? One word.
+math|15|A 60 dollar coat has a 25 percent discount. What is the amount saved in dollars? Digits only.
+math|12|Half of my number is six. What is my number? Digits only.
+math|30|How many seconds is half a minute? Just the number.
+math|5|Find x if 4x - 7 = 13. Just the number.
+math|45|Nine desks each hold five books. Total books? Number only.
+math|3|How many full sets of 4 can I get from 14 marbles? Number only.
+logic|north|I face west and turn right once by 90 degrees. What direction now? One word.
+logic|mina|Ken had less water than Jess. Mina had more than Jess. Who had the most? Name only.
+logic|no|Only riders with tickets may board. Joe has no ticket. May Joe board? Yes or no.
+logic|2|How many pairs can be made from four socks, with none left over? Return a digit.
+logic|monday|Today is Saturday. What day is the day after tomorrow? One word.
+logic|24|What comes next when doubling: 3, 6, 12? Number only.
+code|9|Python expression max([2,9,1]) returns what? Number only.
+code|false|In Java, what does 3 != 3 evaluate to? Boolean only.
+code|2|Python expression len('hi') returns what? Number only.
+code|10|In Python what does 5+5 print? Digits only.
+code|4|Evaluate 20 // 5 in Python. Output only the number.
+code|1|In Python what is 13 % 4? Digits only.
+language|geese|More than one goose is called what? One word.
+language|milk|Translate leche from Spanish to English. One word.
+language|spoke|Past tense of speak? One word.
+language|far|Opposite of near in distance? One word.
+language|fish|Translate poisson from French to English. One word.
+language|smallest|Superlative of small? One word.
+format|{"id":8}|Return JSON only with one key id and integer value 8.
+format|sea|Give the last word from "birds at sea". One word.
+format|305|Extract the digits from X305Y. Digits only.
+format|new|Lowercase the word NEW. Result only.
+format|r|Which letter begins rabbit? One letter.
+format|15|Join the strings '1' and '5' in that order. Output only the result.
+context|peach|My favorite fruit is pear.~Great.~Actually I prefer peach now.~Thanks for the update.~My favorite fruit? One word.
+context|sam|Ava drove and Sam read the map.~Understood.~Who was the navigator? Name only.
+context|sunday|We have a picnic on Sunday.~Okay.~Which day is our outing? One word.
+context|2|I have five books.~Okay.~I donate three. How many remain? Digits only.
+context|copper|Call the new branch Copper.~Got it.~Which branch did I name? One word.
+context|kite|I chose a kite, and my friend chose a ball.~Okay.~What did I choose? One word.
+grounding|unknown|A man bought a hat. What color is it? If not stated say unknown. One word.
+grounding|green|In the novel the sky is green. What color is the sky in the novel? One word.
+grounding|unknown|The notice says "closed for repairs". When does the store reopen? Reply unknown if unstated. No other text.
+grounding|lamp|The room has one lamp but no windows. What provides light? One word.
+grounding|ivy|A note says Ivy has the key and Pat has the lock. Who has the key? Name only.
+grounding|purple|In a fictional land, lemons are purple. What color are lemons there? One word.

@@ -1,0 +1,6 @@
+0 loss=1.75297 correct=552/702
+3 loss=1.64218 correct=555/702
+8 loss=1.48257 correct=563/702
+16 loss=1.27184 correct=569/702
+32 loss=1.03007 correct=581/702
+60 loss=1.00763 correct=579/702

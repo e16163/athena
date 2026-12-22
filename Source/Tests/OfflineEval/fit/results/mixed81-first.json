@@ -1,0 +1,731 @@
+[
+  {
+    "question": [
+      "It is Monday. Which weekday is it after 5 days? One word."
+    ],
+    "expected": "Saturday",
+    "answer": "Tuesday",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What value of k makes 7k - 8 equal 34? Number only."
+    ],
+    "expected": "6",
+    "answer": "7k - 8 = 34  \n7k = 42  \nk = 6",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Convert ROSE to lowercase. Result only."
+    ],
+    "expected": "rose",
+    "answer": "rose",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Keep just the digits from F640R. Digits only."
+    ],
+    "expected": "640",
+    "answer": "640R",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I have 4 mittens. How many complete pairs? Digits only."
+    ],
+    "expected": "2",
+    "answer": "2",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the value of 12 // 6 in Python? One number."
+    ],
+    "expected": "2",
+    "answer": "2",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "It is Tuesday. Which weekday is it after 5 days? One word."
+    ],
+    "expected": "Sunday",
+    "answer": "Sunday",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What value of k makes 6k - 3 equal 51? Number only."
+    ],
+    "expected": "9",
+    "answer": "51",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Convert WHITE to lowercase. Result only."
+    ],
+    "expected": "white",
+    "answer": "white",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Keep just the digits from F538R. Digits only."
+    ],
+    "expected": "538",
+    "answer": "538r",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I have 12 mittens. How many complete pairs? Digits only."
+    ],
+    "expected": "6",
+    "answer": "6",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the value of 30 // 5 in Python? One number."
+    ],
+    "expected": "6",
+    "answer": "6",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "It is Wednesday. Which weekday is it after 5 days? One word."
+    ],
+    "expected": "Monday",
+    "answer": "Thursday",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What value of k makes 8k - 4 equal 52? Number only."
+    ],
+    "expected": "7",
+    "answer": "52",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Convert LAMP to lowercase. Result only."
+    ],
+    "expected": "lamp",
+    "answer": "lamp",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Keep just the digits from F438R. Digits only."
+    ],
+    "expected": "438",
+    "answer": "438r",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I have 18 mittens. How many complete pairs? Digits only."
+    ],
+    "expected": "9",
+    "answer": "9",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the value of 63 // 7 in Python? One number."
+    ],
+    "expected": "9",
+    "answer": "9",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "It is Thursday. Which weekday is it after 5 days? One word."
+    ],
+    "expected": "Tuesday",
+    "answer": "Friday",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What value of k makes 7k - 2 equal 26? Number only."
+    ],
+    "expected": "4",
+    "answer": "7k - 2 = 26  \n7k = 28  \nk = 4",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Convert FRAME to lowercase. Result only."
+    ],
+    "expected": "frame",
+    "answer": "frame",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Keep just the digits from F966R. Digits only."
+    ],
+    "expected": "966",
+    "answer": "F966R",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I have 20 mittens. How many complete pairs? Digits only."
+    ],
+    "expected": "10",
+    "answer": "10",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the value of 20 // 2 in Python? One number."
+    ],
+    "expected": "10",
+    "answer": "10",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "It is Friday. Which weekday is it after 5 days? One word."
+    ],
+    "expected": "Wednesday",
+    "answer": "Saturday",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What value of k makes 3k - 5 equal 13? Number only."
+    ],
+    "expected": "6",
+    "answer": "8",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Convert CLOCK to lowercase. Result only."
+    ],
+    "expected": "clock",
+    "answer": "clock",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Keep just the digits from F119R. Digits only."
+    ],
+    "expected": "119",
+    "answer": "119R",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "It is Saturday. Which weekday is it after 5 days? One word."
+    ],
+    "expected": "Thursday",
+    "answer": "Sunday",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What value of k makes 2k - 8 equal 4? Number only."
+    ],
+    "expected": "6",
+    "answer": "6",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Keep just the digits from F333R. Digits only."
+    ],
+    "expected": "333",
+    "answer": "333",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the value of 6 // 1 in Python? One number."
+    ],
+    "expected": "6",
+    "answer": "6",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "It is Sunday. Which weekday is it after 5 days? One word."
+    ],
+    "expected": "Friday",
+    "answer": "Friday",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What value of k makes 5k - 6 equal 19? Number only."
+    ],
+    "expected": "5",
+    "answer": "19",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Convert TIME to lowercase. Result only."
+    ],
+    "expected": "time",
+    "answer": "08:30",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Keep just the digits from F118R. Digits only."
+    ],
+    "expected": "118",
+    "answer": "118R",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the value of 42 // 7 in Python? One number."
+    ],
+    "expected": "6",
+    "answer": "6",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "It is Monday. Which weekday is it after 6 days? One word."
+    ],
+    "expected": "Sunday",
+    "answer": "Tuesday",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What value of k makes 8k - 3 equal 45? Number only."
+    ],
+    "expected": "6",
+    "answer": "9",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Keep just the digits from F351R. Digits only."
+    ],
+    "expected": "351",
+    "answer": "351R",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I have 14 mittens. How many complete pairs? Digits only."
+    ],
+    "expected": "7",
+    "answer": "7",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the value of 49 // 7 in Python? One number."
+    ],
+    "expected": "7",
+    "answer": "7",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "It is Tuesday. Which weekday is it after 6 days? One word."
+    ],
+    "expected": "Monday",
+    "answer": "Wednesday",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What value of k makes 3k - 9 equal 12? Number only."
+    ],
+    "expected": "7",
+    "answer": "First, solve the equation:\n\n3k - 9 = 12\n\nAdd 9 to both sides:\n\n3",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Convert BLUE to lowercase. Result only."
+    ],
+    "expected": "blue",
+    "answer": "blue",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Keep just the digits from F423R. Digits only."
+    ],
+    "expected": "423",
+    "answer": "423",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the value of 28 // 4 in Python? One number."
+    ],
+    "expected": "7",
+    "answer": "7",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "It is Wednesday. Which weekday is it after 6 days? One word."
+    ],
+    "expected": "Tuesday",
+    "answer": "Thursday",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What value of k makes 9k - 8 equal 82? Number only."
+    ],
+    "expected": "10",
+    "answer": "9k - 8 = 82  \n9k = 90  \nk = 10",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Convert PURPLE to lowercase. Result only."
+    ],
+    "expected": "purple",
+    "answer": "purple",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Keep just the digits from F946R. Digits only."
+    ],
+    "expected": "946",
+    "answer": "F946R",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I have 16 mittens. How many complete pairs? Digits only."
+    ],
+    "expected": "8",
+    "answer": "8",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the value of 16 // 2 in Python? One number."
+    ],
+    "expected": "8",
+    "answer": "8",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "It is Thursday. Which weekday is it after 6 days? One word."
+    ],
+    "expected": "Wednesday",
+    "answer": "Sunday",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What value of k makes 9k - 2 equal 88? Number only."
+    ],
+    "expected": "10",
+    "answer": "9k - 2 = 88  \n9k = 90  \nk = 10",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Keep just the digits from F185R. Digits only."
+    ],
+    "expected": "185",
+    "answer": "185R",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I have 10 mittens. How many complete pairs? Digits only."
+    ],
+    "expected": "5",
+    "answer": "5",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the value of 5 // 1 in Python? One number."
+    ],
+    "expected": "5",
+    "answer": "5",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "It is Friday. Which weekday is it after 6 days? One word."
+    ],
+    "expected": "Thursday",
+    "answer": "Saturday",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What value of k makes 8k - 5 equal 83? Number only."
+    ],
+    "expected": "11",
+    "answer": "8k - 5 = 83  \n8k = 88  \nk = 11",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Keep just the digits from F947R. Digits only."
+    ],
+    "expected": "947",
+    "answer": "F947R",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I am looking north. I pivot 90 degrees to my left. Which way do I face? One word."
+    ],
+    "expected": "west",
+    "answer": "west",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I am looking north. I pivot 90 degrees to my right. Which way do I face? One word."
+    ],
+    "expected": "east",
+    "answer": "East",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I am looking east. I pivot 90 degrees to my left. Which way do I face? One word."
+    ],
+    "expected": "north",
+    "answer": "south",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I am looking east. I pivot 90 degrees to my right. Which way do I face? One word."
+    ],
+    "expected": "south",
+    "answer": "North",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I am looking south. I pivot 90 degrees to my left. Which way do I face? One word."
+    ],
+    "expected": "east",
+    "answer": "west",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I am looking south. I pivot 90 degrees to my right. Which way do I face? One word."
+    ],
+    "expected": "west",
+    "answer": "south",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I am looking west. I pivot 90 degrees to my left. Which way do I face? One word."
+    ],
+    "expected": "south",
+    "answer": "south",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I am looking west. I pivot 90 degrees to my right. Which way do I face? One word."
+    ],
+    "expected": "north",
+    "answer": "south",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Tegucigalpa is the capital of what country? Name only."
+    ],
+    "expected": "Honduras",
+    "answer": "Guatemala",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Roseau is the capital of what country? Name only."
+    ],
+    "expected": "Dominica",
+    "answer": "Martinique",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Asmara is the capital of what country? Name only."
+    ],
+    "expected": "Eritrea",
+    "answer": "Eritrea",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Palikir is the capital of what country? Name only."
+    ],
+    "expected": "Micronesia",
+    "answer": "Palikir is the capital of Ghana.",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Georgetown is the capital of what country? Name only."
+    ],
+    "expected": "Guyana",
+    "answer": "USA",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Kathmandu is the capital of what country? Name only."
+    ],
+    "expected": "Nepal",
+    "answer": "Nepal",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Bridgetown is the capital of what country? Name only."
+    ],
+    "expected": "Barbados",
+    "answer": "Trinidad",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Banjul is the capital of what country? Name only."
+    ],
+    "expected": "Gambia",
+    "answer": "Ghana",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Oslo is the capital of what country? Name only."
+    ],
+    "expected": "Norway",
+    "answer": "Norway",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Luanda is the capital of what country? Name only."
+    ],
+    "expected": "Angola",
+    "answer": "Angola",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Santiago is the capital of what country? Name only."
+    ],
+    "expected": "Chile",
+    "answer": "Chile",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Prague is the capital of what country? Name only."
+    ],
+    "expected": "Czechia",
+    "answer": "Czech Republic",
+    "correct": false,
+    "via": "model"
+  }
+]

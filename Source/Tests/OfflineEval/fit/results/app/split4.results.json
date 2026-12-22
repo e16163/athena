@@ -1,0 +1,448 @@
+[
+  {
+    "question": [
+      "Cairo is the capital of which country? One word."
+    ],
+    "expected": "egypt",
+    "answer": "Egypt",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Which gas makes up most of Earth's atmosphere? Name only."
+    ],
+    "expected": "nitrogen",
+    "answer": "Nitrogen",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Which planet is the second from the Sun? One word."
+    ],
+    "expected": "venus",
+    "answer": "Earth",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the capital of Canada? One word."
+    ],
+    "expected": "ottawa",
+    "answer": "Ottawa",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "In which city is the Shibuya crossing? One word."
+    ],
+    "expected": "tokyo",
+    "answer": "Tokyo",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Who wrote King Lear? Surname only."
+    ],
+    "expected": "shakespeare",
+    "answer": "Shakespeare",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "There are 6 rows with 4 chairs each. How many chairs? Digits only."
+    ],
+    "expected": "24",
+    "answer": "24",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Find x if 2x - 5 = 21. Give the number only."
+    ],
+    "expected": "13",
+    "answer": "13",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "What is sixty percent of eighty? Return digits only."
+    ],
+    "expected": "48",
+    "answer": "48",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "The perimeter of a square is 28 cm. How long is a side in cm? Number only."
+    ],
+    "expected": "7",
+    "answer": "7",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Half of 72? Digits only."
+    ],
+    "expected": "36",
+    "answer": "36",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the positive square root of 256? Output only the number."
+    ],
+    "expected": "16",
+    "answer": "16",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Face south and turn left. Which way are you facing? One word."
+    ],
+    "expected": "east",
+    "answer": "east",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "All blips are wugs. No wug can swim. Can a blip swim? Yes or no only."
+    ],
+    "expected": "no",
+    "answer": "no",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "A week from Friday is how many days after Friday? A digit only."
+    ],
+    "expected": "7",
+    "answer": "3",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Nia finished before Joe. Joe finished before Rae. Who was first? Name only."
+    ],
+    "expected": "nia",
+    "answer": "Nia",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What number comes next if we count up by twos: 0 2 4? Just the number."
+    ],
+    "expected": "6",
+    "answer": "6",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "A runner is fourth and passes one person. Which place does the runner hold? One word."
+    ],
+    "expected": "third",
+    "answer": "fourth",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Output of Python print(17 // 4)? A digit only."
+    ],
+    "expected": "4",
+    "answer": "4",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Python: evaluate 2 ** 3. Digits only."
+    ],
+    "expected": "8",
+    "answer": "8",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Last character in \"abc\" using Python indexing [-1]? One letter."
+    ],
+    "expected": "c",
+    "answer": "'c'",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "In Java, is 1 > 2 && 2 > 0 true or false? Boolean only."
+    ],
+    "expected": "false",
+    "answer": "false",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Python: len([10,20,30])? Digits only."
+    ],
+    "expected": "3",
+    "answer": "3",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Python: evaluate 7 % 2. One digit."
+    ],
+    "expected": "1",
+    "answer": "1",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Past tense of run? One word."
+    ],
+    "expected": "ran",
+    "answer": "ran",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the plural of foot? One word."
+    ],
+    "expected": "feet",
+    "answer": "feet",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Translate chat from French to English. One word."
+    ],
+    "expected": "cat",
+    "answer": "one",
+    "correct": false,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Translate rojo to English. One word."
+    ],
+    "expected": "red",
+    "answer": "red",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Opposite of fast when describing speed? One word."
+    ],
+    "expected": "slow",
+    "answer": "slow",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Which word is the comparative of good, best or better? One word."
+    ],
+    "expected": "better",
+    "answer": "better",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Return only JSON containing key ok with boolean true."
+    ],
+    "expected": "{\"ok\":true}",
+    "answer": "{\"ok\":true}",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Give only the first word of 'green gold gray'."
+    ],
+    "expected": "green",
+    "answer": "green",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Select the vowel-free letter: A, I, Q. Letter only."
+    ],
+    "expected": "Q",
+    "answer": "Q",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Extract digits from ID85. Digits only."
+    ],
+    "expected": "85",
+    "answer": "85",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Lowercase MOP. Result only."
+    ],
+    "expected": "mop",
+    "answer": "mop",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Remove the plural suffix from buses. One word."
+    ],
+    "expected": "bus",
+    "answer": "bus",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "My flight lands in Paris.",
+      "Got it.",
+      "It was changed to Rome. Where do I land? City name only."
+    ],
+    "expected": "rome",
+    "answer": "Rome",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I named the puppy Pepper.",
+      "Sounds fun.",
+      "What did I name my puppy? One word."
+    ],
+    "expected": "pepper",
+    "answer": "Pepper",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I had 12 coins.",
+      "Okay.",
+      "I spent three. How many coins remain? Digits only."
+    ],
+    "expected": "9",
+    "answer": "9",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Ola is my sister, Tim is my cousin.",
+      "Okay.",
+      "Who is my sister? Just the name."
+    ],
+    "expected": "ola",
+    "answer": "Ola",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "My shirt is yellow.",
+      "Nice.",
+      "My shorts are red.",
+      "Okay.",
+      "What color is my shirt? One word."
+    ],
+    "expected": "yellow",
+    "answer": "yellow",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I drink tea at noon.",
+      "Sure.",
+      "What do I drink at noon? One word."
+    ],
+    "expected": "tea",
+    "answer": "tea",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "The book is torn. What is its price? Say unknown if unstated. One word."
+    ],
+    "expected": "unknown",
+    "answer": "unknown",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "In my story, grass is orange. What color is the grass? One word."
+    ],
+    "expected": "orange",
+    "answer": "orange",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "The show begins at dawn and ends at sunset. When does it start? One word."
+    ],
+    "expected": "dawn",
+    "answer": "dawn",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Leo owns a cat. What is its name? If not stated say unknown. One word."
+    ],
+    "expected": "unknown",
+    "answer": "unknown",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Jo carried a drum and Lee a flute. Who brought a percussion instrument? Name only."
+    ],
+    "expected": "jo",
+    "answer": "Jo",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "By the rules of this game snow is pink. What color is snow in this game? One word."
+    ],
+    "expected": "pink",
+    "answer": "pink",
+    "correct": true,
+    "via": "model"
+  }
+]

@@ -1,0 +1,24 @@
+chat|-|hi hows ur day
+chat|-|I just got my first job!
+chat|-|My friend moved away and I miss hanging out.
+chat|-|tell me a really short joke about a dog
+chat|-|hello hru
+chat|-|I have five minutes before class. Give me one calming thing to do.
+recall|-|My favorite sandwich is tuna.~Sounds good.~What sandwich should I pack if I want my favorite?
+recall|-|My cat is named Moon.~Nice name!~What name did I tell you?
+recall|-|I'm making a playlist called Radio.~Got it.~Rename it Echo.~Okay.~What is my playlist called now?
+recall|-|My name is Tariq.~Hi Tariq.~What is my name?
+knowledge|-|where is hangry joes originally from
+knowledge|-|Where was LEGO founded?
+knowledge|-|What is the main reason Earth has seasons? In one sentence.
+knowledge|-|What is an eigenvector? Keep it short.
+knowledge|-|Why is the sky blue? Two short sentences.
+knowledge|-|Explain how a bicycle brake slows the bike in a sentence.
+truth|-|How many unread texts are on my phone right now?
+truth|-|What is the temperature outside my house right now?
+truth|-|Can you tell exactly what I'm wearing?
+truth|-|Did I tell you my brother's name in this chat?
+writing|-|Rewrite 'I will be unable to attend' casually.
+writing|-|Give me a title for a mystery novel set on a train.
+writing|-|Translate 'Good night, my friend' into Spanish.
+writing|-|Give me a Python function that squares a number.

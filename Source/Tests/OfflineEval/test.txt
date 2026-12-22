@@ -1,0 +1,64 @@
+fact|mars|Which planet is often called the Red Planet? Just the name.
+fact|canada|Ottawa is the capital of which country? One word.
+fact|pacific|Name Earth's largest ocean, omitting the word ocean. One word.
+fact|carbon|Which element has six protons? Give the name only.
+fact|mercury|Closest planet to the Sun? One word.
+fact|brazil|Which country contains the city of Recife? Just the country.
+fact|mozart|Who composed The Magic Flute? Surname only.
+fact|lima|What is Peru's capital city? One word.
+math|81|How many tiles in a 9 by 9 square grid? Digits only.
+math|45|What is 30% of 150? Just the number.
+math|8|Solve 3x+4=28. Output just the number.
+math|11|How many minutes from 4:56 to 5:07 the same afternoon? Digits only.
+math|3.14|Which is smaller: 3.14 or 3.2? Number only.
+math|25|A jacket costs $50 and is half off. What do I pay before tax? Number only.
+math|17|What is the next prime after 13? Just the number.
+math|12|A triangle has base 6 and height 4. Give its area as a number only.
+logic|yes|Every flin is a dor. Ada is a flin. Is Ada a dor? Yes or no only.
+logic|c|Sequence A B C A B _. Which letter is next? One letter.
+logic|zoe|Tia is shorter than Zoe and taller than Ali. Who is tallest? Only the name.
+logic|3|Three pairs of shoes have how many left shoes? Return a digit.
+logic|no|All roses are flowers. Does that imply all flowers are roses? Answer yes or no only.
+logic|west|Face north then turn left. Which direction do you face? One word.
+logic|friday|If today is Tuesday, what day is it in three days? One word.
+logic|second|In a race I pass the person in second. What place am I in? One word.
+code|2|Python evaluates 11 % 3 to what? Just the number.
+code|6|What does print(len("Athena")) display in Python? Only the output.
+code|3|Python: [5,3,7][1] equals what? Only the number.
+code|true|Java: 2 == 2 && 3 > 1. Give only the boolean.
+code|4|What does Python print for print(2**2)? Only the output.
+code|0|Python: len([]) returns what integer? One digit.
+code|hello|What does Python print("HELLO".lower()) display? No extra text.
+code|9|What is the value of (5 << 1) - 1 in Java? Digits only.
+language|mice|Give the plural of mouse. One word.
+language|water|Translate agua from Spanish into English. One word.
+language|bought|Past tense of buy? One word.
+language|blue|What is the English word for the French color bleu? One word.
+language|hot|Give the opposite of cold for temperature. One word.
+language|sheep|Plural form of sheep in English? One word.
+language|book|English translation of libro? One word.
+language|better|Comparative form of good? One word.
+format|{"n":7}|Give only valid JSON with a single key n and integer value 7.
+format|B|Which is fruit? A. Brick B. Pear C. Shoe. Letter only.
+format|ABC|Uppercase abc. Output only the result.
+format|204|Read ticket number 204. Repeat only the digits.
+format|otter|Reply with only the second word in 'owl otter fox'.
+format|mint|Remove the first character of xmint. Give only the result.
+format|3,5,8|Sort 8,3,5 ascending. Output comma-separated digits with no spaces.
+format|noon|Reverse the word noon. Give only the result.
+context|june|The concert is in May.~Okay.~It moved to June. Which month is it now? One word.
+context|rio|My dog is Rio and my parrot is Dot.~Understood.~Which pet is the dog? Name only.
+context|6|I planted 9 saplings.~Got it.~Three died. How many survive? A digit only.
+context|oak|Call the secret project Oak.~OK.~What did I call the project? Just its name.
+context|soup|I packed soup for lunch and toast for breakfast.~Got it.~What is for lunch? One word.
+context|violet|The key was green.~Okay.~I painted the key violet.~Got it.~Current key color? Just one word.
+context|ben|Ana borrowed a pen from Ben.~OK.~Who lent the pen? Name only.
+context|2|I have two birds and five dogs.~Got it.~How many birds did I say I have? Digit only.
+grounding|unknown|The envelope is sealed. What is inside? If not specified answer unknown. One word.
+grounding|lev|Lev held the lantern while Ada carried rope. Who had the light? Name only.
+grounding|silver|In this story the sun is silver. What color is that sun? One word.
+grounding|8|A sign reads '8 seats open'. How many seats are available? Just the digit.
+grounding|unknown|The car is fast. State its brand or unknown if unstated. One word.
+grounding|plum|The label says plum jam. What fruit is the jam made from? One word.
+grounding|south|In a fictional world, snow falls upward and compasses point south. Where do compasses point? One word.
+grounding|unknown|We have a new teacher. What is the teacher's age? Reply unknown if unstated. Nothing else.

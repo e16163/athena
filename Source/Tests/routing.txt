@@ -1,0 +1,11 @@
+368 normalized lookups ms 1.648666657274589
+chemistry [826, 826]
+geo [543, 543]
+paired capital [132, 132]
+paired number [118, 118]
+paired symbol [118, 118]
+physics [355, 355]
+reverse [354, 354]
+should bypass lookup [12, 12]
+weight [84, 84]
+misses 0 []

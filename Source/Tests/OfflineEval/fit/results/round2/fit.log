@@ -1,0 +1,6 @@
+0 loss=1.66568 correct=905/1149
+3 loss=1.51268 correct=922/1149
+8 loss=1.35353 correct=942/1149
+16 loss=1.20048 correct=952/1149
+32 loss=0.995202 correct=961/1149
+60 loss=0.937945 correct=964/1149

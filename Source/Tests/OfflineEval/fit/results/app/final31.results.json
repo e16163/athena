@@ -1,0 +1,289 @@
+[
+  {
+    "question": [
+      "In which country is Osaka? Name only."
+    ],
+    "expected": "Japan",
+    "answer": "Japan",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Solve for x: 3(x+5)=69. Digits only."
+    ],
+    "expected": "18",
+    "answer": "18",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "If every fern is a plant and this leaf belongs to a fern, does it belong to a plant? Yes or no."
+    ],
+    "expected": "yes",
+    "answer": "Yes",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "We named our robot Rex.",
+      "Cool.",
+      "What did we call the robot? One word."
+    ],
+    "expected": "Rex",
+    "answer": "Rex",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Python: print(3*4) displays what? Digits only."
+    ],
+    "expected": "12",
+    "answer": "12",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What is the plural of bird? One word."
+    ],
+    "expected": "birds",
+    "answer": "birds",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Fill in the blank: 3,6,9,12,__. Number only."
+    ],
+    "expected": "15",
+    "answer": "15",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "A woman entered the elevator. What floor did she select? Answer unknown if unstated. One word."
+    ],
+    "expected": "unknown",
+    "answer": "unknown",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Sort 4,19,1,4 in ascending order. No spaces. Nothing else."
+    ],
+    "expected": "1,4,4,19",
+    "answer": "1,4,4,19",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I was ranked 13. I climbed seven spots. New rank? Number only."
+    ],
+    "expected": "6",
+    "answer": "6",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I had 80 cards, gave 22 and received 9. How many remain? Number only."
+    ],
+    "expected": "67",
+    "answer": "67",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Which planet is most famous for its rings? One word."
+    ],
+    "expected": "Saturn",
+    "answer": "Saturn",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Sara finished after Vince and Vince finished after Ali. Who finished first? Just the name."
+    ],
+    "expected": "Ali",
+    "answer": "Ali",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Python: nums = [2,6,4]. What does nums[1] return? Number only."
+    ],
+    "expected": "6",
+    "answer": "6",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Solve 5y+3=2y+24. Digits only."
+    ],
+    "expected": "7",
+    "answer": "7",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Leo ate bread while Isa ate noodles. Who ate noodles? One word."
+    ],
+    "expected": "Isa",
+    "answer": "Isa",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Our team used to be called Pine.",
+      "Got it.",
+      "We renamed it Oak.",
+      "OK.",
+      "Current team name? One word."
+    ],
+    "expected": "Oak",
+    "answer": "Oak",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Translate red to Spanish, masculine singular. One word."
+    ],
+    "expected": "rojo",
+    "answer": "rojo",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What day comes immediately after Monday? One word."
+    ],
+    "expected": "Tuesday",
+    "answer": "Tuesday",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Extract the digits from receipt A128. Digits only."
+    ],
+    "expected": "128",
+    "answer": "128",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Which river flows through Cairo? One word."
+    ],
+    "expected": "Nile",
+    "answer": "Nile",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "How many minutes are in an hour and a half? Number only."
+    ],
+    "expected": "90",
+    "answer": "90",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Java: what is 8 >= 8? Boolean only."
+    ],
+    "expected": "true",
+    "answer": "true",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "In my fantasy world, snow is blue. What color is snow there? One word."
+    ],
+    "expected": "blue",
+    "answer": "Blue",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Solve for t: 2t+8=0. Number only."
+    ],
+    "expected": "-4",
+    "answer": "-4",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Past tense of write? One word."
+    ],
+    "expected": "wrote",
+    "answer": "wrote",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I was ranked 9. I lost two places. New position? Number only."
+    ],
+    "expected": "11",
+    "answer": "11",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Order -9,7,0,8 in decreasing order. Commas without spaces. Nothing else."
+    ],
+    "expected": "8,7,0,-9",
+    "answer": "8,7,0,-9",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "The camp opens in June.",
+      "OK.",
+      "When does the camp open? Month name only."
+    ],
+    "expected": "June",
+    "answer": "June",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "What gas do plants release during photosynthesis? One word."
+    ],
+    "expected": "oxygen",
+    "answer": "Oxygen",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I started with 45, lost 20 then gained 6. Number only."
+    ],
+    "expected": "31",
+    "answer": "31",
+    "correct": true,
+    "via": "tool"
+  }
+]

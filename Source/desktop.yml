@@ -1,0 +1,102 @@
+name: KythoriDesktop
+options:
+  deploymentTarget:
+    macOS: '26.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    ENABLE_USER_SCRIPT_SANDBOXING: true
+targets:
+  KythoriDesktop:
+    type: application
+    platform: macOS
+    sources:
+    - Shared
+    - Mac/View.swift
+    - Knowledge.json
+    - Places.json
+    - path: Postal.tsv
+      buildPhase: resources
+    - Art/Kythori.png
+    - Art/Kythori.icns
+    - path: Tutor.js
+      buildPhase: resources
+    - path: TutorModel
+      type: folder
+      buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.bd.Kythori
+        GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_KEY_CFBundleIconFile: Kythori.icns
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        PRODUCT_NAME: Athena
+        CURRENT_PROJECT_VERSION: 10
+        INFOPLIST_KEY_CFBundleDisplayName: Athena
+        MARKETING_VERSION: '0.5'
+    dependencies:
+    - package: mlx-swift-lm
+      product: MLXVLM
+    - package: mlx-swift-lm
+      product: MLXLMCommon
+    - package: swift-transformers
+      product: Tokenizers
+    - package: SwiftMath
+      product: SwiftMath
+  KythoriProbe:
+    type: application
+    platform: macOS
+    sources:
+    - Shared
+    - Tests/ChatProbe.swift
+    - Knowledge.json
+    - Places.json
+    - path: Postal.tsv
+      buildPhase: resources
+    - Art/Kythori.png
+    - Art/Kythori.icns
+    - path: Tutor.js
+      buildPhase: resources
+    - path: TutorModel
+      type: folder
+      buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.bd.KythoriProbe
+        GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_KEY_CFBundleIconFile: Kythori.icns
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        PRODUCT_NAME: KythoriProbe
+        CURRENT_PROJECT_VERSION: 10
+        INFOPLIST_KEY_CFBundleDisplayName: Athena
+        MARKETING_VERSION: '0.5'
+    dependencies:
+    - package: mlx-swift-lm
+      product: MLXVLM
+    - package: mlx-swift-lm
+      product: MLXLMCommon
+    - package: swift-transformers
+      product: Tokenizers
+    - package: SwiftMath
+      product: SwiftMath
+schemes:
+  KythoriDesktop:
+    build:
+      targets:
+        KythoriDesktop: all
+        KythoriProbe: [run]
+    run:
+      config: Release
+      executable: KythoriDesktop
+packages:
+  mlx-swift-lm:
+    url: https://github.com/ml-explore/mlx-swift-lm.git
+    exactVersion: 3.33.0
+  swift-transformers:
+    url: https://github.com/huggingface/swift-transformers.git
+    from: 1.3.0
+  SwiftMath:
+    url: https://github.com/mgriebling/SwiftMath.git
+    exactVersion: 1.8.1

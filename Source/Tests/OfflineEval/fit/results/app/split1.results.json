@@ -1,0 +1,293 @@
+[
+  {
+    "question": [
+      "Find n when 11 + 16n = 75. Digits only."
+    ],
+    "expected": "4",
+    "answer": "4",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Kai finished behind Rob. Ari beat Rob. Who finished first? Just the name."
+    ],
+    "expected": "Ari",
+    "answer": "Ari",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I named a project Ari.",
+      "Nice.",
+      "Now it is Rob instead.",
+      "OK.",
+      "What is the new name? One word."
+    ],
+    "expected": "Rob",
+    "answer": "Rob",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Ari owns a bike. What does it cost? If unstated reply unknown. One word."
+    ],
+    "expected": "unknown",
+    "answer": "unknown",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "In Python v=[4, 16, 11]. What is v[0]? Number only."
+    ],
+    "expected": "4",
+    "answer": "4",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "How many coins remain if I start with 20, spend 11 and receive 2? Number only."
+    ],
+    "expected": "11",
+    "answer": "11",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Sort 4,16,11 in increasing order. Commas without spaces. No other text."
+    ],
+    "expected": "4,11,16",
+    "answer": "4,11,16",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I was ranked 24. I dropped two places. New rank? Digits only."
+    ],
+    "expected": "26",
+    "answer": "26",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Find n when 17 + 15n = 197. Digits only."
+    ],
+    "expected": "12",
+    "answer": "12",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Beth finished behind Rob. Ari beat Rob. Who finished first? Just the name."
+    ],
+    "expected": "Ari",
+    "answer": "Ari",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Rob owns a bike. Who owns it? One word."
+    ],
+    "expected": "Rob",
+    "answer": "Rob",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "In Python v=[12, 15, 17]. What is v[1]? Number only."
+    ],
+    "expected": "15",
+    "answer": "15",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "How many coins remain if I start with 27, spend 17 and receive 2? Number only."
+    ],
+    "expected": "12",
+    "answer": "12",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Sort 12,15,17 in increasing order. Commas without spaces. No other text."
+    ],
+    "expected": "12,15,17",
+    "answer": "12,15,17",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I was ranked 32. I dropped two places. New rank? Digits only."
+    ],
+    "expected": "34",
+    "answer": "34",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Find n when 15 + 11n = 114. Digits only."
+    ],
+    "expected": "9",
+    "answer": "9",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Kai finished behind Ari. Zuri beat Ari. Who finished first? Just the name."
+    ],
+    "expected": "Zuri",
+    "answer": "Zuri",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I named a project Zuri.",
+      "Nice.",
+      "Now it is Ari instead.",
+      "OK.",
+      "What is the new name? One word."
+    ],
+    "expected": "Ari",
+    "answer": "Ari",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Zuri owns a bike. What does it cost? If unstated reply unknown. One word."
+    ],
+    "expected": "unknown",
+    "answer": "unknown",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "In Python v=[9, 11, 15]. What is v[2]? Number only."
+    ],
+    "expected": "15",
+    "answer": "15",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "How many coins remain if I start with 20, spend 15 and receive 2? Number only."
+    ],
+    "expected": "7",
+    "answer": "7",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Sort 9,11,15 in increasing order. Commas without spaces. No other text."
+    ],
+    "expected": "9,11,15",
+    "answer": "9,11,15",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I was ranked 29. I dropped two places. New rank? Digits only."
+    ],
+    "expected": "31",
+    "answer": "31",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Find n when 10 + 11n = 76. Digits only."
+    ],
+    "expected": "6",
+    "answer": "6",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Rob finished behind Zuri. Kai beat Zuri. Who finished first? Just the name."
+    ],
+    "expected": "Kai",
+    "answer": "Kai",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "I named a project Kai.",
+      "Nice.",
+      "Now it is Zuri instead.",
+      "OK.",
+      "What is the new name? One word."
+    ],
+    "expected": "Zuri",
+    "answer": "Zuri",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "Zuri owns a lamp. Who owns it? One word."
+    ],
+    "expected": "Zuri",
+    "answer": "Zuri",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "In Python v=[6, 11, 10]. What is v[0]? Number only."
+    ],
+    "expected": "6",
+    "answer": "6",
+    "correct": true,
+    "via": "model"
+  },
+  {
+    "question": [
+      "How many coins remain if I start with 17, spend 10 and receive 2? Number only."
+    ],
+    "expected": "9",
+    "answer": "9",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "Sort 6,11,10 in increasing order. Commas without spaces. No other text."
+    ],
+    "expected": "6,10,11",
+    "answer": "6,10,11",
+    "correct": true,
+    "via": "tool"
+  },
+  {
+    "question": [
+      "I was ranked 26. I dropped two places. New rank? Digits only."
+    ],
+    "expected": "28",
+    "answer": "28",
+    "correct": true,
+    "via": "tool"
+  }
+]

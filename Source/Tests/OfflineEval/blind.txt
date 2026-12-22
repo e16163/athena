@@ -1,0 +1,48 @@
+fact|egypt|Cairo is the capital of which country? One word.
+fact|nitrogen|Which gas makes up most of Earth's atmosphere? Name only.
+fact|venus|Which planet is the second from the Sun? One word.
+fact|ottawa|What is the capital of Canada? One word.
+fact|tokyo|In which city is the Shibuya crossing? One word.
+fact|shakespeare|Who wrote King Lear? Surname only.
+math|24|There are 6 rows with 4 chairs each. How many chairs? Digits only.
+math|13|Find x if 2x - 5 = 21. Give the number only.
+math|48|What is sixty percent of eighty? Return digits only.
+math|7|The perimeter of a square is 28 cm. How long is a side in cm? Number only.
+math|36|Half of 72? Digits only.
+math|16|What is the positive square root of 256? Output only the number.
+logic|east|Face south and turn left. Which way are you facing? One word.
+logic|no|All blips are wugs. No wug can swim. Can a blip swim? Yes or no only.
+logic|7|A week from Friday is how many days after Friday? A digit only.
+logic|nia|Nia finished before Joe. Joe finished before Rae. Who was first? Name only.
+logic|6|What number comes next if we count up by twos: 0 2 4? Just the number.
+logic|third|A runner is fourth and passes one person. Which place does the runner hold? One word.
+code|4|Output of Python print(17 // 4)? A digit only.
+code|8|Python: evaluate 2 ** 3. Digits only.
+code|c|Last character in "abc" using Python indexing [-1]? One letter.
+code|false|In Java, is 1 > 2 && 2 > 0 true or false? Boolean only.
+code|3|Python: len([10,20,30])? Digits only.
+code|1|Python: evaluate 7 % 2. One digit.
+language|ran|Past tense of run? One word.
+language|feet|What is the plural of foot? One word.
+language|cat|Translate chat from French to English. One word.
+language|red|Translate rojo to English. One word.
+language|slow|Opposite of fast when describing speed? One word.
+language|better|Which word is the comparative of good, best or better? One word.
+format|{"ok":true}|Return only JSON containing key ok with boolean true.
+format|green|Give only the first word of 'green gold gray'.
+format|Q|Select the vowel-free letter: A, I, Q. Letter only.
+format|85|Extract digits from ID85. Digits only.
+format|mop|Lowercase MOP. Result only.
+format|bus|Remove the plural suffix from buses. One word.
+context|rome|My flight lands in Paris.~Got it.~It was changed to Rome. Where do I land? City name only.
+context|pepper|I named the puppy Pepper.~Sounds fun.~What did I name my puppy? One word.
+context|9|I had 12 coins.~Okay.~I spent three. How many coins remain? Digits only.
+context|ola|Ola is my sister, Tim is my cousin.~Okay.~Who is my sister? Just the name.
+context|yellow|My shirt is yellow.~Nice.~My shorts are red.~Okay.~What color is my shirt? One word.
+context|tea|I drink tea at noon.~Sure.~What do I drink at noon? One word.
+grounding|unknown|The book is torn. What is its price? Say unknown if unstated. One word.
+grounding|orange|In my story, grass is orange. What color is the grass? One word.
+grounding|dawn|The show begins at dawn and ends at sunset. When does it start? One word.
+grounding|unknown|Leo owns a cat. What is its name? If not stated say unknown. One word.
+grounding|jo|Jo carried a drum and Lee a flute. Who brought a percussion instrument? Name only.
+grounding|pink|By the rules of this game snow is pink. What color is snow in this game? One word.
