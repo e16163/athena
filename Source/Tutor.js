@@ -230,9 +230,72 @@ function polynomial(text) {
     return {v,c};
 }
 // Whole-question matches only. Anything with an extra condition goes to the model.
+const UNITS={mm:["l",.001],cm:["l",.01],m:["l",1],km:["l",1000],inch:["l",.0254],ft:["l",.3048],yd:["l",.9144],mile:["l",1609.344],g:["w",1],kg:["w",1000],oz:["w",28.349523125],lb:["w",453.59237],ml:["v",1],l:["v",1000],gallon:["v",3785.411784],second:["t",1],minute:["t",60],hour:["t",3600],day:["t",86400],week:["t",604800]};
+function unit(s) {
+    const names={millimeter:"mm",centimeter:"cm",meter:"m",metre:"m",kilometer:"km",kilometre:"km",kms:"km",in:"inch",inches:"inch",foot:"ft",feet:"ft",yard:"yd",mi:"mile",gram:"g",kilogram:"kg",kilo:"kg",kgs:"kg",ounce:"oz",pound:"lb",lbs:"lb",milliliter:"ml",liter:"l",litre:"l",sec:"second",min:"minute",hr:"hour"};
+    const one=s.replace(/s$/,"");
+    return [s,one,names[s],names[one]].find(x=>x&&Object.hasOwn(UNITS,x));
+}
+const SLOPES={"sin(x)":"cos(x)","cos(x)":"-sin(x)","tan(x)":"sec^2(x)","ln(x)":"1/x","e^x":"e^x","1/x":"-1/x^2","sqrt(x)":"1/(2 sqrt(x))"};
+const AREAS={"sin(x)":"-cos(x)","cos(x)":"sin(x)","e^x":"e^x","1/x":"ln|x|","ln(x)":"x ln(x) - x"};
+// Whole-question matches only. Anything with extra conditions goes to the model.
+function numberTool(q) {
+    const s=q.replace(/^(?:(?:hey|ok|so|please|quick question)[:,]? )*/,"").replace(/^(?:in python,? )?(?:(?:what's|whats|what is|find|calculate|compute|tell me|how much is) )?(?:the )?/,"").replace(/ in python$/,"");
+    const say=(kind,short,text)=>({kind,short:String(short),text:text||"**"+short+"**"});
+    const show=n=>n.toLocaleString("en-US",{maximumFractionDigits:Math.abs(n)<1?4:2});
+    const gcd=(a,b)=>b?gcd(b,a%b):a;
+    let m=s.match(/^(\d{1,12})(?: % ?|%(?=\d)| mod(?:ulo)? )(\d{1,12})$/)||s.match(/^remainder (?:when|if|of) (\d{1,12}) (?:is )?divided by (\d{1,12})$/);
+    if(m&&+m[2]) return say("Calculator",m[1]%m[2]);
+    m=s.match(/^(least common multiple|lowest common multiple|lcm|greatest common (?:factor|divisor)|highest common factor|gcd|gcf|hcf) of (\d{1,6}) and (\d{1,6})$/);
+    if(m&&+m[2]&&+m[3]) {const g=gcd(+m[2],+m[3]);return say("Calculator",show(/^l/.test(m[1])?m[2]*m[3]/g:g));}
+    m=s.match(/^(\d{1,4})\/(\d{1,4}) of (\d{1,9})$/);
+    if(m&&+m[2]) return say("Calculator",ratio(m[1]*m[3],+m[2]));
+    m=s.match(/^(?:square root|sqrt) of (\d{1,12})$/);
+    if(m) {const n=Math.sqrt(m[1]);return Number.isInteger(n)?say("Calculator",show(n)):say("Calculator",n.toFixed(4),"About **"+n.toFixed(4)+"**");}
+    m=s.match(/^(\d{1,2}) factorial$|^factorial of (\d{1,2})$/);
+    if(m&&(m[1]||m[2])<=18) {let n=1;for(let k=2;k<=(m[1]||m[2]);k++) n*=k;return say("Calculator",show(n));}
+    m=s.match(/^is (\d{1,9}) (?:a )?prime(?: number)?$/);
+    if(m) {
+        const n=+m[1];let d=2;while(d*d<=n&&n%d) d++;
+        return n<2?say("Calculator","No","**No.** Primes start at 2."):d*d>n?say("Calculator","Yes","**Yes**, "+n+" is prime."):say("Calculator","No","**No.** "+n+" = "+d+" × "+n/d+".");
+    }
+    m=s.match(/^(?:which is |which one is )?(bigger|larger|greater|smaller)[:,]? (\d+(?:\.\d+)?|\d+\/\d+) or (\d+(?:\.\d+)?|\d+\/\d+)$/);
+    if(m) {
+        const [a,b]=[m[2],m[3]].map(x=>x.split("/").map(Number)),d=a[0]*(b[1]??1)-b[0]*(a[1]??1);
+        if(a[1]===0||b[1]===0) return null;
+        return Math.abs(d)<1e-9?say("Calculator","equal","They are **equal**."):say("Calculator",(d>0)===(m[1]!=="smaller")?m[2]:m[3]);
+    }
+    m=s.match(/^(?:average|mean) of ((?:\d+(?:\.\d+)?(?:, and |,? and |, ?| )?){2,30})$/);
+    if(m) {const v=m[1].match(/\d+(?:\.\d+)?/g).map(Number);return v.length>1?say("Calculator",show(v.reduce((a,b)=>a+b)/v.length)):null;}
+    m=s.match(/^(?:convert )?(-?\d+(?:\.\d+)?) ?(?:degrees? |°)?(f|c|fahrenheit|celsius) (?:to|in|into) (?:degrees? |°)?(f|c|fahrenheit|celsius)$/);
+    if(m&&m[2][0]!==m[3][0]) return say("Unit conversion",show(m[2][0]==="f"?(m[1]-32)/1.8:m[1]*1.8+32)+"°"+m[3][0].toUpperCase());
+    m=s.match(/^(?:convert )?(\d+(?:\.\d+)?) ?([a-z]+) (?:to|in|into) ([a-z]+)$/);
+    const h=!m&&s.match(/^how many ([a-z]+) (?:are |is )?(?:there )?(?:are )?in (an?|\d+(?:\.\d+)?) ([a-z]+)$/);
+    if(h) m=[0,/^a/.test(h[2])?1:h[2],h[3],h[1]];
+    if(m) {
+        const a=unit(m[2]),b=unit(m[3]);
+        if(a&&b&&a!==b&&UNITS[a][0]===UNITS[b][0]) return say("Unit conversion",show(m[1]*UNITS[a][1]/UNITS[b][1])+" "+m[3]);
+    }
+    const go=q.match(/(\d+(?:\.\d+)?) ?(mph|km\/h|kph)\b/),time=q.match(/(\d+(?:\.\d+)?) hours?\b/);
+    if(go&&time&&(q.match(/\d+(?:\.\d+)?/g)||[]).length===2&&/\b(?:how far|how many (?:miles|km|kilometers))\b/.test(q)&&!/\b(?:then|stop\w*|rest\w*|back|return|each|both|half|quarter|left|remain\w*|more|less|than|apart|another|away|minutes?|late|early|speeds?|slows?|break|every|gallons?|wind|current)\b/.test(q))
+        return say("Calculator",show(go[1]*time[1])+(go[2]==="mph"?" miles":" km"));
+    m=s.match(/^(?:integrate|(?:integral|antiderivative) of) (.+?)(?: dx| with respect to x)?$/);
+    if(m) {
+        const p=polynomial(m[1]);
+        if(AREAS[m[1]]) return say("Calculus",AREAS[m[1]]+" + C");
+        if(!p||(p.v&&p.v!=="x")||p.c.some(n=>!Number.isInteger(n))) return null;
+        let out="";
+        for(let k=9;k>=0;k--) if(p.c[k]) {const f=ratio(Math.abs(p.c[k]),k+1);out+=(p.c[k]<0?(out?" - ":"-"):(out?" + ":""))+(f==="1"?"":f.includes("/")?"("+f+")":f)+"x"+(k?"^"+(k+1):"");}
+        return out?say("Calculus",out+" + C"):null;
+    }
+    return null;
+}
 function mathTool(q) {
+    const number=numberTool(q);
+    if(number) return number;
     const slope=q.match(/^(?:(?:what's|whats|what is|find|calculate|compute|give me) )?(?:the )?derivative of (?:f\(x\) ?= ?|y ?= ?)?(.+?)(?: with respect to [a-z])?$/)||q.match(/^differentiate (.+)$/);
     if(slope) {
+        if(SLOPES[slope[1]]) return {kind:"Algebra",short:SLOPES[slope[1]],text:"**"+SLOPES[slope[1]]+"**"};
         const p=polynomial(slope[1]);
         if(!p || !p.v) return null;
         let out="";
@@ -276,6 +339,10 @@ function mathTool(q) {
            !/\b(?:save[ds]?|savings|tax|tip|coupon|then|extra|another|additional|original(?:ly)?|before|after|was|each|per|off (?:by|of)|two|three|both)\b/.test(q)) {
             const n=Math.round((price-part)*100)/100;
             return {kind:"Calculator",short:show(n),text:"**"+show(n)+"** ("+show(price)+" - "+show(part)+")"};
+        }
+        if(/\btip\b/.test(q) && /(?:\btotal(?: with (?:the )?tip)?|\bin (?:all|total)|\bwith (?:the )?tip)$/.test(q) && !/\b(?:split|each|people|friends|including|tax|already|includes?|without|off|coupon|discount|save|give|change)\b/.test(q)) {
+            const n=Math.round((price+part)*100)/100;
+            return {kind:"Calculator",short:show(n),text:"**"+show(n)+"** ("+show(price)+" + "+show(part)+")"};
         }
         if(/(?:what's|whats|what is|how much is|calculate) (?:an?|the) \d{1,2}(?:\.\d)?(?:%| percent) tip(?: (?:on|for) (?:an? |the )?\$[\d,.]+(?: (?:bill|dinner|lunch|meal|check|tab))?)?$/.test(q) && !/\b(?:total|with|split|each|people|including|tax|already|includes?)\b/.test(q))
             return {kind:"Calculator",short:show(part),text:"**"+show(part)+"**"};
@@ -331,7 +398,42 @@ function clockTool(q) {
     const short=(Math.floor(end/60)%12||12)+":"+String(end%60).padStart(2,"0")+(mer ? (end%1440<720?" am":" pm") : "");
     return {kind:"Clock",short,text:"**"+short+"**"+(mer&&end>=1440 ? " the next day" : "")+"."};
 }
+// Spelling questions about one word. A language model reads word pieces, not letters, so code is exact here.
+function spellTool(input) {
+    const q=input.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/["“”*]/g,"").replace(/\s+/g," ").replace(/[?.! ]+$/,"")
+        .replace(/^(?:(?:hey|hi|ok|so|please|athena|quick question|can you help|(?:can|could) you(?: please)?|tell me)[,:?]? )+/,"").replace(/ (?:for me|please)$/,"");
+    const W="([a-z]{2,24})", the="(?:(?:the|this) word:? )?";
+    const back="(?:backwards?|in reverse(?: order)?|reversed)";
+    const flip=q.match(new RegExp("^(?:spell|write|say|type) "+the+W+" "+back+"$"))
+        || q.match(new RegExp("^(?:what(?:'s| is)|whats) "+the+W+" (?:spelled |written )?"+back+"$"))
+        || q.match(new RegExp("^how (?:do|would) (?:you|i) (?:spell|write|say) "+the+W+" "+back+"$"))
+        || q.match(new RegExp("^(?:reverse|flip)(?: the letters (?:in|of))? (?:the|this) word(?: for me)?:? "+W+"$"))
+        || q.match(new RegExp("^(?:reverse|flip) the letters (?:in|of) "+W+"$"))
+        || q.match(new RegExp("^(?:what(?:'s| is) |give me )?the reverse of the word "+W+"$"));
+    if(flip && !/^(?:it|this|that|them|something|text|words?|list|string|array|number)$/.test(flip[1])) {
+        const out=[...flip[1]].reverse().join("");
+        return {kind:"Spelling",short:out,text:"\""+flip[1]+"\" backwards is **"+out+"**."};
+    }
+    const names={first:1,second:2,third:3,fourth:4,fifth:5,sixth:6,seventh:7,eighth:8,ninth:9,tenth:10};
+    const O="(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|last|\\d{1,2}(?:st|nd|rd|th))";
+    const at=q.match(new RegExp("^(?:what(?:'s| is)|whats|give me)? ?the "+O+" letter (?:in|of) "+the+W+"$"))
+        || q.match(new RegExp("^(?:which|what) letter (?:is|comes) "+O+" in "+the+W+"$"));
+    if(at) {
+        const n=at[1]==="last" ? at[2].length : names[at[1]] || parseInt(at[1]);
+        if(n<1 || n>at[2].length) return null;
+        return {kind:"Spelling",short:at[2][n-1],text:"The "+at[1]+" letter of \""+at[2]+"\" is **"+at[2][n-1]+"**."};
+    }
+    const size=q.match(new RegExp("^how many letters (?:are |are there )?(?:in|does) "+the+W+"(?: have)?$"));
+    if(size && !/^(?:english|alphabet|total|all|spanish|french|greek|hawaiian)$/.test(size[1]))
+        return {kind:"Spelling",short:String(size[1].length),text:"\""+size[1]+"\" has **"+size[1].length+"** letters."};
+    return null;
+}
 function everydayTool(input) {
+    const spelled=spellTool(input);
+    if(spelled) return spelled;
+    // Remainders come before the guard below, which skips questions about code.
+    const rest=input.trim().toLowerCase().replace(/[?.!= ]+$/,"");
+    if(/(?:% ?\d+|\bmod(?:ulo)? \d+|^(?:in python,? )?what is \d+ ?% ?\d+)$/.test(rest.replace(/ in python$/,""))) {const n=numberTool(rest);if(n) return n;}
     if(input.length>160 || /\b(?:explain|show|why|how do|how to|steps?|prove|estimate|roughly|python|java|javascript|code|hex|binary|mod)\b/i.test(input)) return null;
     const q=input.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/[−–]/g,"-").replace(/[“”]/g,'"').replace(/\s+/g," ")
         .replace(/[.,]? (?:(?:just|only) the (?:number|answer|result)|(?:number|digits?|answer|result|one word) only|one word)[.!]?$/,"").replace(/[?.!= ]+$/,"");
@@ -347,7 +449,7 @@ function everydayTool(input) {
             .replace(/ squared/g,"^2").replace(/ cubed/g,"^3")
             .replace(/ (?:times|multiplied by) |(?<=\d) ?[x×] ?(?=\d)/g,"*").replace(/ divided by |÷/g,"/").replace(/ plus /g,"+").replace(/ minus /g,"-");
         // A bare "9-11" or "555-1234" is not clearly a sum, so ask for a lead-in or a worded operator.
-        if((lead || e!==ask[1]) && /\d ?[-+*\/^]+ ?[-(]?[\d.(]/.test(e) && !/\d \d/.test(e)) {
+        if((lead || e!==ask[1] || /\d ?[+*] ?\d/.test(e)) && /\d ?[-+*\/^]+ ?[-(]?[\d.(]/.test(e) && !/\d \d/.test(e)) {
             const f=e.replace(/\s/g,"").match(/^(\d{1,4})\/(\d{1,4})([-+*])(\d{1,4})\/(\d{1,4})$/);
             if(f && +f[2] && +f[5]) {
                 const [a,b,c,d]=[f[1],f[2],f[4],f[5]].map(Number);
@@ -496,7 +598,9 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
     // These notes were written to steady the small model. They only distract the larger one.
     const evidence=large || verified || clock ? "" : retrieve(q);
     // Keep narrow output constraints in the latest turn, never in sticky session state.
-    const strict=/\b(only|nothing else|no explanation|no introduction|one digit|return a number|just the answer|no other text)\b/.test(q) && !/\b(based only|using only|only if)\b/.test(q);
+    const strict=/\b(only|nothing else|no explanation|no introduction|one digit|return a number|just the answer|no other text)\b/.test(q) && !/\b(based only|using only|only if)\b/.test(q) &&
+        // "Add only the even numbers" limits the task, not the reply.
+        !(large && /\bonly\b/.test(q) && !/\b(?:reply|respond|answer|return|output|print|write|say|give me)\b[^.?!]{0,30}\bonly\b|\bonly[.!]?\s*$|\b(?:nothing else|no explanation|no introduction|just the answer|no other text)\b/.test(q));
     if(/[.!]\s+[^.!?]+\?\s*$/.test(q)) hint+="Use the facts provided in the message.\n";
     if(/\b(?:one|single|1)[ -]line\b/.test(q)) hint+="Return a single line with no introduction or follow-up.\n";
     // Apply exact-output instructions only to this turn, never to normal conversation.

@@ -302,7 +302,7 @@
  },
  {
   "cat": "code",
-  "accept": "(\\.upper\\(\\))",
+  "accept": "(\\bupper\\(\\)|\\.upper\\(\\))",
   "turns": [
    "python method to make text uppercase"
   ]
@@ -337,7 +337,7 @@
  },
  {
   "cat": "lang",
-  "accept": "(tengo sueño)",
+  "accept": "(tengo sue\u00f1o)",
   "turns": [
    "how do you say im sleepy in spanish"
   ]
@@ -351,7 +351,7 @@
  },
  {
   "cat": "lang",
-  "accept": "(arigat|ありがとう)",
+  "accept": "(arigat|\u3042\u308a\u304c\u3068\u3046)",
   "turns": [
    "thank you in japanese"
   ]

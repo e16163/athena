@@ -170,6 +170,11 @@ func readPicture(_ bytes:Data)throws->String {
         defer {if version==generation {self.pending=nil}}
         let loaded=try await pending.value
         guard version==generation else{throw CancellationError()}
+        // Weights trained by Tests/Train sit beside the untouched base model.
+        if let url=Bundle.main.url(forResource:"TutorAdapter",withExtension:nil) {
+            try await loaded.perform{try LoRAContainer.from(directory:url).load(into:$0.model)}
+            guard version==generation else{throw CancellationError()}
+        }
         if let url=Self.helperFolder {
             await Qwen35VLMMTPRegistration.register()
             helper=try? await MTPDrafterModelFactory.visionLanguage.loadContainer(from:url,using:LocalVocabulary())

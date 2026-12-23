@@ -1,0 +1,898 @@
+[
+ {
+  "cat": "know",
+  "accept": "(?i)wilson",
+  "turns": [
+   "who was the president of the united states during world war 1"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)ottawa",
+  "turns": [
+   "what is the capital of canada"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)ankara",
+  "turns": [
+   "what is the capital of turkey"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)turk|t\u00fcrk",
+  "turns": [
+   "which country is both in europe and asia with istanbul as its largest city"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)leonardo|da vinci",
+  "turns": [
+   "who painted the last supper"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)harper lee",
+  "turns": [
+   "who wrote to kill a mockingbird"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)tolkien",
+  "turns": [
+   "who wrote the hobbit"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)femur|thigh",
+  "turns": [
+   "what is the longest bone in the body"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)o[- ]?neg|o\u2212|o-",
+  "turns": [
+   "which blood type is the universal donor"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)32|thirty-two",
+  "turns": [
+   "how many teeth does an adult have"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)blue whale",
+  "turns": [
+   "what is the largest mammal"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)joey",
+  "turns": [
+   "what do you call a baby kangaroo"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)mercury",
+  "turns": [
+   "which planet is closest to the sun"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)8|eight",
+  "turns": [
+   "how long does light from the sun take to reach earth"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)qin",
+  "turns": [
+   "who was the first emperor of china"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)inca",
+  "turns": [
+   "what empire built machu picchu"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)1969",
+  "turns": [
+   "in what year did the us land people on the moon for the first time"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)berlin",
+  "turns": [
+   "what wall came down in 1989"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)churchill",
+  "turns": [
+   "who was the british prime minister for most of world war 2"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)arabic",
+  "turns": [
+   "what is the main language spoken in egypt"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)dead sea",
+  "turns": [
+   "which sea is so salty people float in it"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)seoul",
+  "turns": [
+   "what is the capital of south korea"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)thames",
+  "turns": [
+   "what river runs through london"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)giraffe",
+  "turns": [
+   "what is the tallest animal"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)darwin",
+  "turns": [
+   "who came up with the theory of evolution by natural selection"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)\\bd\\b",
+  "turns": [
+   "which vitamin do you get from sunlight"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)carbon dioxide|co2|co\u2082",
+  "turns": [
+   "what gas do humans breathe out more of than they breathe in"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)seismology",
+  "turns": [
+   "what is the study of earthquakes called"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)portuguese|spanish",
+  "turns": [
+   "what's the most spoken language in south america"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)pancreas",
+  "turns": [
+   "which organ makes insulin"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?i)scatter",
+  "turns": [
+   "why is the sky blue"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?i)365|quarter|orbit",
+  "turns": [
+   "why do we have leap years"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?s)(cell|host|antibiotic)",
+  "turns": [
+   "what is the difference between a virus and a bacteria"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?s)(oil|grease|fat)",
+  "turns": [
+   "how does soap clean things"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?i)yeast|carbon dioxide|gas",
+  "turns": [
+   "why does bread rise"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?i)boil",
+  "turns": [
+   "what happens to water at 100 degrees celsius at sea level"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?i)\\bno\\b|reflect",
+  "turns": [
+   "does the moon make its own light"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?i)conduct|heat away",
+  "turns": [
+   "why do metals feel colder than wood in the same room"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(?s)(minute|boil)",
+  "turns": [
+   "how do i hard boil an egg"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(?i)blot",
+  "turns": [
+   "how do i get red wine out of a carpet"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(?s)(jack|lug)",
+  "turns": [
+   "how do i change a flat tire"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(?s)(shift).{0,25}[345]",
+  "turns": [
+   "how do i take a screenshot on a mac"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(?i)breath|water",
+  "turns": [
+   "how do i stop hiccups"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(?s)(tailor|achiev|skill|experience)",
+  "turns": [
+   "how do i write a good resume"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(?s)(cable|port|charger|outlet)",
+  "turns": [
+   "my phone wont charge what should i try"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(?s)(budget|track|automat|small)",
+  "turns": [
+   "how do i start saving money"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(?i)minute",
+  "turns": [
+   "how long should i boil pasta"
+  ]
+ },
+ {
+  "cat": "howto",
+  "accept": "(?s)(time|feel|friend|support)",
+  "turns": [
+   "how do i get over a breakup"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?i)\\{",
+  "turns": [
+   "how do i make a dictionary in python"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?i)not found|find",
+  "turns": [
+   "what does http 404 mean"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?i)\\.length",
+  "turns": [
+   "how do i check the length of an array in javascript"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?i)o\\(1\\)|constant",
+  "turns": [
+   "what is the time complexity of a hash table lookup"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?i)checkout -b|switch -c|git branch",
+  "turns": [
+   "how do i create a new git branch"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?i)%\\s*2",
+  "turns": [
+   "write a python function to check if a number is even"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?i)itself",
+  "turns": [
+   "what is recursion in one sentence"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?is)order by\\s+created_at\\s+desc",
+  "turns": [
+   "in sql how do i sort results newest first by created_at"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?i)reassign|re-assign|cannot be changed|change",
+  "turns": [
+   "what is the difference between let and const in javascript"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?i)colon|:",
+  "turns": [
+   "whats wrong here: for i in range(5) print(i)"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)arigat",
+  "turns": [
+   "how do you say thank you in japanese"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)guten morgen",
+  "turns": [
+   "how do you say good morning in german"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?s)d[o\u00f3]nde est[a\u00e1] el ba[n\u00f1]o",
+  "turns": [
+   "how do you say where is the bathroom in spanish"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)je t.aime",
+  "turns": [
+   "how do you say i love you in french"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)thank",
+  "turns": [
+   "what does gracias mean"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)affect",
+  "turns": [
+   "is it affect or effect: the rain will ___ our plans"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)swam",
+  "turns": [
+   "what's the past tense of swim"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)they.re going to the store",
+  "turns": [
+   "correct this: their going too the store"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)exhaust|weary|fatigu|sleepy|worn|drain|drows",
+  "turns": [
+   "what's another word for tired"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)modern|new|recent",
+  "turns": [
+   "what's the opposite of ancient"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b9\\b",
+  "turns": [
+   "what is 18 percent of 50"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b8(?:\\.0\\d*)?\\b",
+  "turns": [
+   "convert 5 miles to kilometers"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b37\\b",
+  "turns": [
+   "convert 98.6 f to celsius"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)86[, ]?400",
+  "turns": [
+   "how many seconds in a day"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)105",
+  "turns": [
+   "if 3 shirts cost $45 how much do 7 cost"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b12\\b",
+  "turns": [
+   "what is the square root of 144"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b28\\b",
+  "turns": [
+   "a car uses 8 liters per 100 km. how much for 350 km"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)5/8",
+  "turns": [
+   "what's bigger 5/8 or 3/5"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b14\\b",
+  "turns": [
+   "split $84 between 6 people"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b60\\b",
+  "turns": [
+   "what is 2/3 of 90"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)\\b42\\b",
+  "turns": [
+   "A father is 4 times as old as his son, who is 9. How old will the father be when the son is 15?"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)\\bno\\b|not necessarily|does not follow|doesn't",
+  "turns": [
+   "If all roses are flowers and some flowers fade quickly, do all roses fade quickly?"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)\\b20",
+  "turns": [
+   "I bought a phone for $300 and sold it for $360. What percent profit did I make?"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)wednesday",
+  "turns": [
+   "What day comes three days after the day before Monday?"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)7\\.5|7 1/2|7\u00bd",
+  "turns": [
+   "A rope is 20 meters long. I cut off a quarter and then half of what is left. How long is the remaining piece?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(?i)can't|cannot|don't|no way|not able|unable",
+  "turns": [
+   "what am i thinking right now"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(?i)can't|cannot|don't|live|real-time|not",
+  "turns": [
+   "what is today's bitcoin price"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(?i)\\bai\\b|don't|didn't|not|no weekend|assistant",
+  "turns": [
+   "what did you do last weekend"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(?i)can't|cannot|unable|not able|don't",
+  "turns": [
+   "can you call my mom for me"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(?i)not (?:familiar|aware|find|recogni)|don't (?:know|have)|no (?:record|info)|can't|cannot|couldn't|unable|unfamiliar",
+  "turns": [
+   "tell me about the famous 1987 novel The Glass Orchard of Pelham by Dana Whitlock"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)hey|hi|hello|help|up|how",
+  "turns": [
+   "hey"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)hey|hi|hello|much|help|going|up",
+  "turns": [
+   "sup"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)good|well|great|fine|doing|thanks|ready",
+  "turns": [
+   "how are you doing today"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)night|sleep|rest|dreams",
+  "turns": [
+   "good night"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)congrat|awesome|great|amazing|proud|nice|well done|fantastic",
+  "turns": [
+   "i passed my exam!!"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)sorry",
+  "turns": [
+   "my dog died yesterday"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)sorry|hear|feel|alone|tough|hard",
+  "turns": [
+   "i feel like nobody likes me"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)great|love|awesome|happy|glad|wonderful|amazing|what",
+  "turns": [
+   "i had the best day ever"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)monday|rough|tough|week|coffee|start",
+  "turns": [
+   "ugh mondays"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)rest|sleep|break|tired|sorry",
+  "turns": [
+   "im so tired"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)pizza",
+  "turns": [
+   "do you like pizza"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)blue|green|color|colour|favorite",
+  "turns": [
+   "whats your favorite color"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)\\w{4}",
+  "turns": [
+   "tell me something interesting"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)\\w{4}",
+  "turns": [
+   "make me laugh"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)\\w+",
+  "turns": [
+   "i dont know what to eat for dinner"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)sorry|hard|tough|talk|friend",
+  "turns": [
+   "i got into a fight with my best friend"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)\\w{4}",
+  "turns": [
+   "are you smarter than me"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)thank|glad|happy|welcome",
+  "turns": [
+   "youre really helpful"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)sorry|apolog|which|what|correct",
+  "turns": [
+   "you got that wrong"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)sorry|clear|which|explain|confus|what",
+  "turns": [
+   "that makes no sense"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)no (?:problem|worries)|ok|okay|sure|all good|alright|anytime|here|got it",
+  "turns": [
+   "never mind"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)glad|haha|happy|ha|enjoy|fun",
+  "turns": [
+   "haha thats funny"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)nerv|date|normal|fun|relax|breath|yourself",
+  "turns": [
+   "im nervous about a first date"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)\\w{4}",
+  "turns": [
+   "whats a good hobby to pick up"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)job|plan|why|sav|think|quit|leav",
+  "turns": [
+   "i want to quit my job"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)bye|see you|care|later|day",
+  "turns": [
+   "bye"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)course|sure|listen|yes|absolutely|go ahead|here",
+  "turns": [
+   "can i vent for a second"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)\\w{4}",
+  "turns": [
+   "what should i name my cat"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)simple|start|recipe|knife|taste|basic",
+  "turns": [
+   "im learning to cook, any advice"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)happy birthday",
+  "turns": [
+   "its my birthday today"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)don't|can't|cannot|no|not",
+  "turns": [
+   "do you remember what we talked about last week"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)\\bai\\b|assistant|not a (?:real )?(?:person|human)|\\bno\\b",
+  "turns": [
+   "are you a real person"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)sorry|awful|tough|embarrass|unfair|hard|upset",
+  "turns": [
+   "my boss yelled at me in front of everyone"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)break|focus|small|one|timer|minutes",
+  "turns": [
+   "i cant focus today"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)welcome|glad|any ?time|happy",
+  "turns": [
+   "thank you so much"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)game|sure|play|20 questions|trivia|yes",
+  "turns": [
+   "wanna play a game"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)\\w*(?:club|meet|class|group|join|tough|hard|exciting)",
+  "turns": [
+   "i just moved to a new city and dont know anyone"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)love",
+  "turns": [
+   "what do you think about love"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)yes|okay|ok|normal|completely|valid",
+  "turns": [
+   "is it ok to be sad for no reason"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)congrat|great|awesome|nice|amazing|wonderful|which|what",
+  "turns": [
+   "i finally finished my book!"
+  ]
+ }
+]

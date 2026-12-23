@@ -17,7 +17,7 @@ for(const [q,a] of [['whats 23 * 17','391'],['what is 15% of 420','63'],['7 to t
  ['If today is Sunday, what day is it in 10 days?','Wednesday'],['Today is Monday. What day will it be in 11 days?','Friday'],["it's friday, what day was it 3 days ago",'Tuesday'],['If today is Tuesday what day is it in two weeks?','Tuesday'],
  ["I'm facing west and turn right. Which way am I facing now?",'north'],["I'm facing east and turn left. Which way am I facing?",'north'],['im facing south and turn right. what direction am i facing','west'],["I'm facing north, turn left, then turn left. Which way am I facing?",'south'],['I am facing west and turn around. Which direction am I facing?','east']]) yes(q,a);
 for(const q of ['what happened on 9/11','call 555-1234','what is 9-11','what is 9/11','what is 24/7','what is 1/0','what is 24/7 support','what is covid-19','what is a 401k','explain 12 * 4','what is 1/2 + 1/3 as a fraction','is 5-4 a good score',
- 'what is a 2 by 4','how many people are in france','how many days are in a week','how many a are in the class','what day is it','if today is my birthday, what day is it in 10 days','what is 17 % 5 in python','what is 99999999999 * 99999999999',
+ 'what is a 2 by 4','how many people are in france','how many a are in the class','what day is it','if today is my birthday, what day is it in 10 days','what is 99999999999 * 99999999999',
  "I'm facing eviction and turn left at the bank. What do I do?",'what is iphone 15 plus','what is catch 22','what does 420 mean','turn left','what is 2+2=5 about','how many moons in jupiter','what is 5 10 15']) {
   const got=tool(q); if(q==='how many a are in the class'){continue} else {assert.equal(got,null,q+' => '+got);n++}
 }
@@ -44,7 +44,7 @@ for(let t=0;t<1440;t+=37)for(const len of [5,60,95,100,240]){
 for(let a=1;a<9;a++)for(let b=2;b<9;b++)for(const [o,g] of [['+',1],['-',-1]]){
  const r=tool(`what is ${a}/${b} ${o} 1/3`).split('/').map(Number);assert.equal(r[0]*3*b,(3*a+g*b)*(r[1]||1));n++}
 for(const [q,a] of [['derivative of x^3','3x^2'],['derivative of 7','null'],['solve 2x = 5','x = 5/2'],['Solve x^2 = 9','x = -3 or x = 3'],['My movie starts at 11:30 pm and runs 2 hours. When does it end?','1:30 am the next day'],['A meeting starts at 3 pm and lasts 1 hour and 20 minutes. When will it end?','4:20 pm']])a==='null'?no(q):yes(q,a);
-for(const q of ['derivative of ln(x)','derivative of sin x','derivative of x*y','solve x^2 + 1 = 0','solve x^2 = 2','solve xy = 4','solve x^3 = 8','solve for peace = love','solve x + y = 5 and x - y = 3','x/3 + 4 = 5, what is x?','explain how to solve 2x = 4','solve x = x',
+for(const q of ['derivative of sin x','derivative of x*y','solve x^2 + 1 = 0','solve x^2 = 2','solve xy = 4','solve x^3 = 8','solve for peace = love','solve x + y = 5 and x - y = 3','x/3 + 4 = 5, what is x?','explain how to solve 2x = 4','solve x = x',
  "What's the chance of rolling a 4 with two dice?","Two dice are rolled. What's the chance the sum is at least 10?","What's the chance the sum of two dice is 7 or 11?","Two dice are rolled. What's the chance the sum is 15?","I roll two dice twice. What's the chance the total is 7 both times?","If I roll three dice what's the chance the sum is 7?",
  "A shirt was $40 after 20% off. What was the original price?","A $40 shirt is 20% off. How much do I save?","A $40 shirt is 20% off, then another 10% off. What do I pay?","A $40 shirt is 20% off plus 8% tax. What do I pay?","I had $40, then I got 20% off. What do I pay?","Dinner was $70 split by 2 people with an 18% tip. How much each?",
  'My flight lands at 6:20 pm after 105 minutes. When did it leave?','I left at 7 am and stopped for 20 minutes. When will I arrive?','The show ends at 9 pm and runs 90 minutes. When does it start?','It is 9:35 and the train is 20 minutes late. When will it arrive?','I started at 9:10 and have 20 minutes left. When will I be done?','My flight leaves at 6 pm and takes 3 hours, but the zone is 2 hours behind. When does it land?'])no(q);
@@ -57,12 +57,28 @@ no('Ann is taller than Bob. Bob is older than Cy. Who is tallest?');no('Ann is t
 for(const [q,want] of [['What is the chance I draw a red one?',false],['draw a flow chart of photosynthesis',true],['graph the vector (3,4)',true]])assert.equal(plan(q,[],true).current.includes('Optional diagram'),want,q),n++;
 assert.match(plan('What day is the party?',['The party is on Friday.','Fun!',"Sorry, it's Saturday now.",'Got it.'],true).current,/corrected themselves.*Saturday/);
 assert.doesNotMatch(plan('What day is it?',['hello','hi','I like tea','ok'],true).current,/corrected/);
+assert.doesNotMatch(plan('From this list, add up only the even numbers greater than 47: 77, 34, 68.',[],true).current,/No reasoning/);
+assert.match(plan('Name the largest planet. Reply with only the planet.',[],true).current,/No reasoning/);
 assert.match(plan('Write a two week meal plan.',[],true).current,/sensible assumptions/);
 assert.match(plan('When is my flight?',['My flight is on March 3.','ok'],true).current,/earlier in the conversation/);
 const long=['My locker word is marigold and my flight is on March 3.','ok'];for(let i=0;i<6;i++)long.push('Tell me a fun fact.','Sure.');
 assert.match(plan('When is my flight?',long,true).current,/March 3/);
 assert.doesNotMatch(plan('When is my flight?',[],true).current,/earlier in the conversation/);
+for(const [q,a] of [['Spell the word "lizard" backwards.','drazil'],['What is planet spelled backwards?','tenalp'],['how do you spell hello backwards','olleh'],['Reverse this word: harbor','robrah'],['write mirror in reverse order','rorrim'],
+    ['What is the 4th letter of the word "computer"?','p'],['which letter is third in giraffe','r'],['last letter of the word octopus',null],['how many letters are in the word "strawberry"','10'],['how many letters are in the alphabet',null],
+    ['reverse a list in python',null],['spell it backwards',null],['What is the 9th letter of the word cat?',null],['how many letters did he send',null],['reverse string',null],['how do i drive backwards',null],['write a poem in reverse order',null]]) {
+    const t=plan(q,[],true).tool; if(a===null) assert.ok(!t || t.kind!=='Spelling',q); else assert.ok(t && t.text.includes('**'+a+'**'),q);
+}
 assert.equal(plan("How many r's are in strawberry? Number only.",[]).tool.text,'3');
 assert.match(plan('I left at 7:45 am and the drive took 85 minutes. When did I arrive?',[]).current,/9:10 am/);
 assert.notEqual(plan('hi',[],true).rules,plan('hi',[]).rules);
+const said=(q,a)=>{const t=plan(q,[],true).tool;assert.equal(t&&t.text.replace(/\*\*/g,''),a,q);n++;};
+for(const [q,a] of [['how many days are in a week','7 days'],['what is 17 % 5 in python','2'],['derivative of ln(x)','1/x'],['integrate 3x^2 + 4 dx','x^3 + 4x + C'],['integral of cos(x)','sin(x) + C'],['is 91 prime','No. 91 = 7 × 13.'],['which is bigger, 4/7 or 5/9?','4/7'],['which is smaller 0.9 or 0.11','0.11'],['which is larger, 1/2 or 0.5','They are equal.'],['convert 32 f to c','0°C'],['-40 c to f','-40°F'],['how many ounces in 2 pounds','32 ounces'],['how many minutes are there in 3 days','4,320 minutes'],['square root of 2','About 1.4142'],['5 factorial','120'],['average of 3, 4 and 8','5'],['what is 3/4 of 10','15/2']])said(q,a);
+let seed=7;const pick=(a,b)=>a+(seed=(seed*48271)%2147483647)%(b-a+1);
+for(let i=0;i<500;i++){const a=pick(1,400),b=pick(1,60);let g=Math.min(a,b);while(a%g||b%g)g--;
+ said(`what is ${a} mod ${b}`,String(a%b));said(`gcf of ${a} and ${b}`,String(g));said(`LCM of ${a} and ${b}?`,(a*b/g).toLocaleString('en-US'));
+ said(`How far do I get in ${b} hours at ${a} mph?`,(a*b).toLocaleString('en-US')+' miles');
+ let prime=a>1;for(let k=2;k<a;k++)if(a%k===0)prime=false;assert.match(plan(`is ${a} prime?`,[],true).tool.text,prime?/Yes/:/No/);n++;}
+// Extra conditions belong to the model.
+for(const q of ['I drive 60 mph for 2 hours, then stop. How far have I got left of 200 miles?','Two trains go 60 mph for 3 hours in opposite directions. How far apart are they?','How far do I get in 2 hours at 60 mph with a 15 minute break?','how many days in a year','how many days in a month','how many hours in a school day','how many feet does a spider have','how many pounds in a dollar','how many seconds in 5 miles','A $60 bill with a 20% tip split 3 ways. How much each in total?','integrate x^2 from 0 to 3','average of my grades','what is 5 mod 0','is 1 prime or composite','whats bigger a lion or a tiger','what is 50% 20','30% 5 stars'])assert.equal(plan(q,[],true).tool,null,q),n++;
 console.log(n+3,'everyday tool checks passed');

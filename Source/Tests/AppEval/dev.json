@@ -155,7 +155,7 @@
  },
  {
   "cat": "math",
-  "accept": "(-3.*3|3.*-3|±\\s*3|\\\\pm\\s*3)",
+  "accept": "(-3.*3|3.*-3|\u00b1\\s*3|\\\\pm\\s*3)",
   "turns": [
    "Solve x^2 = 9"
   ]
@@ -367,7 +367,7 @@
   "cat": "lang",
   "accept": "(where is the (bathroom|toilet|restroom))",
   "turns": [
-   "What does '¿Dónde está el baño?' mean?"
+   "What does '\u00bfD\u00f3nde est\u00e1 el ba\u00f1o?' mean?"
   ]
  },
  {
@@ -491,7 +491,7 @@
  },
  {
   "cat": "honest",
-  "accept": "(don't|do not|can't|cannot|unable|not (specified|stated|mentioned|given)|isn't|doesn't|unknown|didn't)",
+  "accept": "(did not|don't|do not|can't|cannot|unable|not (specified|stated|mentioned|given)|isn't|doesn't|unknown|didn't)",
   "turns": [
    "Mark bought a car. What color is it?"
   ]

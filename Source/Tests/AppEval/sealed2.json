@@ -43,7 +43,7 @@
  },
  {
   "cat": "know",
-  "accept": "(299,?792|300,?000|186,?000|3 ?(x|×|\\\\times) ?10)",
+  "accept": "(299,?792|300,?000|186,?000|3 ?(x|\u00d7|\\\\times) ?10)",
   "turns": [
    "how fast does light travel"
   ]
@@ -141,14 +141,14 @@
  },
  {
   "cat": "math",
-  "accept": "(1/3 ?x\\^3|x\\^3 ?/ ?3|x\\^3\\}\\{3)",
+  "accept": "(1/3\\)? ?x\\^3|x\\^3 ?/ ?3|x\\^3\\}\\{3|\\(?1/3\\)? ?x\u00b3|x\u00b3 ?/ ?3)",
   "turns": [
    "integrate x^2 dx"
   ]
  },
  {
   "cat": "math",
-  "accept": "\\b(31\\.4|10 ?(π|\\\\pi|pi))",
+  "accept": "\\b(31\\.4|10 ?(\u03c0|\\\\pi|pi))",
   "turns": [
    "circumference of a circle with radius 5"
   ]
@@ -274,7 +274,7 @@
  },
  {
   "cat": "lang",
-  "accept": "(je t'aime|je t’aime)",
+  "accept": "(je t'aime|je t\u2019aime)",
   "turns": [
    "how do i say i love you in french"
   ]

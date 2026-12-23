@@ -32,7 +32,7 @@ targets:
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
         PRODUCT_NAME: Athena
-        CURRENT_PROJECT_VERSION: 16
+        CURRENT_PROJECT_VERSION: 17
         INFOPLIST_KEY_CFBundleDisplayName: Athena
         MARKETING_VERSION: '0.5'
     dependencies:
@@ -69,7 +69,7 @@ targets:
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
         PRODUCT_NAME: KythoriProbe
-        CURRENT_PROJECT_VERSION: 16
+        CURRENT_PROJECT_VERSION: 17
         INFOPLIST_KEY_CFBundleDisplayName: Athena
         MARKETING_VERSION: '0.5'
     dependencies:

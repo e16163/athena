@@ -11,6 +11,7 @@ if [ -z "${SKIP_BUILD:-}" ]; then
 rm -rf "$a"; cp -cR "$P/KythoriProbe.app" "$a"
 rm -rf "$a/Contents/Resources/TutorModel"; cp -cR "$model" "$a/Contents/Resources/TutorModel"
 if [ -n "${HELPER:-}" ]; then cp -cR "$HELPER" "$a/Contents/Resources/TutorHelper"; fi
+if [ -n "${ADAPTER:-}" ]; then cp -cR "$ADAPTER" "$a/Contents/Resources/TutorAdapter"; fi
 cp Tutor.js Knowledge.json Places.json "$a/Contents/Resources/"
 swiftc -O -module-cache-path "$out/modules" -target arm64-apple-macos26.0 -I "$P" -I "$S/mlx-swift/Source/Cmlx/include" -I "$S/swift-numerics/Sources/_NumericsShims/include" -Xcc -fmodule-map-file="$M/yyjson.modulemap" Shared/*.swift Tests/AppEval/AppEval.swift "$P"/*.o -lc++ -framework Metal -framework Accelerate -o "$a/Contents/MacOS/KythoriProbe"
 codesign --force -s - "$a" 2>/dev/null
