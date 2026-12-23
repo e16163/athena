@@ -69,11 +69,12 @@ struct Lesson {
 }
 
 enum LocalIssue:LocalizedError {
-    case graphics, memory, unavailable, picture, heat, empty
+    case graphics, memory, missingQwen, unavailable, picture, heat, empty
     var errorDescription:String? {
         switch self {
         case .graphics:return "The local model needs access to a Metal graphics device."
-        case .memory:return "Too little free memory for the local vision model. Close other apps or use the system model."
+        case .memory:return "Qwen needs more memory than is available. Close other apps and retry, or choose Apple from the model menu."
+        case .missingQwen:return "The bundled Qwen model or adapter is missing. Reinstall Athena or select Apple."
         case .unavailable:return "The system model is unavailable. Check Apple Intelligence and its language and model downloads."
         case .picture:return "No readable text found. Visual reasoning needs the local Qwen model."
         case .heat:return "The device is warm. Let it cool before retrying."
@@ -155,7 +156,7 @@ func readPicture(_ bytes:Data)throws->String {
         _ = try? await prepare()
     }
     private func prepare() async throws -> ModelContainer {
-        guard let folder else{throw LocalIssue.unavailable}
+        guard let folder else{throw LocalIssue.missingQwen}
         guard ProcessInfo.processInfo.thermalState.rawValue<2 else{throw LocalIssue.heat}
         if let container {return container}
         let version=generation
@@ -166,24 +167,31 @@ func readPicture(_ bytes:Data)throws->String {
             #else
             guard ProcessInfo.processInfo.physicalMemory>=8_000_000_000 else{throw LocalIssue.memory}
             #endif
+            // Warm-up and Send must share adapter installation as well as base loading.
             pending=Task {
-                try await VLMModelFactory.shared.loadContainer(from:folder,using:LocalVocabulary())
+                let loaded=try await VLMModelFactory.shared.loadContainer(from:folder,using:LocalVocabulary())
+                try Task.checkCancellation()
+                let adapter=Bundle.main.url(forResource:"TutorAdapter",withExtension:nil)
+                #if os(iOS)
+                if Self.helperFolder != nil && adapter == nil {throw LocalIssue.missingQwen}
+                #endif
+                if let url=adapter {
+                    try await loaded.perform{try LoRAContainer.from(directory:url).load(into:$0.model)}
+                }
+                try Task.checkCancellation()
+                if let url=Self.helperFolder {
+                    await Qwen35VLMMTPRegistration.register()
+                    let draft=try? await MTPDrafterModelFactory.visionLanguage.loadContainer(from:url,using:LocalVocabulary())
+                    try Task.checkCancellation()
+                    self.helper=draft
+                }
+                return loaded
             }
         }
-        guard let pending else{throw LocalIssue.unavailable}
+        guard let pending else{throw LocalIssue.missingQwen}
         defer {if version==generation {self.pending=nil}}
         let loaded=try await pending.value
         guard version==generation else{throw CancellationError()}
-        // Weights trained by Tests/Train sit beside the untouched base model.
-        if let url=Bundle.main.url(forResource:"TutorAdapter",withExtension:nil) {
-            try await loaded.perform{try LoRAContainer.from(directory:url).load(into:$0.model)}
-            guard version==generation else{throw CancellationError()}
-        }
-        if let url=Self.helperFolder {
-            await Qwen35VLMMTPRegistration.register()
-            helper=try? await MTPDrafterModelFactory.visionLanguage.loadContainer(from:url,using:LocalVocabulary())
-            guard version==generation else{helper=nil;throw CancellationError()}
-        }
         container=loaded
         return loaded
     }

@@ -110,9 +110,6 @@ struct Conversation:View {
                     #if os(iOS)
                     Menu {
                         PhotosPicker(selection:$s.photo,matching:.images){Label("Ask about a photo",systemImage:"photo")}
-                        if s.tutor.installed && (s.available || s.systemOnly) {
-                            Button(s.systemOnly ? "Use Qwen" : "Use Apple model"){s.systemOnly.toggle();s.tutor.unload()}
-                        }
                         Button("Import files",systemImage:"doc"){s.load()}
                         if UIImagePickerController.isSourceTypeAvailable(.camera){Button("Take a photo",systemImage:"camera"){s.camera=true}}
                     } label:{plus}.accessibilityLabel("Add an image or file").disabled(s.busy)

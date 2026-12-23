@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-bash stage_r9.sh
+bash stage_combo.sh
 dest="$HOME/Library/Developer/Xcode/Archives/$(date +%F)/Kythori-$(date +%H%M%S).xcarchive"
 xcodebuild -project Kythori.xcodeproj -scheme Kythori -configuration Release -destination 'generic/platform=iOS' -archivePath "$dest" -allowProvisioningUpdates -jobs 1 archive
 app="$dest/Products/Applications/Athena.app"

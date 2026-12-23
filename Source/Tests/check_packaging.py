@@ -24,5 +24,5 @@ assert set(re.findall('[A-F0-9]{24}',proj))==defs
 for file in [*Path('Shared').glob('*.swift'),*Path('Phone').glob('*.swift'),Path('Tutor.js')]:
     assert ('path = '+file.name+';') in proj,file
 for folder in ['TutorModel','TutorHelper','TutorAdapter']:
-    assert f'path = Release/R9/{folder};' in proj and f'{folder} in Resources' in proj
+    assert f'path = Release/Combo/{folder};' in proj and f'{folder} in Resources' in proj
 print('Model staging fixture, corruption recovery and project references passed')

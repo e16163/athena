@@ -3,15 +3,10 @@ import SwiftUI
 struct AthenaBrand:View {
     var body:some View {
         HStack(spacing:6) {
-            Path { p in
-                p.move(to:CGPoint(x:0,y:19))
-                for (x,y) in [(9,1),(12,1),(21,19),(16,19),(10.5,7),(5,19)] as [(CGFloat,CGFloat)] {p.addLine(to:CGPoint(x:x,y:y))}
-                p.closeSubpath()
-                p.move(to:CGPoint(x:8,y:19))
-                p.addLine(to:CGPoint(x:10.5,y:13))
-                p.addLine(to:CGPoint(x:13,y:19))
-                p.closeSubpath()
-            }.fill().frame(width:21,height:20).accessibilityHidden(true)
+            Image("Kythori").renderingMode(.original).resizable().scaledToFit()
+                .frame(width:25,height:25)
+                .clipShape(RoundedRectangle(cornerRadius:6,style:.continuous))
+                .accessibilityHidden(true)
             Text("Athena").font(.system(size:19,weight:.semibold)).tracking(-0.55)
         }.foregroundStyle(.primary)
     }

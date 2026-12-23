@@ -42,14 +42,14 @@
 		0E7ACAD84E86F2FE6CC2D400 /* Grounding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Grounding.swift; sourceTree = "<group>"; };
 		1C26C80F4EC323E13304EF95 /* Conversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversation.swift; sourceTree = "<group>"; };
 		31C6421C5900F6DAD7898EB6 /* Sidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sidebar.swift; sourceTree = "<group>"; };
-		3397E1EE95D126537E468B90 /* TutorHelper */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TutorHelper; path = Release/R9/TutorHelper; sourceTree = SOURCE_ROOT; };
+		3397E1EE95D126537E468B90 /* TutorHelper */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TutorHelper; path = Release/Combo/TutorHelper; sourceTree = SOURCE_ROOT; };
 		353CA124FE5259C9B312D2A1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		52663BB1C619B8D48B3BD1AC /* Phone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phone.swift; sourceTree = "<group>"; };
 		583C0BAA799D976D71F5A766 /* Postal.tsv */ = {isa = PBXFileReference; path = Postal.tsv; sourceTree = "<group>"; };
 		5B8FBF9F1A87DD0AB17B8BC5 /* Tools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tools.swift; sourceTree = "<group>"; };
 		5E67518EC3B5DE76EF229FBA /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		63E275B04B2C66E9EBCCA882 /* LessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonView.swift; sourceTree = "<group>"; };
-		6505AE223BE13CA038E1FB7A /* TutorAdapter */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TutorAdapter; path = Release/R9/TutorAdapter; sourceTree = SOURCE_ROOT; };
+		6505AE223BE13CA038E1FB7A /* TutorAdapter */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TutorAdapter; path = Release/Combo/TutorAdapter; sourceTree = SOURCE_ROOT; };
 		6B23F5F8E3F2E003E4CFFDC4 /* Places.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Places.json; sourceTree = "<group>"; };
 		818FD2575C7109A218E032FD /* Rank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rank.swift; sourceTree = "<group>"; };
 		9D370BAEA1E9E24DC8395257 /* Places.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Places.swift; sourceTree = "<group>"; };
@@ -61,7 +61,7 @@
 		EA45672B2D82E165C79E814A /* Search.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Search.swift; sourceTree = "<group>"; };
 		F20ECAF8F31DFDD23CDE2FAC /* Books.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Books.swift; sourceTree = "<group>"; };
 		F56A67B62D6453BA2AEB08C6 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
-		F9AB5FD1D536EF85B35AF7E2 /* TutorModel */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TutorModel; path = Release/R9/TutorModel; sourceTree = SOURCE_ROOT; };
+		F9AB5FD1D536EF85B35AF7E2 /* TutorModel */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TutorModel; path = Release/Combo/TutorModel; sourceTree = SOURCE_ROOT; };
 		FB8A8373B24238F2B8A17A70 /* Kythori.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Kythori.png; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -321,9 +321,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Athena.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 20;
 				DEVELOPMENT_TEAM = N2JMQ4BTGJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Athena;
@@ -404,9 +405,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Athena.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 20;
 				DEVELOPMENT_TEAM = N2JMQ4BTGJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Athena;

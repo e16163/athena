@@ -37,7 +37,22 @@ struct PhoneContent:View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement:.principal){
-                        AthenaBrand()
+                        Menu {
+                            Button {
+                                s.systemOnly=false
+                            } label: { Label("Qwen 3.5 · 4B",systemImage:s.useQwen ? "checkmark":"cpu") }
+                            Button {
+                                s.systemOnly=true
+                                s.tutor.unload()
+                            } label: { Label("Apple · on device",systemImage:s.systemOnly ? "checkmark":"apple.logo") }
+                            .disabled(!s.available)
+                        } label: {
+                            VStack(spacing:0) {
+                                AthenaBrand()
+                                Text(s.useQwen ? "Qwen 3.5 · 4B ⌄":"Apple · on device ⌄")
+                                    .font(.caption2).foregroundStyle(.secondary)
+                            }
+                        }.disabled(s.busy).accessibilityHint("Choose an offline model")
                     }
                     ToolbarItem(placement:.topBarLeading){
                         Button {s.history=true} label:{ChatGlyph(.history)}.accessibilityLabel("Chat history")
