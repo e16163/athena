@@ -6,7 +6,7 @@ The product is Athena. The original project, schemes, bundle identifiers, data d
 
 ## Build
 
-Use Xcode with the iOS 26 or newer SDK and a toolchain compatible with MLX Swift LM 3.33.0. From Source, run python3 prepare_model.py once on a connected development Mac. This downloads the model snapshot, checks the weight file against repository metadata and records hashes. Run python3 prepare_model.py --verify to check staged files. Keep the source folder intact. Resolve dependencies in Xcode. XcodeGen is only needed to regenerate project files.
+Use Xcode with the iOS 26 or newer SDK and a toolchain compatible with MLX Swift LM 3.33.0. From Source, run `python3 prepare_mac_model.py` once to fetch the pinned 4B model and helper, then `bash stage_combo.sh` to verify and stage both with the tracked r7control adapter. The base weights stay outside Git. XcodeGen is only needed to regenerate project files.
 
 - For iPhone, open Kythori.xcodeproj, choose the Kythori scheme and use Product → Archive. The optional bash archive.sh also checks the bundled assets and signature. The development team and ID match the prior TestFlight build.
 - For Mac, open KythoriDesktop.xcodeproj and build the KythoriDesktop scheme. Use the app named Athena. The separate KythoriProbe target runs developer tests. The older standalone build.sh intentionally builds the minimal Apple-only version without SwiftMath or MLX.
@@ -15,9 +15,9 @@ Use Xcode with the iOS 26 or newer SDK and a toolchain compatible with MLX Swift
 
 ## Using Chat
 
-The installed Mac app (`Source/install_mac.sh`) uses Qwen3.5-4B, four bits, plus a small MTP helper that speeds up replies; `Source/prepare_mac_model.py` fetches both from mlx-community (Apache-2.0). The iPhone app and plain Xcode builds use the smaller model described next.
+The installed Mac app (`Source/install_mac.sh`) uses Qwen3.5-4B, four bits, plus a small MTP helper that speeds up replies; `Source/prepare_mac_model.py` fetches both from mlx-community (Apache-2.0). Build 20 uses the same r7control adapter and 4B model on iPhone and Mac. The 2B model is for the legacy setup and developer probe.
 
-Chat defaults to Qwen3-VL-2B-Instruct, quantized to four bits, when its files are available. It accepts text and a photo. It loads lazily. Under memory or thermal pressure, or if initialization fails, it can fall back to Apple's on-device model. The composer shows the preferred engine. Read each answer's label for the actual path. The Apple path uses optical character recognition only. The iPhone Plus menu and Mac toolbar let you switch engines. The Science quiz mode still uses Apple. New conversations reset to Chat.
+Select Qwen to use the bundled model. It accepts text and a photo. It loads lazily. Under memory or thermal pressure, or if initialization fails, it can fall back to Apple's on-device model. The composer shows the preferred engine. Read each answer's label for the actual path. The Apple path uses optical character recognition only. The iPhone Plus menu and Mac toolbar let you switch engines. The Science quiz mode still uses Apple. New conversations reset to Chat.
 
 Chat uses a calculator for standalone expressions, presents local listings directly and provides checked context or source text to the model when available. A failed generation can show a labeled local result or a guided exercise instead. Vector lab is a separate, limited four-step exercise. File search returns excerpts. Ask files limits the model to matching passages. The outputs can still be wrong. Local place results are incomplete and use approximate centers. See DATA.md for coverage and import format.
 

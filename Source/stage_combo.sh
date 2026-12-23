@@ -1,9 +1,9 @@
 #!/bin/bash
-# Stage only the verified 4B model, helper, and R7 adapter for the internal iOS build.
+# Stage only the verified 4B model, helper, and R7 adapter for the iOS and Mac builds.
 set -euo pipefail
 cd "$(dirname "$0")"
 python3 prepare_mac_model.py --verify
-a=../Models/night7/r7
+a=Adapters/r7control
 echo "1ba2f559c5f877e48040f7bb29f596e6047b32f7e66deeeb9fc85e4c099c51ed  $a/adapters.safetensors" | shasum -a 256 -c -
 mkdir -p Release
 if [[ ! -d Release/Combo ]]; then

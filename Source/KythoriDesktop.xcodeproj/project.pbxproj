@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		07D1BEA3FDB26CCA1209371F /* Places.json in Resources */ = {isa = PBXBuildFile; fileRef = FF65895254E85609B5CFF716 /* Places.json */; };
+		125260EEE8330CB12A7C0610 /* TutorModel in Resources */ = {isa = PBXBuildFile; fileRef = DA2E87D38021B100EEED1671 /* TutorModel */; };
 		19D0B813B62882EEED2C6264 /* SwiftMath in Frameworks */ = {isa = PBXBuildFile; productRef = 5171D7DD1CB8AC936720A103 /* SwiftMath */; };
 		1B7BD0765EF2B45AAE325FDD /* LessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50376548828A743DC161DD3B /* LessonView.swift */; };
 		2E7585EBFDC7FC79F340A08E /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846737AB308D494B092F93FB /* Conversation.swift */; };
@@ -19,6 +20,7 @@
 		3972A568DAF6B5F0218D9687 /* Kythori.icns in Resources */ = {isa = PBXBuildFile; fileRef = E302D9F10C9922775128927F /* Kythori.icns */; };
 		40794046BEED0B1BEC7DF294 /* Tools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65DADCEDC23BDE52F49A0DEB /* Tools.swift */; };
 		414489B73AEC2C57FABFFCFC /* Books.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6737436D985986E37031E27C /* Books.swift */; };
+		422193CC20C73441E26560AB /* TutorHelper in Resources */ = {isa = PBXBuildFile; fileRef = 4EBC860D6C2206A4059078DB /* TutorHelper */; };
 		47D55298B1BE435EC80BFCA0 /* Tutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 195740BA9F4C80C92F0E66E4 /* Tutor.swift */; };
 		489654C0EDAF9CD55DCFCE7E /* Rank.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8FE8004C304B0FDDCE07BA5 /* Rank.swift */; };
 		4ADB8174F6E03F828587B43E /* Kythori.png in Resources */ = {isa = PBXBuildFile; fileRef = F5E8AED9F7BAD750590D0546 /* Kythori.png */; };
@@ -43,6 +45,7 @@
 		9DA975DD0B46A8D1D84FE164 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 26489BE092478B7D23219177 /* MLXLMCommon */; };
 		9DB98B0EE37200B8F4FD1BCB /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846737AB308D494B092F93FB /* Conversation.swift */; };
 		9F4C90620B054D5230E24500 /* Kythori.png in Resources */ = {isa = PBXBuildFile; fileRef = F5E8AED9F7BAD750590D0546 /* Kythori.png */; };
+		A41A3F5D7D2F3DC4C61E9A05 /* TutorAdapter in Resources */ = {isa = PBXBuildFile; fileRef = 10B2A78121C872C10273C25C /* TutorAdapter */; };
 		BAD576044648664C455B3E53 /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = 2C3BDC1A20EA569F36377E05 /* Tokenizers */; };
 		BD65181A53081803F11B46F6 /* Rank.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8FE8004C304B0FDDCE07BA5 /* Rank.swift */; };
 		C02D23A84B37D993FD17DE24 /* Postal.tsv in Resources */ = {isa = PBXBuildFile; fileRef = 255AE4A29585F4A67C6A64B9 /* Postal.tsv */; };
@@ -54,7 +57,6 @@
 		E355AD8C5D95C22D25DF3B96 /* Places.json in Resources */ = {isa = PBXBuildFile; fileRef = FF65895254E85609B5CFF716 /* Places.json */; };
 		EBF7C70B0D52F1C931C29122 /* Choice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F3E72F66582DFC9800AC328 /* Choice.swift */; };
 		EE927D934F315E581DA1706B /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56ADCDB53BFE43AFC94F1BA1 /* Library.swift */; };
-		F574CAFB9365AFE1E376E8E7 /* TutorModel in Resources */ = {isa = PBXBuildFile; fileRef = 8E1FE45B3F4E393C233BF4B1 /* TutorModel */; };
 		F64D917932C8CBFDB7C844EA /* Postal.tsv in Resources */ = {isa = PBXBuildFile; fileRef = 255AE4A29585F4A67C6A64B9 /* Postal.tsv */; };
 		F7C1265703BD66048BAFA670 /* SwiftMath in Frameworks */ = {isa = PBXBuildFile; productRef = FFD5ED543F4155ED2FA4C88C /* SwiftMath */; };
 		F85DBF6BB7CE438911EE05F5 /* Books.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6737436D985986E37031E27C /* Books.swift */; };
@@ -63,10 +65,12 @@
 
 /* Begin PBXFileReference section */
 		05A202D32B5C4E4E1086EC69 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
+		10B2A78121C872C10273C25C /* TutorAdapter */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TutorAdapter; path = Release/Combo/TutorAdapter; sourceTree = SOURCE_ROOT; };
 		195740BA9F4C80C92F0E66E4 /* Tutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tutor.swift; sourceTree = "<group>"; };
 		255AE4A29585F4A67C6A64B9 /* Postal.tsv */ = {isa = PBXFileReference; path = Postal.tsv; sourceTree = "<group>"; };
 		38F14906500954987E0F7BF9 /* ChatProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatProbe.swift; sourceTree = "<group>"; };
 		429A5791CCE50C13AA78C61E /* View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = View.swift; sourceTree = "<group>"; };
+		4EBC860D6C2206A4059078DB /* TutorHelper */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TutorHelper; path = Release/Combo/TutorHelper; sourceTree = SOURCE_ROOT; };
 		50376548828A743DC161DD3B /* LessonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonView.swift; sourceTree = "<group>"; };
 		56ADCDB53BFE43AFC94F1BA1 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
 		65DADCEDC23BDE52F49A0DEB /* Tools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tools.swift; sourceTree = "<group>"; };
@@ -81,6 +85,7 @@
 		C6CCB1BEC470D82AD8518392 /* KythoriDesktop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KythoriDesktop.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CB4C904BDEA0521FE4107D29 /* Tutor.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Tutor.js; sourceTree = "<group>"; };
 		D4D9FA25A88AC5697DDD331C /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		DA2E87D38021B100EEED1671 /* TutorModel */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TutorModel; path = Release/Combo/TutorModel; sourceTree = SOURCE_ROOT; };
 		DB2131FC29EB16FA67B6690F /* Knowledge.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Knowledge.json; sourceTree = "<group>"; };
 		E1E08939EEA83F5E232A45BB /* Places.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Places.swift; sourceTree = "<group>"; };
 		E302D9F10C9922775128927F /* Kythori.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Kythori.icns; sourceTree = "<group>"; };
@@ -143,7 +148,10 @@
 				FF65895254E85609B5CFF716 /* Places.json */,
 				255AE4A29585F4A67C6A64B9 /* Postal.tsv */,
 				CB4C904BDEA0521FE4107D29 /* Tutor.js */,
+				10B2A78121C872C10273C25C /* TutorAdapter */,
+				4EBC860D6C2206A4059078DB /* TutorHelper */,
 				8E1FE45B3F4E393C233BF4B1 /* TutorModel */,
+				DA2E87D38021B100EEED1671 /* TutorModel */,
 				3EE8A114F44B475F0BBAB2D5 /* Art */,
 				B7B94140FC823200AC79218C /* Mac */,
 				2A29D742422E717A33030C93 /* Shared */,
@@ -288,7 +296,9 @@
 				07D1BEA3FDB26CCA1209371F /* Places.json in Resources */,
 				F64D917932C8CBFDB7C844EA /* Postal.tsv in Resources */,
 				5583B266D7FAE4F555C71C71 /* Tutor.js in Resources */,
-				F574CAFB9365AFE1E376E8E7 /* TutorModel in Resources */,
+				A41A3F5D7D2F3DC4C61E9A05 /* TutorAdapter in Resources */,
+				422193CC20C73441E26560AB /* TutorHelper in Resources */,
+				125260EEE8330CB12A7C0610 /* TutorModel in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -363,9 +373,9 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 17;
-				INFOPLIST_KEY_CFBundleDisplayName = Athena;
+				CURRENT_PROJECT_VERSION = 20;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Athena;
 				INFOPLIST_KEY_CFBundleIconFile = Kythori.icns;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -506,9 +516,9 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 17;
-				INFOPLIST_KEY_CFBundleDisplayName = Athena;
+				CURRENT_PROJECT_VERSION = 20;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Athena;
 				INFOPLIST_KEY_CFBundleIconFile = Kythori.icns;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -529,8 +539,8 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 17;
-				INFOPLIST_KEY_CFBundleDisplayName = Athena;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Athena;
 				INFOPLIST_KEY_CFBundleIconFile = Kythori.icns;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -551,8 +561,8 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 17;
-				INFOPLIST_KEY_CFBundleDisplayName = Athena;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Athena;
 				INFOPLIST_KEY_CFBundleIconFile = Kythori.icns;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
