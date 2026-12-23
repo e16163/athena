@@ -428,7 +428,406 @@ function spellTool(input) {
         return {kind:"Spelling",short:String(size[1].length),text:"\""+size[1]+"\" has **"+size[1].length+"** letters."};
     return null;
 }
+// Evaluate a small, bounded integer language for tracing examples. No eval,
+// property access, imports, arbitrary calls or execution of user source.
+function traceIntegers(input) {
+    if(input.length>1200 || /\b(?:break|yield|lambda|exec|import|input|eval|raise|try|finally|exit)\b/.test(input) || !/\b(?:print|def)\b/.test(input) || /\b(?:explain|why|fix|write|debug|error|modify|instead|change|javascript)\b/i.test(input))return null;
+    const fail=()=>{throw Error("unsupported trace")};
+    const check=x=>Number.isSafeInteger(x)?x:fail();
+    let budget=10000;
+    function tick(){if(--budget<0)fail()}
+    const operations={'+':(a,b)=>a+b,'-':(a,b)=>a-b,'*':(a,b)=>a*b,'%':(a,b)=>a-Math.floor(a/b)*b,'//':(a,b)=>Math.floor(a/b)};
+    const priority={'+':1,'-':1,'*':2,'%':2,'//':2};
+    function value(src,vars,call,depth=0){
+        if(depth>32 || src.length>210)fail();
+        const t=src.match(/[A-Za-z_]\w*|\d+|\/\/|\S/g)||[];
+        let pos=0;
+        function expr(min,level){
+            tick();if(level>24)fail();
+            const x=t[pos++];let v;
+            if(x==='('){v=expr(1,level+1);if(t[pos++]!==')')fail()}
+            else if(x==='-')v=-expr(3,level+1);
+            else if(/^(0|[1-9]\d*)$/.test(x))v=check(+x);
+            else if(call && t[pos]==='('){pos++;const n=expr(1,level+1);if(t[pos++]!==')')fail();v=call(x,n,depth+1)}
+            else if(vars.has(x))v=vars.get(x);
+            else fail();
+            check(v);
+            while(Object.hasOwn(priority,t[pos])&&priority[t[pos]]>=min){
+                const op=t[pos++],b=expr(priority[op]+1,level+1);
+                v=check(operations[op](v,b));
+            }
+            return v;
+        }
+        const result=expr(1,0);
+        if(pos!==t.length)fail();
+        return result;
+    }
+    function condition(src,vars){
+        const m=src.match(/^(.+?)\s*(==|!=|>=|<=|<|>)\s*(.+)$/);
+        if(!m)fail();
+        const a=value(m[1],vars),b=value(m[3],vars);
+        return {'==':a===b,'!=':a!==b,'>=':a>=b,'<=':a<=b,'<':a<b,'>':a>b}[m[2]];
+    }
+    const format=x=>Array.isArray(x)?'['+x.join(', ')+']':String(x);
+    const answer=x=>({kind:'Code trace',short:format(x),text:format(x)});
+    try {
+        const src=input.trim().replace(/\r/g,'').replace(/^\x60{3}(?:python|py)?\n/,'').replace(/\n\x60{3}$/,'');
+        const fn=src.match(/^def (\w+)\((\w+)\):\s*([\s\S]+?)[.\n]\s*(?:what is|evaluate|calculate) (\w+)\((\d+)\)[?.]?$/i);
+        if(fn){
+            if(fn[1]!==fn[4])fail();
+            const cases=[],memo=new Map();
+            const lines=fn[3].trim().split(/\n\s*/);
+            const last=lines.pop().match(/^return (.+)$/);
+            if(!last)fail();
+            let body=last[1];
+            for(const line of lines){
+                const m=line.trim().match(/^if (.+):\s*return (.+)$/);
+                if(!m)fail();
+                cases.push([m[1],m[2]]);
+            }
+            const ternary=body.match(/^(.+) if (.+) else (.+)$/);
+            if(ternary){cases.push([ternary[2],ternary[1]]);body=ternary[3]}
+            function call(name,n,depth){
+                tick();if(name!==fn[1] || depth>32)fail();
+                if(memo.has(n))return memo.get(n);
+                const vars=new Map([[fn[2],n]]);
+                const rule=cases.find(([test])=>condition(test,vars));
+                const result=value(rule?rule[1]:body,vars,call,depth);
+                memo.set(n,result);return result;
+            }
+            return answer(call(fn[1],+fn[5],0));
+        }
+        let code=src.replace(/^(?:what (?:is printed|does (?:this |the )?(?:python |code |program )?print|is the output)|[^\n?]{1,80}\b(?:output|print)\b[^\n?]{0,50})\?\s*/i,'');
+        const inline=code.match(/^([^;]+);\s*(for \w+ in [^:]+:)\s*([^;]+);\s*(print\(.+\))$/);
+        if(inline)code=[inline[1],inline[2],'    '+inline[3],inline[4]].join('\n');
+        const lines=code.split('\n').filter(x=>x.trim());
+        if(lines.length>40||lines.some(l=>/\t/.test(l)))fail();
+        const vars=new Map();
+        const output=lines.pop().match(/^print\(([A-Za-z_]\w*)\)$/);
+        if(!output)fail();
+        const indent=i=>lines[i].length-lines[i].trimStart().length;
+        function list(s){
+            const a=s.match(/^\[(.*)\]$/);
+            if(a)return a[1].trim()?a[1].split(',').map(t=>value(t,vars)):[];
+            const range=s.match(/^range\((.+)\)$/);
+            if(!range)fail();
+            const g=range[1].split(',').map(x=>value(x,vars));
+            let [start,end,step=1]=g.length===1?[0,g[0]]:g;
+            if(!step||g.length>3)fail();
+            const out=[];
+            for(let i=start;step>0?i<end:i>end;i+=step){tick();out.push(i)}
+            return out;
+        }
+        function run(i,end,depth){
+            if(depth>8)fail();
+            const pad=indent(i);
+            while(i<end){
+                tick();if(indent(i)!==pad)fail();
+                const line=lines[i++].trim();
+                let m=line.match(/^for (\w+) in (.+):$/);
+                const cond=line.match(/^if (.+):$/);
+                if(m||cond){
+                    const start=i;
+                    while(i<end&&indent(i)>pad)i++;
+                    if(start===i)fail();
+                    if(m){
+                        for(const v of list(m[2])){vars.set(m[1],v);run(start,i,depth+1)}
+                    }else{
+                        const yes=condition(cond[1],vars);
+                        if(yes&&run(start,i,depth+1))return true;
+                        if(i<end&&indent(i)===pad&&lines[i].trim()==='else:'){
+                            const other=++i;
+                            while(i<end&&indent(i)>pad)i++;
+                            if(i===other)fail();
+                            if(!yes&&run(other,i,depth+1))return true;
+                        }
+                    }
+                }else if(line==='continue')return true;
+                else if((m=line.match(/^(\w+)\.append\((.+)\)$/))){
+                    const a=vars.get(m[1]);if(!Array.isArray(a))fail();a.push(value(m[2],vars));
+                }else if((m=line.match(/^(\w+)\[(\d+)\]\s*=\s*(.+)$/))){
+                    const a=vars.get(m[1]);if(!Array.isArray(a)||+m[2]>=a.length)fail();a[+m[2]]=value(m[3],vars);
+                }else if((m=line.match(/^([A-Za-z_]\w*)\s*([+*%-]?)=\s*(.+)$/))){
+                    const [,name,op,rhs]=m;
+                    if(!op&&rhs.startsWith('['))vars.set(name,list(rhs));
+                    else if(!op&&Array.isArray(vars.get(rhs)))vars.set(name,vars.get(rhs));
+                    else if(!op&&rhs.endsWith('[:]'))vars.set(name,vars.get(rhs.slice(0,-3)).slice());
+                    else{
+                        const v=value(rhs,vars);
+                        vars.set(name,op?check(operations[op](check(vars.get(name)),v)):v);
+                    }
+                }else fail();
+            }
+        }
+        if(!lines.length||indent(0)!==0||run(0,lines.length,0)||!vars.has(output[1]))fail();
+        return answer(vars.get(output[1]));
+    }catch{return null}
+}
+
+// Closed schemas for deterministic tasks. Anything with extra instructions,
+// incompatible units, or ambiguous wording falls through to the language model.
+// Net grid distance only when the user specifies a rectilinear metric.
+// Never turn an ambiguous route, driving distance or straight line into L1.
+function gridDistance(q){
+    if(!/\b(?:grid|manhattan distance|along streets|city blocks)\b/.test(q))return null;
+    const m=q.match(/^(?:(?:a |the )?[a-z]+ (?:goes|went|travels|walks|moves|runs|walk|walked|drove|drive|drives)|move|walk|go) (.+?)[.?] (.+)$/);
+    if(!m||!/^(?:sticking to the grid, |on (?:a|the) grid, )?(?:how many (?:city )?blocks (?:is (?:it|she|he)|am i|are we|are they) from (?:where (?:it|she|he|i|we|they) (?:began|started)|the start|the origin)|what is (?:the |my )?manhattan distance (?:back|from (?:the start|the origin)))$/.test(m[2]))return null;
+    const legs=m[1].split(/,? and (?:then )?|, (?:then )?| then /);
+    if(legs.length<2||legs.length>12)return null;
+    let x=0,y=0;
+    for(const leg of legs){
+        const part=leg.match(/^(\d{1,6}) (?:blocks? |streets? |avenues? )?(?:back |over )?(?:to the )?(north|south|east|west|uptown|downtown|right|left)$/);
+        if(!part)return null;
+        const n=Number(part[1]),dir=part[2];
+        if(/left|right/.test(dir)&&!/(uptown|downtown)/.test(q))return null;
+        if(/east|right/.test(dir))x+=n;
+        else if(/west|left/.test(dir))x-=n;
+        else if(/north|uptown/.test(dir))y+=n;
+        else y-=n;
+    }
+    const total=Math.abs(x)+Math.abs(y);
+    return {kind:'Grid distance',short:String(total),text:'The net distances along the two axes are '+Math.abs(x)+' and '+Math.abs(y)+'. On the grid that’s **'+total+' blocks**.'};
+}
+function weekdayOffset(q){
+    if(!/\b(?:weekday|day of the week|what day|which day)\b/.test(q))return null;
+    const days=q.match(/\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/g);
+    const offsets=q.match(/\b\d{1,6} days? (?:away|from now|ago|later|earlier)\b/g);
+    if(days?.length!==1||offsets?.length!==1||(q.match(/\d+/g)||[]).length!==1)return null;
+    if(!/\b(?:today|this morning|this evening|it) (?:is|was) (?:a )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/.test(q))return null;
+    if(!/\b(?:away|from now|ago)\b/.test(offsets[0])||/\b(?:not|except|including|yesterday|tomorrow|weekends?|skip|if|then|wasn't)\b/.test(q))return null;
+    if(!/(?:which weekday|what weekday|what day|what day of the week) (?:is|will|was|does) (?:the |my )?[a-z ]+$/.test(q))return null;
+    const n=parseInt(offsets[0],10),d=DAYS.findIndex(s=>s.toLowerCase()===days[0]);
+    const answer=DAYS[(d+7+(offsets[0].endsWith('ago')?-1:1)*(n%7))%7];
+    return {kind:'Calendar',short:answer,text:n+' days leaves a remainder of '+n%7+' after full weeks. The day is **'+answer+'**.'};
+}
+
+function checkedCalculation(input){
+    if(input.length>1200)return null;
+    if(/\b(?:def|print)\b/.test(input))return traceIntegers(input);
+    if(input.length>450||/\b(?:why|explain|steps|prove|approximate|estimate|exclude|excluding|business|working days|holiday|except|ignore|include today)\b/i.test(input))return null;
+    const q=input.toLowerCase().trim().replace(/\s+/g,' ').replace(/[?!.]+$/,'');
+    const direct=gridDistance(q)||weekdayOffset(q)||solveOrdering(q)||categorical(q)||simultaneous(q)||filterSum(q);
+    if(direct)return direct;
+    const result=(kind,x,text)=>({kind,short:String(x),text:text||String(x)});
+    const months='january february march april may june july august september october november december'.split(' ');
+    const weekdays='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
+    let m=q.match(/^(?:(?:what|which) (?:date|day|day of the week)(?: is| will it be| falls)? |calculate |find the date )?(\d{1,5}) (days?|weeks?) (after|before|from) ([a-z]+) (\d{1,2}),? (\d{4})$/);
+    if(m){
+        const mon=months.indexOf(m[4]),day=+m[5],year=+m[6];
+        if(mon<0||year<1000||day<1)return null;
+        const d=new Date(Date.UTC(year,mon,day));
+        if(d.getUTCMonth()!==mon)return null;
+        d.setUTCDate(day+(m[3]==='before'?-1:1)*Number(m[1])*(m[2][0]==='w'?7:1));
+        const month=months[d.getUTCMonth()],date=month[0].toUpperCase()+month.slice(1)+' '+d.getUTCDate()+', '+d.getUTCFullYear();
+        const wd=weekdays[d.getUTCDay()];
+        return result('Calendar',q.includes('day of the week')?wd:date,wd+', '+date);
+    }
+    m=q.match(/^(?:convert |write |express )?(\d{1,12}) (?:in|as|to) (binary|hexadecimal|hex|octal|base (?:[2-9]|[12]\d|3[0-6]))$/);
+    if(m)return result('Number base',Number(m[1]).toString(({binary:2,hexadecimal:16,hex:16,octal:8})[m[2]]||+m[2].slice(5)).toUpperCase());
+    m=q.match(/^(?:what is the remainder when |compute |calculate |what is )?(\d{1,6})\s*(?:\^|\*\*)\s*(\d{1,4}) (?:is divided by|modulo|mod|%) (\d{1,6})$/);
+    if(m && +m[3]>0){
+        let r=1%(+m[3]);for(let i=0;i<+m[2];i++)r=(r*Number(m[1]))%Number(m[3]);
+        return result('Remainder',r);
+    }
+    m=q.match(/^(?:[a-z ]{1,40} )?(?:went|changed|rose|grew|increased|dropped|fell) from (\$?)(\d{1,8}(?:\.\d{1,2})?) to \1(\d{1,8}(?:\.\d{1,2})?)(?: (?:a|per) (?:day|month|year|week))?[.,] (?:by (?:what|which) percent(?:age)? did (?:it|they) (?:go up|go down|increase|decrease|change)|what(?:'s| is) the (?:percent|percentage) (?:change|increase|decrease))$/);
+    if(m&&+m[2]>0){
+        const a=+m[2],b=+m[3],pct=Number((100*Math.abs(b-a)/a).toFixed(6));
+        if((b<a&&/go up|increase$/.test(q))||(b>a&&/go down|decrease$/.test(q)))return null;
+        return result('Percent change',pct+'%', 'Relative to '+a+', that is '+(a===b?'no change':b>a?'an increase':'a decrease')+' of **'+pct+'%**.');
+    }
+    const fraction=(x,y,unit,why)=>{
+        if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y)||x<0||y<=0)return null;
+        let a=x,b=y;while(b){const r=a%b;a=b;b=r}
+        const f=y===a?String(x/a):x/a+'/'+y/a;
+        return result('Rate calculation',f,why+' **'+f+' '+unit+'**'+(y===a?'.':' (about '+Number((x/y).toFixed(3))+' '+unit+').'));
+    };
+    m=q.match(/^how many (liters|litres|ml|gallons) of (\d{1,3})% ([a-z]+) (?:must|should|need to) be added to (\d{1,5}) \1 of (\d{1,3})% \3 to (?:make|obtain|get|produce) (?:a |an )?(\d{1,3})% (?:mixture|solution|blend)$/);
+    if(m){
+        let [,unit,strong,,volume,weak,target]=m;
+        if(Math.max(+weak,+strong,+target)>100||!+volume||(+target-weak)*(strong-target)<=0)return null;
+        return fraction(volume*Math.abs(target-weak),Math.abs(strong-target),unit,'Balance the dissolved amount. The added volume is '+volume+' × '+Math.abs(target-weak)+' / '+Math.abs(strong-target)+' =');
+    }
+    if(/\b(?:tank|pool|reservoir)\b/.test(q)&&/^(?:one|a|the first) (?:pipe|pump|hose) fills/.test(q)){
+        const req=q.match(/^(.+?)[.?!] (?:with all (?:three |of them )?open, )?how (?:many hours|long) (?:to fill the (?:empty )?(?:tank|pool|reservoir)|will it take to fill (?:it|the (?:tank|pool|reservoir)))(?: together)?$/);
+        if(req){
+            const pieces=req[1].split(/(?:\. | and |, )/);
+            if(pieces.length<2||pieces.length>5)return null;
+            let n=0,d=1,terms=[];
+            for(const line of pieces){
+                const t=line.match(/^(?:(?:one|a|the first|the second|another) (?:pipe|pump|hose|drain)|another)(?: (fills|empties|drains)(?: (?:a |an |the )?(?:empty |full )?(?:tank|pool|reservoir|it))?)? in (\d{1,3}) hours?$/);
+                if(!t||!+t[2]||(!t[1]&&(!line.startsWith('another in')||!terms.length||terms.at(-1).startsWith('−'))))return null;
+                const sign=t[1]&&t[1]!=='fills'?-1:1;
+                n=n*t[2]+sign*d;d*=t[2];terms.push((sign<0?'− ':terms.length?'+ ':'')+'1/'+t[2]);
+            }
+            return fraction(d,n,'hours','The net rate is '+terms.join(' ')+' tanks per hour. Taking its reciprocal gives');
+        }
+    }
+    return null;
+}
+
+// A categorical proposition constrains possible memberships of a single
+// individual. Existential witnesses may be distinct. Test entailment by
+// checking satisfiability with the negation of the proposed conclusion.
+function categorical(q){
+    const clauses=q.split(/[.;]\s+/);
+    if(clauses.length<2||clauses.length>10)return null;
+    let ask=clauses.pop(),possible=false;
+    if(/^(?:can|could) any [a-z]+ be [a-z]+$/.test(ask)){
+        possible=true;ask=ask.replace(/^(?:can|could) any /,'some ').replace(' be ',' are ');
+    }else if(/^(?:does it follow that|can we conclude that|must it be true that) /.test(ask)){
+        ask=ask.replace(/^(?:does it follow that|can we conclude that|must it be true that) /,'');
+    }else return null;
+    const names=new Map();
+    function bit(word){
+        if(!names.has(word))names.set(word,names.size);
+        return 1<<names.get(word);
+    }
+    function parse(s){
+        const m=s.match(/^(all|some|no) ([a-z]+) are (not )?([a-z]+)$/);
+        if(!m||m[3]&&m[1]!=='some')return null;
+        const a=bit(m[2]),b=bit(m[4]);
+        const inside=m[1]==='no'||(m[1]==='some'&&!m[3]);
+        return {exists:m[1]==='some',matches:x=>Boolean(x&a)&&Boolean(x&b)===inside};
+    }
+    const rules=clauses.map(parse),goal=parse(ask);
+    if(!goal||rules.includes(null)||names.size>10)return null;
+    function satisfiable(rules){
+        const witnesses=rules.filter(p=>p.exists),bans=rules.filter(p=>!p.exists);
+        return witnesses.every(p=>{
+            for(let i=1;i<(1<<names.size);i++)if(p.matches(i)&&!bans.some(b=>b.matches(i)))return true;
+            return false;
+        });
+    }
+    if(!satisfiable(rules))return null;
+    const yes=possible?satisfiable([...rules,goal]):!satisfiable([...rules,{...goal,exists:!goal.exists}]);
+    const short=yes?'Yes':'No';
+    return {kind:'Logic',short,text:short+'. '+(possible?(yes?'The stated conditions allow that overlap.':'The stated conditions rule out that overlap.'):(yes?'Negating the conclusion contradicts the premises.':'The premises can all hold while the conclusion is false.'))};
+}
+
+function simultaneous(q){
+    if(!q.includes('=')||!/(?:solve for|what is|find) [a-z]\b/.test(q)||/\d\s+\d/.test(q))return null;
+    const m=q.match(/^(?:solve(?: for [a-z] and [a-z])?[: ]+)?([a-z0-9* +\-=]+?)(?: and |,\s*|;\s*)([a-z0-9* +\-=]+?)(?:[.,]? (?:what is|find) ([a-z]))?$/);
+    if(!m)return null;
+    const vars=new Set();
+    function linear(s){
+        const row=new Map();
+        const sides=s.split('=');
+        if(sides.length!==2)return null;
+        for(let i=0;i<2;i++){
+            const raw=sides[i].replace(/ /g,''),terms=raw.match(/[+-]?[^+-]+/g);
+            if(!terms||terms.join('')!==raw)return null;
+            for(const term of terms){
+                const v=term.match(/^([+-]?)(?:(\d{1,5})\*?([a-z])|([a-z])|(\d{1,5}))$/);
+                if(!v)return null;
+                const key=v[3]||v[4]||'';
+                if(key)vars.add(key);
+                row.set(key,(row.get(key)||0)+(i?-1:1)*(v[1]==='-'?-1:1)*Number(v[2]||v[5]||1));
+            }
+        }
+        return row;
+    }
+    const a=linear(m[1]),b=linear(m[2]);
+    if(!a||!b||vars.size!==2||(m[3]&&!vars.has(m[3])))return null;
+    const [x,y]=vars;
+    const det=(i,j)=>(a.get(i)||0)*(b.get(j)||0)-(a.get(j)||0)*(b.get(i)||0);
+    const divisor=det(x,y);
+    if(!divisor)return null;
+    const xv=ratio(det(y,''),divisor),yv=ratio(det('',x),divisor);
+    const text=x+' = '+xv+', '+y+' = '+yv;
+    return {kind:'Linear system',short:m[3]?(m[3]===x?xv:yv):text,text};
+}
+
+function filterSum(q){
+    if(!/\b(?:add|sum|total)\b/.test(q))return null;
+    const nums=q.match(/(?:^|[: ]+)(-?\d{1,8}(?:,\s*-?\d{1,8})+(?:,? and -?\d{1,8})?)(?=[.?, ]|$)/);
+    if(!nums)return null;
+    const rest=q.replace(nums[1],'#');
+    if(!/^(?:out of #,? which are multiples of \d+\? what do they add up to|(?:sum|add|total)(?: up)?(?: the)? (?:odd|even)(?: values| numbers| entries)?(?: here| in| from)?[: ]+#|(?:here are )?[a-z ]+: #\. (?:remove|discard|toss out|drop) (?:all|every|the) (?:odd|even)(?: numbers| values| one| ones)? and (?:tell me what the leftovers sum to|sum the rest|add the rest))$/.test(rest))return null;
+    const mult=rest.match(/multiples of (\d+)/);
+    const divisor=mult?Number(mult[1]):2;
+    if(divisor<1||!Number.isSafeInteger(divisor))return null;
+    const exclude=/\b(?:remove|discard|toss out|drop)\b/.test(rest);
+    const divisible=Boolean(mult)||(/\beven\b/.test(rest)!==exclude);
+    const chosen=nums[1].match(/-?\d+/g).map(Number).filter(n=>Boolean(divisible)===(n%divisor===0));
+    const short=String(chosen.reduce((a,b)=>a+b,0));
+    return {kind:'Filtered sum',short,text:chosen.length?chosen.join(' + ')+' = **'+short+'**':'No values match. The sum is 0.'};
+}
+
+// Find a unique permutation for a fully parsed small ordering problem.
+// Ambiguous or contradictory constraints are left for the LLM to discuss.
+function solveOrdering(q){
+    if(!/\b(?:order|first|last|left to right)\b/.test(q))return null;
+    const clauses=q.split(/[.;]\s+/),request=clauses.pop();
+    const seat=/left to right/.test(request);
+    if(!/^(?:(?:give me|list|give|what is|what's|tell me) (?:the )?(?:(?:finishing|finish|race|arrival|seating) order|order|them|everyone)(?:,? (?:winner first|first to last|from first to last|from left to right|left to right))?|who (?:finished|came in|was|placed) (?:first|last))$/.test(request))return null;
+    const names=new Set(),checks=[];
+    const roster=clauses[0]?.match(/^([a-z ,]+) (?:sit|are seated|stand) in a (?:row|line)(?: of ([a-z]+|\d+) (?:people|seats))?$/);
+    const countWords='zero one two three four five six seven'.split(' ');
+    if(roster){
+        const rosterNames=roster[1].split(/,? and |, /);
+        for(const name of rosterNames)names.add(name);
+        if(!seat||names.size!==rosterNames.length||rosterNames.some(n=>!/^[a-z]+$/.test(n)))return null;
+        if(roster[2]&&names.size!==Number(roster[2])&&names.size!==countWords.indexOf(roster[2]))return null;
+        clauses.shift();
+    }
+    function add(name){
+        if(roster&&!names.has(name))return false;
+        if(/^(he|she|they|i|you|it|someone|anyone|nobody|everyone)$/.test(name))return false;
+        names.add(name);return true;
+    }
+    for(const c of clauses){
+        let m=c.match(/^(?:no one|nobody) (?:was|is|finished|came in) (slower|later|earlier|faster) than ([a-z]+)$/);
+        if(m&&!seat){
+            if(!add(m[2]))return null;
+            checks.push(p=>p.get(m[2])===(/slower|later/.test(m[1])?names.size-1:0));continue;
+        }
+        if((m=c.match(/^([a-z]+) (?:is|sits|was|finished) (not )?(?:in )?(?:the )?(first|second|third|fourth|fifth|sixth|seventh|last)(?: seat| place| position)?$/))){
+            if(!add(m[1]))return null;
+            const ix='first second third fourth fifth sixth seventh last'.split(' ').indexOf(m[3]);
+            checks.push(p=>{
+                const target=ix===7?names.size-1:ix;
+                return target<names.size && (p.get(m[1])===target)===!m[2];
+            });
+            continue;
+        }
+        if((m=c.match(/^([a-z]+) (?:is|sits|was) (not at either end|at (?:an|one) end)$/))){
+            if(!add(m[1]))return null;
+            checks.push(p=>{
+                const i=p.get(m[1]),end=i===0||i===names.size-1;
+                return m[2].startsWith('not')?!end:end;
+            });continue;
+        }
+        m=c.match(/^([a-z]+) (?:is|was|arrived|finished|came in|crossed the line|sits|sat) (immediately |directly |right |somewhere )?(before|after|ahead of|behind|earlier than|later than|slower than|faster than|left of|right of|next to|not next to) ([a-z]+)$/);
+        if(!m||!add(m[1])||!add(m[4])||m[1]===m[4])return null;
+        if(!seat&&/left of|right of/.test(m[3]))return null;
+        const adjacent=m[2]&&m[2]!=='somewhere ';
+        checks.push(p=>{
+            const delta=p.get(m[1])-p.get(m[4]);
+            if(m[3].endsWith('next to'))return (Math.abs(delta)===1)===(m[3]==='next to');
+            const before=/before|ahead of|earlier than|faster than|left of/.test(m[3]);
+            return (!adjacent||Math.abs(delta)===1)&&before===(delta<0);
+        });
+    }
+    if(names.size<2||names.size>7||!checks.length)return null;
+    const solutions=[],pos=new Map();
+    function visit(){
+        if(solutions.length>1)return;
+        if(pos.size===names.size){
+            if(checks.every(ok=>ok(pos)))solutions.push([...pos.keys()]);
+            return;
+        }
+        for(const n of names)if(!pos.has(n)){pos.set(n,pos.size);visit();pos.delete(n)}
+    }
+    visit();
+    if(solutions.length!==1)return null;
+    const line=solutions[0].map(s=>s[0].toUpperCase()+s.slice(1));
+    const text=request.startsWith('who ')?line[request.endsWith('first')?0:line.length-1]:line.join(', ');
+    return {kind:'Ordering',text,short:text};
+}
+
 function everydayTool(input) {
+    const checked=checkedCalculation(input);
+    if(checked)return checked;
     const spelled=spellTool(input);
     if(spelled) return spelled;
     // Remainders come before the guard below, which skips questions about code.

@@ -219,6 +219,17 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
     static func connectivityRefusal(_ text:String)->Bool {
         text.prefix(350).range(of:#"(?i)\b(?:i(?: am|['’]m) (?:currently )?offline|i (?:can['’]t|cannot|am unable to) [^.?!]{0,85}(?:offline|without (?:an? )?internet))\b"#,options:.regularExpression) != nil
     }
+    static func requestedWords(_ question:String)->Int? {
+        guard question.count<500,question.localizedCaseInsensitiveContains("word"),
+              let match=question.lowercased().firstMatch(of: #/\b(?:exactly |(?:give me |write |create )a )([0-9]{1,2}|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -]words?\b/#) else{return nil}
+        let key=String(match.1)
+        let n=Int(key) ?? "zero one two three four five six seven eight nine ten eleven twelve".split(separator:" ").firstIndex(of:Substring(key))
+        guard let n,(3...30).contains(n) else{return nil}
+        return n
+    }
+    static func wordCount(_ text:String)->Int {
+        text.matches(of: #/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/#).count
+    }
     static func needsRecovery(_ answer:String,question:String)->Bool {
         connectivityRefusal(answer) && question.range(of:#"(?i)\b(live|current(?:ly)?|now|today|latest|weather|online|offline|internet|browse|web|nearby|news|traffic|price|open|wifi)\b|https?://"#,options:.regularExpression)==nil
     }
@@ -356,6 +367,23 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
                         try await tutor.generate(scoped ? prompt : visionHint+support+lesson.current,rules:rules,prior:scoped ? []:prior,replyID:data.chats[i].turns[j].id,allowReuse:plain,image:picture,compact:plain && lesson.compact,varied:varied){text in
                             if self.firstTextMS==nil && !text.isEmpty {self.firstTextMS=Int((ProcessInfo.processInfo.systemUptime-started)*1000)}
                             self.data.chats[i].turns[j].text=text
+                        }
+                        if plain, let target=Self.requestedWords(q) {
+                            var best=data.chats[i].turns[j].text
+                            for attempt in 1...2 {
+                                let n=Self.wordCount(best)
+                                if n==target {break}
+                                try Task.checkCancellation()
+                                let correction="Revise the draft to satisfy the user. It has \(n) words. \(n<target ? "Add" : "Remove") \(abs(target-n)) words. Return only the revised text with exactly \(target) words.\nRequest: \(q)\nDraft: \(best.prefix(500))"
+                                var draft=""
+                                do {
+                                    try await tutor.generate(correction,rules:rules,prior:prior,replyID:data.chats[i].turns[j].id,allowReuse:false,image:nil,varied:attempt==2,limit:96){draft=$0}
+                                } catch {try Task.checkCancellation();break}
+                                if abs(Self.wordCount(draft)-target)<abs(n-target) {
+                                    best=draft
+                                    data.chats[i].turns[j].text=best
+                                }
+                            }
                         }
                         if plain && Self.needsRecovery(data.chats[i].turns[j].text,question:q) {
                             try Task.checkCancellation()

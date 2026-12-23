@@ -1,0 +1,13 @@
+# Athena offline experiment 7–8
+
+This is a separate developer app. It never installs an adapter into Athena. The iPhone model is unchanged. Local artifacts live under Models/night7 and the app sandbox at ~/Library/Containers/local.bd.AthenaNight7/Data/Library/Application Support/Night7.
+
+## Procedure
+
+The input directory contains only 17 explicitly selected development suites. The locked exam is excluded. No grader is modified. From Source, examples.py takes the path to the local run directory containing inputs, train.json and valid.json. It generates additional solved problems, excludes known evaluation prompts by normalized text and de-duplicates training, practice and validation. The inherited rows include previous model replies, so exclusions cannot guarantee perfect labels or remove all related task patterns.
+
+Round 7 starts from the local 4B base with a new rank-8 adapter across 16 layers. It takes 6,144 updates. Round 8 continues from those weights with a new lower-rate optimizer. It selects 280 examples from a separate 620-example practice pool by highest mean answer-token loss, then mixes in 970 replay examples. High token loss can also reflect unusual wording. The 116-example validation set never contributes gradients. Checkpoints every 500 steps store adapter weights only. They cannot restore optimizer state.
+
+build.sh compiles against the cached MLX build on this Mac. Its generated copy of Tutor.swift adds test-only selection of the planner and adapter. The native helper requires App Sandbox without networking entitlements and refuses to proceed unless a loopback connection is denied. Run just one instance. It waits for START inside its container. queue.py takes the prior scratch directory and waits for the previous two jobs to finish before creating START. Creating STOP in the container ends the run at a safe boundary. Use a fresh output directory for another experiment.
+
+The runner evaluates Round 8, Round 7 and a Build 16 reconstruction using the installed planner, the original 4B weights and speed helper. It runs 1,396 questions per configuration with Apple fallback disabled. It has no automatic release step. report.py can be rerun independently. It checks identical inputs and keys before scoring with the project's existing graders. It skips incomplete files. Models/night7/report.json contains route counts and latency in milliseconds. Lower scores and slower median times are flagged separately. These are development comparisons. Keyword-based chat grading, prior exposure to question patterns and device thermal conditions limit the conclusions. This run does not evaluate vision, the iPhone or ChatGPT parity.

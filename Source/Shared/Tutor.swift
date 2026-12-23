@@ -107,10 +107,14 @@ func readPicture(_ bytes:Data)throws->String {
 }
 
 @MainActor final class LocalTutor {
-    // Ships only beside the larger Mac model, so it also marks which model is in use.
+    // The helper marks the 4B model on both platforms.
     nonisolated static let helperFolder:URL? = Bundle.main.url(forResource:"TutorHelper",withExtension:nil)
     // Characters of conversation kept in the model. The phone model has far less memory to spend.
+    #if os(iOS)
+    nonisolated static let memory=helperFolder==nil ? 4800 : 8000
+    #else
     nonisolated static let memory=helperFolder==nil ? 4800 : 24000
+    #endif
     private(set) var reusedSession=false
     #if canImport(MLXVLM)
     private var container:ModelContainer?
@@ -158,7 +162,7 @@ func readPicture(_ bytes:Data)throws->String {
         if pending==nil {
             guard MTLCreateSystemDefaultDevice() != nil else{throw LocalIssue.graphics}
             #if os(iOS)
-            guard os_proc_available_memory()>2_700_000_000 else{throw LocalIssue.memory}
+            guard os_proc_available_memory() > (Self.helperFolder == nil ? 2_700_000_000 : 4_100_000_000) else{throw LocalIssue.memory}
             #else
             guard ProcessInfo.processInfo.physicalMemory>=8_000_000_000 else{throw LocalIssue.memory}
             #endif
