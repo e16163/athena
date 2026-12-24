@@ -1163,6 +1163,7 @@ function retrieve(q){
  const terms=features(q);
  let best='',score=0,second=0;
  for(const [note,weights] of contexts){
+   if(note.startsWith('In binary search') && !/\b(?:binary|hal(?:f|ves?|ving))\b/i.test(q))continue;
    const matches=terms.filter(w=>Object.prototype.hasOwnProperty.call(weights,w));
    // A single ambiguous word such as "binary" or "volume" cannot trigger retrieval.
    const specific=matches.length===1 && /^(seasons|eigenvectors?|eigenvalues?|eigenbasis|photosynthesis|recursion|causation|boyles)$/.test(matches[0]);
