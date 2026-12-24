@@ -44,7 +44,7 @@ targets:
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ENTITLEMENTS: Athena.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        CURRENT_PROJECT_VERSION: 21
+        CURRENT_PROJECT_VERSION: 22
         INFOPLIST_KEY_CFBundleDisplayName: Athena
         MARKETING_VERSION: '0.5'
         DEVELOPMENT_TEAM: N2JMQ4BTGJ
