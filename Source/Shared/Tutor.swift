@@ -98,6 +98,10 @@ func mappedModel(from folder:URL,roomy:Bool) async throws -> ModelContainer {
 struct Lesson {
     let calculation: (kind:String,text:String)?
     let compact:Bool
+    // The message answers Athena's study question, so "1/2" is marked and not calculated.
+    let answering:Bool
+    // Athena's own question, to be answered before she sees the user's answer. Otherwise she tends to agree with it.
+    let check:String
     let rules:String
     let prompt:String
     let fallback:String
@@ -109,17 +113,24 @@ struct Lesson {
         }
         return js?.objectForKeyedSubscript("planTurn")
     }()
-    @MainActor init(_ question:String,_ turns:[Turn]){
+    // Points for a graph of y in x, or nil when the formula is not one the app can draw.
+    @MainActor static func curve(_ formula:String)->String? {
+        guard let points=planner?.context.objectForKeyedSubscript("curve").call(withArguments:[formula]),points.isString else{return nil}
+        return points.toString()
+    }
+    @MainActor init(_ question:String,_ turns:[Turn],verdict:(answer:String,correct:Bool)?=nil){
         let history=turns.enumerated().map{ index,turn in
             index < turns.count-6 ? (turn.user ? String(turn.text.prefix(320)) : "") : String(turn.text.suffix(1100))
         }
-        let result=Self.planner?.call(withArguments:[question,history,LocalTutor.helperFolder != nil])?.toDictionary()
+        let result=Self.planner?.call(withArguments:[question,history,LocalTutor.helperFolder != nil]+(verdict.map{[["answer":$0.answer,"correct":$0.correct]]} ?? []))?.toDictionary()
         if let tool=result?["tool"] as? [String:String],let kind=tool["kind"],let text=tool["text"] {
             calculation=(kind,text)
         } else if let country=Reference.shared.reverseCapital(question) {
             calculation=(country.source,country.title)
         } else {calculation=nil}
         compact=result?["compact"] as? Bool ?? false
+        answering=result?["answering"] as? Bool ?? false
+        check=result?["check"] as? String ?? ""
         rules=result?["rules"] as? String ?? "Teach directly. Work through examples and explain why each step works."
         prompt=result?["prompt"] as? String ?? question
         current=result?["current"] as? String ?? question
@@ -258,7 +269,7 @@ func readPicture(_ bytes:Data)throws->String {
         cache=nil
         container=nil
         helper=nil
-        #if os(iOS)
+        #if os(iOS) && !targetEnvironment(simulator)
         MLX.Memory.clearCache()
         #endif
     }
@@ -267,7 +278,26 @@ func readPicture(_ bytes:Data)throws->String {
         guard container==nil,pending==nil,
               !ProcessInfo.processInfo.isLowPowerModeEnabled,
               ProcessInfo.processInfo.thermalState == .nominal else{return}
-        _ = try? await prepare()
+        #if os(iOS)
+        // The first pass reads the weights from storage and builds the graphics code. Do it before the first message.
+        // generate() also loads the model, and survives the app being left while it loads.
+        try? await generate("Hi",rules:"",prior:[],replyID:UUID(),allowReuse:false,image:nil,compact:true,limit:1){_ in}
+        #else
+        _=try? await prepare()
+        #endif
+    }
+    var ready:Bool {container != nil}
+    // Names a chat without losing the session that the next message continues.
+    func title(_ turns:[Turn]) async -> String? {
+        let kept=cache,version=generation
+        defer {if version==generation,container != nil {cache=kept}}
+        var name=""
+        let talk=turns.prefix(4).map{($0.user ? "User: ":"Assistant: ")+String($0.text.prefix(300))}.joined(separator:"\n")
+        do {
+            try await generate("Conversation:\n"+talk+"\n\nWrite a title of 2 to 5 words for the topic of this conversation. Reply with only the title.",
+                rules:"You name conversations.",prior:[],replyID:UUID(),allowReuse:false,image:nil,compact:true,limit:16){name=$0}
+        } catch {return nil}
+        return Chat.clean(name) ?? String((turns.first?.text ?? "Chat").prefix(48))
     }
     private func prepare() async throws -> ModelContainer {
         guard let folder else{throw LocalIssue.missingQwen}
@@ -333,7 +363,10 @@ func readPicture(_ bytes:Data)throws->String {
     // iOS refuses graphics work once the app is in the background, so answer again on return.
     // If memory runs out, answer again in the smallest setup before giving up.
     func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=LocalTutor.helperFolder==nil ? 1024 : 4096,emit:@escaping (String)->Void)async throws {
-        #if os(iOS)
+        #if targetEnvironment(simulator)
+        // MLX stops the app in the simulator, which has no Apple graphics chip.
+        throw LocalIssue.graphics
+        #elseif os(iOS)
         while true {
             while UIApplication.shared.applicationState == .background {try await Task.sleep(for:.milliseconds(300))}
             leftApp=false
@@ -450,7 +483,10 @@ func readPicture(_ bytes:Data)throws->String {
         #if os(iOS)
         try await inference.run(consume,drain:{await session.synchronize()})
         #else
-        try await consume()
+        // A stopped reply may still be using the graphics chip. Let it finish before the next one starts.
+        do {try await consume()} catch {await session.synchronize();throw error}
+        // A cancelled stream can also just end, without an error.
+        if looped || Task.isCancelled {await session.synchronize()}
         #endif
         emit(answer)
         try Task.checkCancellation()
@@ -466,6 +502,8 @@ func readPicture(_ bytes:Data)throws->String {
     #else
     var installed:Bool {false}
     func warmUp() async {}
+    var ready:Bool {false}
+    func title(_ turns:[Turn]) async -> String? {nil}
     func unload(){}
     func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=1024,emit:(String)->Void)async throws {throw LocalIssue.unavailable}
     #endif

@@ -28,13 +28,44 @@ struct Chat: Codable,Identifiable {
             return ([turn.user ? "You" : "Athena · "+turn.displayLabel,turn.text]+lines).joined(separator:"\n")
         }.joined(separator:"\n\n")
     }
-    var title:String {String(turns.first?.text.prefix(48) ?? "New chat")}
+    // Written by the model after the first reply. Until then the first message stands in.
+    var name:String? = nil
+    var title:String {name ?? String(turns.first?.text.prefix(48) ?? "New chat")}
+    func matches(_ query:String)->Bool {
+        let words=query.split(separator:" ")
+        return words.isEmpty || ([title]+turns.map(\.text)).contains{text in words.allSatisfy{text.localizedStandardContains($0)}}
+    }
+    static func clean(_ reply:String)->String? {
+        let line=reply.split(separator:"\n").first.map(String.init) ?? ""
+        let name=line.replacingOccurrences(of:#"(?i)^\s*(?:title|topic):\s*"#,with:"",options:.regularExpression)
+            .trimmingCharacters(in:CharacterSet(charactersIn:" \"'“”‘’*#.`"))
+        return name.isEmpty || name.count>60 ? nil : name
+    }
 }
 struct Archive:Codable {
     var chats=[Chat()]
     var docs=[Passage]()
 }
-enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="Science quiz", documents="Ask files", search="Search files"}
+enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Science quiz", documents="Ask files", search="Search files"
+    var icon:String {
+        switch self {
+        case .chat:return "bubble.left"
+        case .practice:return "chart.xyaxis.line"
+        case .quiz:return "checklist"
+        case .documents:return "doc.text"
+        case .search:return "magnifyingglass"
+        }
+    }
+    var detail:String {
+        switch self {
+        case .chat:return "Ask anything"
+        case .practice:return "Draw graphs, charts, shapes and vectors"
+        case .quiz:return "Answer A–D questions"
+        case .documents:return "Get answers from your files"
+        case .search:return "Find text in your files"
+        }
+    }
+}
 @MainActor final class Store:ObservableObject {
     @Published var data=Archive()
     @Published var selected:UUID?
@@ -77,7 +108,29 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
     let recoverLowMemory=false
     #endif
     private(set) var firstTextMS:Int?
+    // The reply that should type itself out when it first appears.
+    var fresh:UUID?
+    @Published var shared:String?
     var task:Task<Void,Never>?
+    // Quiet work, such as loading the model or naming chats. Replies cancel it and wait, because the model does one thing at a time.
+    private var side:Task<Void,Never>?
+    private func quietly(_ work:@escaping @MainActor () async->Void) {
+        guard !busy,side==nil else{return}
+        side=Task {await work();side=nil}
+    }
+    func warmUp() {
+        guard useQwen,tutor.installed,!tutor.ready else{return}
+        quietly {await self.tutor.warmUp()}
+    }
+    func nameChats() {
+        guard useQwen,tutor.ready else{return}
+        quietly {
+            for chat in self.data.chats.prefix(30) where chat.name==nil && chat.turns.count>1 {
+                guard !Task.isCancelled,let name=await self.tutor.title(chat.turns),!Task.isCancelled else{return}
+                if let i=self.data.chats.firstIndex(where:{$0.id==chat.id}) {self.data.chats[i].name=name;self.save()}
+            }
+        }
+    }
     private var lastFileAnswer:(question:String,turn:Turn)?
     var index=Index([])
     var speech=AVSpeechSynthesizer()
@@ -243,9 +296,25 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
     }
     private static let recovery="Respond naturally to the user from what you know. Answer the question itself. If uncertain, identify the missing fact. Avoid discussing connectivity."
     func stop(){task?.cancel()}
+    // Cancelled first, or a half-written title would load the model straight back in.
+    func freeMemory(){side?.cancel();tutor.unload()}
+    // Quitting while the graphics chip is still working crashes the Mac app, so stop everything and wait.
+    var working:Bool {task != nil || side != nil}
+    func finish() async {
+        task?.cancel();side?.cancel()
+        tutor.unload()
+        await task?.value
+        side?.cancel()
+        await side?.value
+    }
     func send(varied:Bool=false){
         let started=ProcessInfo.processInfo.systemUptime
         firstTextMS=nil
+        defer {
+            if let last=current?.turns.last,!last.user {fresh=last.id}
+            // Calculator and drawing replies finish at once.
+            if !busy {nameChats()}
+        }
         let q=draft.trimmingCharacters(in:.whitespacesAndNewlines)
         guard !q.isEmpty,!busy,!importing,let i=data.chats.firstIndex(where:{$0.id==selected}) else{return}
         if (mode == .search || mode == .documents) && data.docs.isEmpty {load();return}
@@ -277,21 +346,22 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
         }
         // Keep failed replies out of model history. A refusal can prime another one.
         let prior=chatContext(data.chats[i].turns)
-        let lesson=Lesson(q,prior)
-        if mode == .practice && lesson.fallback.isEmpty {
-            notice="Vector lab supports lessons, 2D lengths and dot products. Switch to Chat for an open question."
+        var lesson=Lesson(q,prior)
+        let drawn=lesson.calculation.flatMap{["Drawing","Graph","Chart"].contains($0.kind) ? $0.text:nil}
+        if mode == .practice && drawn==nil && lesson.fallback.isEmpty {
+            notice="Graph Lab draws graphs, charts, shapes and vectors. Try “Graph y = x^2”, or switch to Chat for other questions."
             return
         }
         let context=(mode == .documents || mode == .search) ? data.chats[i].turns.suffix(8).map{($0.user ? "User: ":"Assistant: ")+String($0.text.prefix(700))}.joined(separator:"\n") : ""
         draft=""
         data.chats[i].turns.append(Turn(user:true,text:q,picture:attached))
         if mode == .practice {
-            data.chats[i].turns.append(Turn(user:false,text:lesson.fallback,label:"Vector lab · guided practice"))
+            data.chats[i].turns.append(Turn(user:false,text:drawn ?? lesson.fallback,label:"Graph Lab"))
             save()
             return
         }
         attached=nil
-        if mode == .chat && picture==nil && resource==nil {
+        if mode == .chat && picture==nil && resource==nil && !lesson.answering {
             if let value=lesson.calculation {
                 data.chats[i].turns.append(Turn(user:false,text:value.text,label:value.kind+" · local"))
                 save()
@@ -352,8 +422,10 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
         busy=true;save()
         task=Task {
             defer {
-                busy=false;task=nil;save()
+                busy=false;task=nil;save();nameChats()
             }
+            side?.cancel()
+            await side?.value
             var failure=""
             do {
                 if local {
@@ -372,7 +444,23 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
                             if q.range(of:#"(?i)\b(colou?rs?|hue|shade|tint)\b"#,options:.regularExpression) != nil {
                                 visionHint=colorEvidence(image)
                             }
-                            visionHint+="Inspect the pixels. Give all requested properties for each object once. Say if unclear.\n"
+                            // Reading the words separately stops the model from misreading homework.
+                            if let seen=try? await Task.detached(operation:{try readPicture(image)}).value {
+                                visionHint+="Text recognition read this in the photo. It can miss exponents, symbols and labels, so trust the photo where they differ:\n"+seen+"\n\n"
+                            } else {visionHint+="Inspect the pixels. Give all requested properties for each object once. Say if unclear.\n"}
+                        }
+                        if plain && !lesson.check.isEmpty {
+                            // Shown both answers at once, the model tends to praise a wrong one. So it answers alone, then compares.
+                            func ask(_ text:String,_ rules:String,_ limit:Int,compact:Bool=true) async throws->String {
+                                var reply=""
+                                try await tutor.generate(text,rules:rules,prior:[],replyID:data.chats[i].turns[j].id,allowReuse:false,image:nil,compact:compact,limit:limit){reply=$0}
+                                return reply.trimmingCharacters(in:.whitespacesAndNewlines)
+                            }
+                            let own=Lesson(lesson.check,[])
+                            var answer=own.calculation?.text ?? ""
+                            if answer.isEmpty {answer=try await ask(own.current,own.rules,160,compact:own.compact)}
+                            let same=try await ask("Question: \(lesson.check)\nCorrect answer: \(answer)\nStudent's answer: \(q)\nDoes the student's answer mean the same as the correct answer? Reply yes or no.","You mark quiz answers. Ignore spelling, capitals and missing units. Reply only yes or no.",4)
+                            lesson=Lesson(q,prior,verdict:(answer,same.lowercased().hasPrefix("yes")))
                         }
                         try await tutor.generate(scoped ? prompt : visionHint+support+lesson.current,rules:rules,prior:scoped ? []:prior,replyID:data.chats[i].turns[j].id,allowReuse:plain,image:picture,compact:plain && lesson.compact,varied:varied){text in
                             if self.firstTextMS==nil && !text.isEmpty {self.firstTextMS=Int((ProcessInfo.processInfo.systemUptime-started)*1000)}

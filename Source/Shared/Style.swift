@@ -19,6 +19,7 @@ enum ChatType {
     static let body = Font.custom("HelveticaNeue",size:17,relativeTo:.body)
     #endif
     static let heading = Font.custom("HelveticaNeue-Medium",size:28,relativeTo:.title)
+    static let title = Font.custom("HelveticaNeue-Medium",size:22,relativeTo:.title2)
     static let action = Font.custom("HelveticaNeue-Medium",size:16,relativeTo:.headline)
     static let small = Font.custom("HelveticaNeue",size:15,relativeTo:.callout)
     static let caption = Font.custom("HelveticaNeue-Medium",size:12,relativeTo:.caption)
@@ -43,6 +44,111 @@ private struct ThinkingIndicator:View {
         }.accessibilityElement(children:.ignore).accessibilityLabel("Thinking")
     }
 }
+// Types a reply out at a steady pace, however unevenly the model sends it.
+struct Reply:View {
+    let text:String
+    let live:Bool
+    @State private var shown:Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    init(text:String,live:Bool,fresh:Bool) {
+        self.text=text;self.live=live
+        _shown=State(initialValue:fresh ? 0:.infinity)
+    }
+    var typing:Bool {!reduceMotion && shown<Double(text.count)+LessonBlock.fade}
+    var body:some View {
+        Group {
+            if typing || live {
+                let end=min(Double(text.count),shown)
+                let part=Self.settled(text,Int(end))
+                LessonView(text:part,typing:reduceMotion || !shown.isFinite ? nil : shown-Double(part.count)).equatable()
+            } else {LessonView(text:text).equatable()}
+        }
+        .task(id:typing ? text.count : -1) {
+            // Restarts when more text arrives, and carries on from the same letter.
+            while typing && !Task.isCancelled {
+                let left=Double(text.count)+LessonBlock.fade-shown
+                shown=min(shown+max(2,left/12),Double(text.count)+LessonBlock.fade)
+                try? await Task.sleep(for:.milliseconds(30))
+            }
+        }
+    }
+    // The first letters of a reply up to the end of a word, without a half-written drawing, formula or table.
+    static func settled(_ text:String,_ count:Int)->String {
+        var end=text.index(text.startIndex,offsetBy:count,limitedBy:text.endIndex) ?? text.endIndex
+        while end<text.endIndex,!text[end].isWhitespace {end=text.index(after:end)}
+        var part=String(text[..<end])
+        // Inside a code block, ** and [[ are just code.
+        if part.components(separatedBy:"```").count%2==0 {return part}
+        for (open,close) in [("[[","]]"),("\\[","\\]"),("\\(","\\)")] {
+            if let start=part.range(of:open,options:.backwards),part.range(of:close,range:start.upperBound..<part.endIndex)==nil {part=String(part[..<start.lowerBound])}
+        }
+        if part.components(separatedBy:"$$").count%2==0,let start=part.range(of:"$$",options:.backwards) {part=String(part[..<start.lowerBound])}
+        var lines=part.components(separatedBy:"\n")
+        if end<text.endIndex,text[end] != "\n",lines.last?.hasPrefix("|")==true {lines.removeLast()}
+        let table=lines.reversed().prefix{$0.hasPrefix("|")}.count
+        if table>0 && table<3 {lines.removeLast(table)}
+        part=lines.joined(separator:"\n")
+        // Bold text shows as bold from its first word.
+        if (lines.last ?? "").components(separatedBy:"**").count%2==0 {part=part.trimmingCharacters(in:.whitespaces)+"**"}
+        return part
+    }
+}
+
+// A menu row in Athena's own style.
+struct OptionRow:View {
+    let title:String
+    var detail=""
+    let icon:String
+    var selected=false
+    let action:()->Void
+    var body:some View {
+        Button(action:action) {
+            HStack(spacing:14) {
+                Image(systemName:icon).font(.system(size:17,weight:.medium)).foregroundStyle(selected ? sky:.primary).frame(width:26)
+                VStack(alignment:.leading,spacing:2) {
+                    Text(title).font(ChatType.action)
+                    if !detail.isEmpty {Text(detail).font(ChatType.small).foregroundStyle(.secondary)}
+                }
+                Spacer(minLength:8)
+                if selected {Image(systemName:"checkmark").font(.system(size:15,weight:.semibold)).foregroundStyle(sky)}
+            }.padding(.horizontal,14).padding(.vertical,12).frame(minHeight:50)
+            .background(selected ? sky.opacity(0.09):.clear,in:RoundedRectangle(cornerRadius:15)).contentShape(Rectangle())
+        }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected:[])
+    }
+}
+extension View {
+    // Opens Athena's menus: a short sheet on iPhone, a popover on Mac.
+    func options<Rows:View>(_ title:String,isPresented:Binding<Bool>,onDismiss:@escaping ()->Void={},@ViewBuilder rows:@escaping ()->Rows)->some View {
+        #if os(iOS)
+        sheet(isPresented:isPresented,onDismiss:onDismiss){OptionSheet(title:title,rows:rows)}
+        #else
+        popover(isPresented:isPresented){VStack(spacing:2,content:rows).padding(8).frame(width:300)}
+        #endif
+    }
+}
+#if os(iOS)
+private struct OptionSheet<Rows:View>:View {
+    let title:String
+    @ViewBuilder let rows:()->Rows
+    @State private var height:CGFloat=300
+    var body:some View {
+        ScrollView {
+            VStack(alignment:.leading,spacing:4) {
+                Text(title).font(ChatType.title).tracking(-0.4).padding(.horizontal,14).padding(.bottom,8).accessibilityAddTraits(.isHeader)
+                rows()
+            }.padding(.horizontal,12).padding(.top,30).padding(.bottom,12)
+            .onGeometryChange(for:CGFloat.self){$0.size.height} action:{height=$0}
+        }.scrollBounceBehavior(.basedOnSize)
+        .presentationDetents([.height(height)]).presentationDragIndicator(.visible).tint(.primary)
+    }
+}
+struct ShareSheet:UIViewControllerRepresentable {
+    let text:String
+    func makeUIViewController(context:Context)->UIActivityViewController {UIActivityViewController(activityItems:[text],applicationActivities:nil)}
+    func updateUIViewController(_ controller:UIActivityViewController,context:Context){}
+}
+#endif
+
 struct Bubble: View {
     let item:Turn
     @ObservedObject var s:Store
@@ -65,7 +171,9 @@ struct Bubble: View {
                 if s.busy && s.current?.turns.last?.id == item.id { ThinkingIndicator() }
                 else { Text("Response interrupted").font(ChatType.small).foregroundStyle(.secondary) }
             }
-            else if !item.user && (!s.busy || s.current?.turns.last?.id != item.id) && !item.label.contains("excerpts") && !item.label.contains("Excerpts") {LessonView(text:item.text).equatable()}
+            else if !item.user && !item.label.contains("excerpts") && !item.label.contains("Excerpts") {
+                Reply(text:item.text,live:s.busy && s.current?.turns.last?.id == item.id,fresh:s.fresh==item.id).onAppear{if s.fresh==item.id {s.fresh=nil}}
+            }
             else {
                 Text(verbatim:item.text)
                     .font(ChatType.body).lineSpacing(5).textSelection(.enabled)
@@ -94,7 +202,7 @@ struct Bubble: View {
                     } label:{ChatGlyph(.copy).frame(width:tap,height:tap)}.accessibilityLabel("Copy").help("Copy")
                     Button {
                         if s.speech.isSpeaking {s.speech.stopSpeaking(at:.immediate)}
-                        else {s.speech.speak(AVSpeechUtterance(string:String(rich(item.text).characters)))}
+                        else {s.speech.speak(AVSpeechUtterance(string:String(rich(item.text.replacingOccurrences(of:#"\[\[[a-z]+:[^\]\n]+\]\]"#,with:"",options:.regularExpression)).characters)))}
                     } label:{ChatGlyph(.voice).frame(width:tap,height:tap)}.accessibilityLabel("Read aloud").help("Read aloud or stop")
                     if s.current?.turns.last?.id == item.id && !s.busy && s.draft.isEmpty {
                         if s.mode == .chat && s.attached==nil && !item.text.isEmpty {

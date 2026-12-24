@@ -893,7 +893,105 @@ function everydayTool(input) {
     return null;
 }
 
-function planTurn(question, history, large) {
+// Reads "3/4", "1 1/2", "x = 7", "$30" or "15%" as a number, else NaN.
+function plainNumber(text) {
+    const m=text.toLowerCase().replace(/\*\*|[$%,]/g,"").trim().replace(/^[a-z] ?= ?/,"").replace(/[.!]$/,"").match(/^(-?)(?:(\d+) )?(\d+(?:\.\d+)?|\.\d+)(?: ?\/ ?(\d+))?$/);
+    if(!m || (m[2] && !m[4])) return NaN;
+    return (m[1]?-1:1)*(Number(m[2]||0)+Number(m[3])/Number(m[4]||1));
+}
+// When Athena asked a study question and this message answers it, returns instructions for marking it.
+// "check" is the question to answer separately when no tool can work it out. The result comes back as "verdict".
+function markAnswer(question, history, verdict) {
+    const users=history.filter((_,i)=>i%2===0).join("\n");
+    if(!/\b(?:quiz|test|teach|tutor) (?:me|us)\b|\bask me\b.*\bquestions?\b|\bpractice (?:questions?|problems?)\b|\bhelp me (?:learn|study|understand)\b/i.test(users)) return {hint:""};
+    const parts=(history.at(-1)||"").split(/\n+|(?<=[.!?:])\s+/).map(t=>t.replace(/\*\*/g,"").trim()).filter(Boolean);
+    let at=parts.findLastIndex(t=>t.endsWith("?"));
+    if(at<0) at=parts.findLastIndex(t=>/^(?:solve|find|calculate|simplify|convert|name|add|subtract|multiply|divide)\b/i.test(t));
+    const asked=parts[at];
+    const q=question.trim();
+    if(!asked || !q || q.length>200 || q.includes("?")) return {hint:""};
+    if(/\b(?:don'?t|do not) (?:know|get|understand)\b|\b(?:no idea|not sure|idk|give up|confused|i'm lost|stuck|hint)\b/i.test(q))
+        return {hint:"The user is stuck on "+JSON.stringify(asked.slice(0,200))+" Explain it more simply with one small example, then ask an easier question about the same idea.\n"};
+    if(/^(?:stop|quit|exit|end|enough|no more|next|skip|another|more|continue|go on|thanks?|thank you|ok(?:ay)?|yes|yeah|sure|ready|no|hi|hello|hey|teach|explain|quiz|test|give|show|make|draw|write|tell|what|why|how|can|could|please|let'?s|i want|harder|easier)\b/i.test(q)) return {hint:""};
+    // "3/4" or "-8" is an answer. "5*6" is still a calculation.
+    if(/^[\d\s.()+*×÷^\/-]+$/.test(q) && Number.isNaN(plainNumber(q))) return {hint:""};
+    const tool=everydayTool(asked.replace(/^(?:question \d+|q\d+)[:.)] */i,""));
+    const right=tool ? plainNumber(tool.short) : NaN, given=plainNumber(q);
+    // 0.33 is a fair answer for 1/3.
+    const places=(q.match(/\.(\d+)/)||["",""])[1].length, slack=places>1 ? 0.5*10**-places+1e-9 : 1e-9;
+    const checked=!Number.isNaN(right) && !Number.isNaN(given);
+    const answer=checked ? tool.short : verdict?.answer, correct=checked ? Math.abs(right-given)<=slack : verdict?.correct;
+    return {check:checked ? "" : parts.slice(at).join("\n").slice(0,600),
+        hint:"You asked: "+JSON.stringify(asked.slice(0,200))+" The user's answer is in the last line. "+
+        (answer ? "Checked: the right answer is "+answer+", so the user is "+(correct?"correct":"wrong")+". Tell them so kindly, with a short reason. "
+            : "First state the right answer with a short reason, then say whether the user's answer matches it. ")+
+        "Finish with one new question on the same subject.\n"};
+}
+const CHART=/\b(bar|line|pie) ?(?:chart|graph|plot)\b/;
+// Draws what the message fully describes. Anything less exact goes to the model with the same tags.
+function drawingTool(input) {
+    const q=input.trim().toLowerCase().replace(/−/g,"-").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[.!?]+$/,"");
+    const n=String.raw`(\d{1,5}(?:\.\d{1,3})?)(?: ?(?:cm|mm|m|km|in|inch|inches|ft|feet|units?))?`;
+    const ask=q.match(/^(?:please |can you |could you )?(?:draw|sketch|show|make|graph|plot|create)(?: me)? (?:an? |the )?(.+)$/);
+    if(!ask) return null;
+    const what=ask[1];
+    let m=what.match(new RegExp("^(?:right |scalene |isosceles |equilateral )?triangle with (?:sides?|side lengths)(?: of)?(?: length)? "+n+"(?:,| and|, and) "+n+"(?:,| and|, and) "+n+"$"));
+    if(m) {
+        const [a,b,c]=m.slice(1).map(Number).sort((x,y)=>x-y);
+        if(a<=0 || a+b<=c) return {kind:"Drawing",text:"No triangle has sides "+a+", "+b+" and "+c+". The two shorter sides must add up to more than the longest one."};
+        const square=Math.abs(a*a+b*b-c*c)<1e-6;
+        return {kind:"Drawing",text:"[[triangle:"+a+","+b+","+c+"]]\n"+(square ? "This is a **right triangle**, because "+a+"² + "+b+"² = "+c+"²." : "A triangle with sides "+a+", "+b+" and "+c+".")};
+    }
+    m=what.match(new RegExp("^circle (?:with |of )?(?:an? )?(radius|diameter)(?: of)? "+n+"$"));
+    if(m && +m[2]) return {kind:"Drawing",text:"[[circle:"+(m[1]==="radius"?+m[2]:m[2]/2)+"]]\nA circle with "+m[1]+" "+m[2]+"."};
+    m=what.match(new RegExp("^(?:rectangle )(?:that is |of |with sides )?"+n+" ?(?:by|x|×|and) ?"+n+"$"))||what.match(new RegExp("^square (?:with |of )?(?:sides?(?: length)?(?: of)? )?"+n+"$"));
+    if(m && +m[1] && +(m[2]||1)) return {kind:"Drawing",text:"[[rectangle:"+m[1]+","+(m[2]||m[1])+"]]\nA "+(m[2]?"rectangle "+m[1]+" by "+m[2]:"square with sides of "+m[1])+"."};
+    m=what.match(/^vector(?: of)? ?[(\[<]? ?(-?\d{1,6}(?:\.\d{1,3})?) ?, ?(-?\d{1,6}(?:\.\d{1,3})?) ?[)\]>]?$/);
+    if(m && (+m[1] || +m[2])) {
+        const size=Math.hypot(+m[1],+m[2]);
+        return {kind:"Drawing",text:"[[vector:"+m[1]+","+m[2]+"]]\nThe vector ("+m[1]+", "+m[2]+") has length "+(Number.isInteger(size)?size:"about "+size.toFixed(2))+"."};
+    }
+    const chart=what.match(/^(bar|line|pie) ?(?:chart|graph|plot)(?: (?:of|for|with|showing))?(?: [a-z ]+:)? ?(.+)$/);
+    if(chart) {
+        // Names keep the capitals the user typed.
+        const items=input.trim().replace(/[.!?]+$/,"").slice(-chart[2].length).split(/ *(?:,(?! ?\d{3}\b)(?: and)?|;| and ) */).map(t=>t.match(/^(\d+(?:\.\d+)?)%? (?:for |of )?([\p{L}][\p{L}\p{N} '&-]{0,24})$/u)?.slice(1) || t.match(/^([\p{L}][\p{L}\p{N} '&-]{0,24}?)(?: ?[:=] ?| (?:is |at )?)(\d+(?:\.\d+)?)%?$/u)?.slice(1).reverse());
+        if(items.length>1 && items.length<=12 && items.every(Boolean) && items.some(x=>+x[0]))
+            return {kind:"Chart",text:"[["+chart[1]+":"+items.map(([v,k])=>k+"="+v).join("|")+"]]"};
+        return null;
+    }
+    const f=what.match(/^(?:graph of |function |equation |line |curve |parabola )*(?:y|f\(x\)) ?= ?(.+)$/);
+    if(f && f[1].length<=60) {
+        if(curve(f[1])) return {kind:"Graph",text:"[[graph:"+f[1]+"]]\n**y = "+f[1].replace(/\*/g,"·")+"**, for x from −5 to 5."};
+    }
+    return null;
+}
+// Points "x,y|x,y" for a formula in x. An empty entry is a gap, such as the one in 1/x at zero.
+function curve(formula) {
+    const names=["sin","cos","tan","sqrt","abs","ln","exp","pi"];
+    const s=formula.replace(/\s/g,"").replace(/\be\^/g,"exp^");
+    const tokens=s.match(/sin|cos|tan|sqrt|abs|ln|exp|pi|x|\d+(?:\.\d+)?|[-+*\/^()]/g)||[];
+    if(tokens.join("")!==s || !tokens.includes("x")) return null;
+    let code="";
+    tokens.forEach((t,i)=>{
+        const before=tokens[i-1];
+        if(before && /^(?:x|pi|\)|\d.*)$/.test(before) && /^(?:[a-z]+|\(|\d.*)$/.test(t)) code+="*";
+        if(t==="-" && (!before || before==="(")) code+="0";
+        if(t==="exp") code+="Math.E"; else code+=t==="^"?"**":t;
+    });
+    let at;
+    // Safe: every token came from the fixed list above.
+    try {at=new Function("x",...names,"return "+code)} catch {return null}
+    const wild=/[\/]|tan/.test(code) ? 20 : 1e6;
+    const out=[];
+    for(let i=-50;i<=50;i+=wild===20?1:2) {
+        const x=i/10,y=at(x,Math.sin,Math.cos,Math.tan,Math.sqrt,Math.abs,Math.log,Math.exp,Math.PI);
+        if(typeof y==="number" && Number.isFinite(y) && Math.abs(y)<=wild) out.push(x+","+Number(y.toFixed(3)));
+        else if(out.length && out.at(-1)) out.push("");
+    }
+    return out.filter(Boolean).length>4 ? out.join("|") : null;
+}
+
+function planTurn(question, history, large, verdict) {
     const q = question.trim().toLowerCase().replace(/−/g, "-");
     const recent = history.slice(-6);
     const needsLesson = /\b(teach|learn|explain|understand|lesson|walk me through|what (?:is|are)|how (?:does|do|can)|confused|break down)\b/.test(q);
@@ -969,11 +1067,19 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
         : "You are Athena, a friendly general assistant. Chat naturally. Reply briefly to casual messages. Start teaching with an example. Follow user format and language. Answer directly and stop once the question is answered. If a needed fact was not given, say so. Never invent live data.";
     let hint="";
     if(/\btranslate\b/.test(q)) hint+="Translate into the target language, preserving speaker and tense. Output only the translation unless asked for details.\n";
-    if(needsLesson && /\b(teach|lesson|introduction|beginner)\b/.test(q) && !/\b(weather|today|right now|live|currently)\b/.test(q)) hint+="For an introduction use 45 words.\n";
+    if(large && /^(?:please |can you |could you |hey,? )*(?:teach (?:me|us)|(?:give|write) (?:me |us )?an? (?:\w+ ){0,2}(?:lesson|introduction)|i want to learn|help me learn)\b/.test(q))
+        hint+="Teach one short lesson in separate paragraphs. Explain the main idea simply, then work through one concrete example step by step. End with one short practice question about a new case that has one definite answer. Leave its answer out.\n";
+    else if(needsLesson && /\b(teach|lesson|introduction|beginner)\b/.test(q) && !/\b(weather|today|right now|live|currently)\b/.test(q)) hint+="For an introduction use 45 words.\n";
+    if(large && /\b(?:quiz|test) (?:me|us)\b|\bask me (?:a|an|one|some) (?:\w+ )?questions?\b/.test(q))
+        hint+="Ask one specific question now that has a single short answer, then wait. Do not give the answer.\n";
+    const marking=large ? markAnswer(question,history,verdict) : {hint:""};
+    hint+=marking.hint;
     if(topic || /\b(math|latex|equation|formula|integral|matrix|derivative|fraction|theorem|eigenvalues?)\b/.test(q))
         hint+="Use normal prose outside equations.\n";
     if(/\b(?:graph|plot|diagram|visualize|flowchart)\b|\b(?:draw|sketch) (?:me )?(?:an?|the|this|that|my) (?:\w+ )?(?:picture|chart|arrow|vector|line|figure|flow|map|tree|process|triangle|circle|square)\b/.test(q))
         hint+="Optional diagram on a separate line: [[vector:3,4]] with your actual numbers or [[flow:A|B|C]] with real step names. Skip placeholders.\n";
+    const chart=q.match(CHART);
+    if(chart) hint+="The app draws a chart from one separate line like [["+chart[1]+":First=12|Second=7]]. Write that line with the real names and plain numbers. If the user gave no numbers, use the approximate figures you know and say they are approximate.\n";
     const fix=large && history.filter((_,i)=>i%2===0).slice(-4).reverse().find(t=>/^(?:oh |oops,? |um,? )?(?:sorry|actually|wait|no,|correction|scratch that|i meant?)\b/i.test(t.trim()) || /\b(?:moved|changed|switched|pushed|rescheduled) (?:it )?(?:to|back|up)\b/i.test(t));
     if(fix) hint+="The user corrected themselves: "+JSON.stringify(fix.slice(0,240))+" If it is relevant, it replaces what they said earlier.\n";
     // "Say so if a fact is missing" otherwise makes it refuse open requests and forget what it was told.
@@ -1033,13 +1139,18 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
         else if(/\b(?:before|after|behind|ahead|than)\b/.test(q) && /\bwho\b/.test(q))
             hint+="Check your answer carefully before replying. ";
     }
+    // Only open requests get formatting. Exact, short and worked answers keep their wording.
+    if(large && !compact && !strict && !marking.hint && !/\d|[=^`]/.test(q) &&
+       /^(?:please |can you |could you |hey,? )*(?:teach (?:me|us)|explain|describe|compare|tell me (?:about|how|why)|how (?:do|does|can|should|to)\b|why (?:do|does|is|are|did|was|were)\b|what (?:causes|happens|are the (?:pros|steps|stages|differences|main|types|parts|causes|benefits))|what(?:'s| is) the difference|give me (?:\w+ )?(?:tips|ideas)|help me (?:understand|learn|study|plan)|(?:\w+ )?tips (?:for|on))/.test(q) &&
+       !/\b(?:words?|sentences?|lines?|paragraphs?|brief|briefly|short|quick|poem|story|email|essay|letter|translate|say|spell|pronounce|plain text|formatting|markdown|bold|bullets?|lists?|table|many|much|old|long|far|tall|my name)\b/.test(q))
+        hint+="Format the answer: put the key terms in **bold**, and write steps or separate points as a list, one per line.\n";
     const current=earlierContext(q,history,large)+clock+(evidence?"Relevant principle: "+evidence+"\nBase the explanation on this principle. Avoid unsupported specifics.\n":"")+hint+(notes?"Checked example: "+notes+"\n":"")+
       (topic==="linear"?"Subject: linear algebra\n":"")+question;
     const prompt=(messages?"Recent dialogue:\n"+messages.slice(-2100)+"\n":"")+current;
     let tool=(compact||strict) ? exactComputation(question) : null;
-    const everyday=tool ? null : everydayTool(question);
-    if(everyday) tool={kind:everyday.kind,text:compact||strict ? everyday.short : everyday.text};
-    return {tool,compact,rules:compact ? "You are a precise assistant. Respond in the shortest possible form matching the user request. Do not include extra text or formatting." : rules,prompt,fallback,current};
+    const everyday=tool || marking.hint ? null : drawingTool(question) || everydayTool(question);
+    if(everyday) tool={kind:everyday.kind,text:compact||strict ? everyday.short || everyday.text : everyday.text};
+    return {tool,answering:Boolean(marking.hint),check:marking.check||"",compact,rules:compact ? "You are a precise assistant. Respond in the shortest possible form matching the user request. Do not include extra text or formatting." : rules,prompt,fallback,current};
 }
 if(typeof module!=="undefined") module.exports=planTurn;
 // BEGIN FITTED CONTEXT
@@ -1052,7 +1163,6 @@ function retrieve(q){
  const terms=features(q);
  let best='',score=0,second=0;
  for(const [note,weights] of contexts){
-   if(note.startsWith('In binary search') && !/\b(?:binary|hal(?:f|ves?|ving))\b/i.test(q))continue;
    const matches=terms.filter(w=>Object.prototype.hasOwnProperty.call(weights,w));
    // A single ambiguous word such as "binary" or "volume" cannot trigger retrieval.
    const specific=matches.length===1 && /^(seasons|eigenvectors?|eigenvalues?|eigenbasis|photosynthesis|recursion|causation|boyles)$/.test(matches[0]);
