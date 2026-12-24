@@ -51,15 +51,17 @@ struct Conversation:View {
             }
             if !empty && !compact {Text("Check important answers.").font(.caption).foregroundStyle(.secondary).padding(.vertical,9)}
         }.padding(.bottom,compact ? 10:6).frame(maxWidth:.infinity,maxHeight:.infinity)
+        #if os(macOS)
         .onChange(of:s.draft.isEmpty){_,empty in
             guard !empty,s.useQwen,!s.busy,s.mode == .chat else{return}
             Task {await s.tutor.warmUp()}
         }
+        #endif
         .onChange(of:s.selected){s.draft="";s.attached=nil;s.mode = .chat}
         #if os(iOS)
         .onReceive(NotificationCenter.default.publisher(for:UIApplication.didReceiveMemoryWarningNotification)){_ in
-            if s.busy {s.stop()}
-            s.tutor.unload()
+            // A reply in progress checks its own memory. Stopping it here would lose the answer.
+            if !s.busy {s.tutor.unload()}
         }
         #endif
         .onAppear{

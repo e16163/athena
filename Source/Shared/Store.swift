@@ -16,6 +16,7 @@ struct Turn: Codable,Identifiable {
     var text:String
     var picture:Data? = nil
     var label=""
+    var displayLabel:String {label.replacingOccurrences(of:"Qwen",with:"Aether")}
     var references=[Passage]()
 }
 struct Chat: Codable,Identifiable {
@@ -24,7 +25,7 @@ struct Chat: Codable,Identifiable {
     var exportText:String {
         turns.map{ turn in
             let lines=turn.references.map{$0.source+" — "+$0.text}
-            return ([turn.user ? "You" : "Athena · "+turn.label,turn.text]+lines).joined(separator:"\n")
+            return ([turn.user ? "You" : "Athena · "+turn.displayLabel,turn.text]+lines).joined(separator:"\n")
         }.joined(separator:"\n\n")
     }
     var title:String {String(turns.first?.text.prefix(48) ?? "New chat")}
@@ -69,9 +70,11 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
     #if os(iOS)
     var useQwen:Bool {!systemOnly}
     var allowModelFallback=false
+    var recoverLowMemory=true
     #else
     var useQwen:Bool {tutor.installed && (!systemOnly || !available)}
     var allowModelFallback=true
+    let recoverLowMemory=false
     #endif
     private(set) var firstTextMS:Int?
     var task:Task<Void,Never>?
@@ -403,7 +406,13 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
                         try Task.checkCancellation()
                         failure=error.localizedDescription
                         tutor.unload()
-                        if !allowModelFallback {throw error}
+                        if recoverLowMemory && (error as? LocalIssue) == .memory {
+                            if !data.chats[i].turns[j].text.isEmpty {
+                                data.chats[i].turns[j].label="Aether · low memory · partial reply"
+                                return
+                            }
+                            guard available else {throw error}
+                        } else if !allowModelFallback {throw error}
                         data.chats[i].turns[j].text=""
                     }
                 }
@@ -459,7 +468,7 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Vector lab", quiz="S
                     data.chats[i].turns[j].label="Stopped"
                     if data.chats[i].turns[j].text.isEmpty {data.chats[i].turns[j].text="Generation stopped."}
                 } else {
-                    let useLesson=allowModelFallback && plain && resource==nil && !lesson.fallback.isEmpty
+                    let useLesson=(allowModelFallback || (recoverLowMemory && (error as? LocalIssue) == .memory)) && plain && resource==nil && !lesson.fallback.isEmpty
                     data.chats[i].turns[j].label=resource != nil ? "Tool result · no model" : useLesson ? "Guided practice · no model" : scoped ? "Excerpts only" : "Model unavailable"
                     data.chats[i].turns[j].text=resource?.text ?? (useLesson ? lesson.fallback : scoped ? excerpt() : failure.isEmpty ? error.localizedDescription : failure)
                 }

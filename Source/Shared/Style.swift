@@ -54,7 +54,7 @@ struct Bubble: View {
     var body:some View {
         VStack(alignment:item.user ? .trailing:.leading,spacing:10) {
             if !item.user && !["On device","Qwen · offline","Qwen · vision"].contains(item.label) {
-                Label(item.label,systemImage:"doc.text").font(ChatType.caption).foregroundStyle(.secondary)
+                Label(item.displayLabel,systemImage:"doc.text").font(ChatType.caption).foregroundStyle(.secondary)
             }
             #if os(iOS)
             if let bytes=item.picture,let photo=UIImage(data:bytes){
@@ -91,11 +91,11 @@ struct Bubble: View {
                         #else
                         UIPasteboard.general.string=item.text
                         #endif
-                    } label:{Image(systemName:"doc.on.doc").frame(width:tap,height:tap)}.accessibilityLabel("Copy").help("Copy")
+                    } label:{ChatGlyph(.copy).frame(width:tap,height:tap)}.accessibilityLabel("Copy").help("Copy")
                     Button {
                         if s.speech.isSpeaking {s.speech.stopSpeaking(at:.immediate)}
                         else {s.speech.speak(AVSpeechUtterance(string:String(rich(item.text).characters)))}
-                    } label:{Image(systemName:"speaker.wave.2").frame(width:tap,height:tap)}.accessibilityLabel("Read aloud").help("Read aloud or stop")
+                    } label:{ChatGlyph(.voice).frame(width:tap,height:tap)}.accessibilityLabel("Read aloud").help("Read aloud or stop")
                     if s.current?.turns.last?.id == item.id && !s.busy && s.draft.isEmpty {
                         if s.mode == .chat && s.attached==nil && !item.text.isEmpty {
                             Button {
@@ -103,7 +103,7 @@ struct Bubble: View {
                                 s.send()
                             } label:{Image(systemName:"forward.end").frame(width:tap,height:tap)}.accessibilityLabel("Continue answer").help("Continue answer")
                         }
-                        Button {s.retry()} label:{Image(systemName:"arrow.clockwise").frame(width:tap,height:tap)}.accessibilityLabel("Ask again").help("Ask again")
+                        Button {s.retry()} label:{ChatGlyph(.retry).frame(width:tap,height:tap)}.accessibilityLabel("Ask again").help("Ask again")
                     }
                 }.buttonStyle(.plain).foregroundStyle(.secondary).padding(.vertical,4).controlSize(.large)
             }

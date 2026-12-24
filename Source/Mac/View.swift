@@ -31,7 +31,7 @@ struct Content: View {
                     }
                     ToolbarItem(placement:.automatic) {
                         if s.tutor.installed && (s.available || s.systemOnly) {
-                            Button(s.systemOnly ? "Use Qwen" : "Use Apple"){s.systemOnly.toggle();s.tutor.unload()}.disabled(s.busy)
+                            Button(s.systemOnly ? "Use Aether" : "Use Apple"){s.systemOnly.toggle();s.tutor.unload()}.disabled(s.busy)
                         }
                         Button("Photo",systemImage:"photo"){
                             let panel=NSOpenPanel()
@@ -44,7 +44,7 @@ struct Content: View {
                         }.disabled(s.busy || s.importing)
                     }
                     ToolbarItem(placement:.primaryAction) {
-                        Button {s.exportChat()} label:{Image(systemName:"square.and.arrow.up")}.help("Export chat").disabled(s.busy || s.current?.turns.isEmpty != false)
+                        Button {s.exportChat()} label:{ChatGlyph(.share).accessibilityLabel("Export chat")}.help("Export chat").disabled(s.busy || s.current?.turns.isEmpty != false)
                     }
                 }
         }.tint(sky).frame(minWidth:740,minHeight:510)

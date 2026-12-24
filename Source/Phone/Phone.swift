@@ -40,7 +40,7 @@ struct PhoneContent:View {
                         Menu {
                             Button {
                                 s.systemOnly=false
-                            } label: { Label("Qwen 3.5 · 4B",systemImage:s.useQwen ? "checkmark":"cpu") }
+                            } label: { Label("Aether · 4B",systemImage:s.useQwen ? "checkmark":"cpu") }
                             Button {
                                 s.systemOnly=true
                                 s.tutor.unload()
@@ -49,7 +49,7 @@ struct PhoneContent:View {
                         } label: {
                             VStack(spacing:0) {
                                 AthenaBrand()
-                                Text(s.useQwen ? "Qwen 3.5 · 4B ⌄":"Apple · on device ⌄")
+                                Text(s.useQwen ? "Aether ⌄":"Apple · on device ⌄")
                                     .font(.caption2).foregroundStyle(.secondary)
                             }
                         }.disabled(s.busy).accessibilityHint("Choose an offline model")
@@ -59,7 +59,7 @@ struct PhoneContent:View {
                     }
                     ToolbarItem(placement:.topBarTrailing){
                         if let chat=s.current,!chat.turns.isEmpty, !s.busy {
-                            ShareLink(item:chat.exportText).accessibilityLabel("Share conversation")
+                            ShareLink(item:chat.exportText){ChatGlyph(.share)}.accessibilityLabel("Share conversation")
                         }
                     }
                     ToolbarItem(placement:.topBarTrailing){

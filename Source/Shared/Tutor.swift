@@ -5,6 +5,13 @@ import ImageIO
 import Vision
 #if canImport(MLXVLM)
 import MLXVLM
+#if os(iOS) || MAPPED
+import MLX
+import MLXNN
+#endif
+#if os(iOS)
+import UIKit
+#endif
 import Metal
 import MLXLMCommon
 import Tokenizers
@@ -34,6 +41,58 @@ struct LocalVocabulary:MLXLMCommon.TokenizerLoader {
         }
     }
 }
+#if os(iOS) || MAPPED
+// iOS closes an app that holds too much memory, but file pages do not count: it can drop them and
+// read them again. So point the model at its weights in the app bundle instead of copying 2.4 GB in.
+func mappedModel(from folder:URL,roomy:Bool) async throws -> ModelContainer {
+    struct Tensor:Decodable {let dtype:String,shape:[Int],data_offsets:[Int]}
+    enum Entry:Decodable {
+        case tensor(Tensor),other
+        init(from decoder:any Swift.Decoder){self=(try? Tensor(from:decoder)).map{.tensor($0)} ?? .other}
+    }
+    let types:[String:DType]=["BF16":.bfloat16,"F16":.float16,"F32":.float32,"U32":.uint32]
+    let file=try Data(contentsOf:folder.appending(path:"model.safetensors"),options:.alwaysMapped) as NSData
+    guard file.length>8 else{throw LocalIssue.missingQwen}
+    let header=Int(file.bytes.loadUnaligned(as:UInt64.self))
+    guard header>0,header<file.length-8 else{throw LocalIssue.missingQwen}
+    let entries=try JSONDecoder().decode([String:Entry].self,from:file.subdata(with:NSRange(location:8,length:header)))
+    let start=UnsafeMutableRawPointer(mutating:file.bytes),page=Int(getpagesize())
+    var weights=[String:MLXArray]()
+    for (name,entry) in entries {
+        guard case .tensor(let t)=entry else{continue}
+        let from=8+header+t.data_offsets[0],size=t.data_offsets[1]-t.data_offsets[0]
+        guard let type=types[t.dtype],size>0,from+size<=file.length,size==t.shape.reduce(type.size,*) else{throw LocalIssue.missingQwen}
+        if size<page {
+            weights[name]=MLXArray(Data(bytes:start+from,count:size),t.shape,dtype:type)
+            continue
+        }
+        // Metal can only borrow whole pages, so borrow the pages around the tensor and slice it out.
+        // stage_combo.sh pads the file so every tensor starts on a multiple of its element size.
+        let lead=from%page,count=size/type.size
+        guard lead%type.size==0 else{throw LocalIssue.missingQwen}
+        let span=(lead+size+page-1)/page*page
+        let pages=MLXArray(rawPointer:start+from-lead,[span/type.size],dtype:type){withExtendedLifetime(file){}}
+        weights[name]=pages[(lead/type.size)..<(lead/type.size+count)].reshaped(t.shape)
+    }
+    let settings=try Data(contentsOf:folder.appending(path:"config.json"))
+    let base=try JSONDecoder().decode(BaseConfiguration.self,from:settings)
+    let model=try Qwen35(JSONDecoder().decode(Qwen35Configuration.self,from:settings))
+    weights=try model.sanitize(weights:weights,metadata:["format":"mlx"])
+    quantize(model:model){path,_ in
+        weights[path+".scales"]==nil ? nil : base.perLayerQuantization?.quantization(layer:path)?.asTuple
+    }
+    try model.update(parameters:ModuleParameters.unflattened(weights),verify:[.all])
+    // Copies 430 MB so that answers match the standard loader word for word. Skip it when short of room.
+    if roomy {try model.prepare()}
+    eval(model)
+    let words=try await LocalVocabulary().load(from:folder)
+    let processor=try Qwen3VLProcessor(JSONDecoder().decode(Qwen3VLProcessorConfiguration.self,
+        from:Data(contentsOf:folder.appending(path:"preprocessor_config.json"))),tokenizer:words)
+    return ModelContainer(context:ModelContext(
+        configuration:ModelConfiguration(directory:folder,eosTokenIds:base.effectiveEOSTokenIds,reasoningConfig:model.reasoningConfig),
+        model:model,processor:processor,tokenizer:words))
+}
+#endif
 #endif
 
 struct Lesson {
@@ -73,10 +132,10 @@ enum LocalIssue:LocalizedError {
     var errorDescription:String? {
         switch self {
         case .graphics:return "The local model needs access to a Metal graphics device."
-        case .memory:return "Qwen needs more memory than is available. Close other apps and retry, or choose Apple from the model menu."
-        case .missingQwen:return "The bundled Qwen model or adapter is missing. Reinstall Athena or select Apple."
+        case .memory:return "There isn’t enough free memory to run Aether. Close other apps, then tap Retry."
+        case .missingQwen:return "The bundled Aether model or adapter is missing. Reinstall Athena or select Apple."
         case .unavailable:return "The system model is unavailable. Check Apple Intelligence and its language and model downloads."
-        case .picture:return "No readable text found. Visual reasoning needs the local Qwen model."
+        case .picture:return "No readable text found. Visual reasoning needs the local Aether model."
         case .heat:return "The device is warm. Let it cool before retrying."
         case .empty:return "The local model returned an empty response."
         }
@@ -107,6 +166,41 @@ func readPicture(_ bytes:Data)throws->String {
     return String(text.prefix(1500))
 }
 
+#if os(iOS)
+// Cancel only the MLX worker on pressure. The caller can still use the offline fallback.
+@MainActor final class PhoneInference {
+    private var worker:Task<Void,Error>?
+    private var interrupted=false
+
+    func interrupt(){
+        interrupted=true
+        worker?.cancel()
+    }
+
+    func run(_ body:@escaping @MainActor () async throws -> Void,
+             drain:() async -> Void) async throws {
+        try Task.checkCancellation()
+        precondition(worker==nil)
+        interrupted=false
+        let task=Task { @MainActor in
+            try Task.checkCancellation()
+            try await body()
+        }
+        worker=task
+        defer {worker=nil}
+        let result=await withTaskCancellationHandler {
+            await task.result
+        } onCancel: {
+            task.cancel()
+        }
+        await drain()
+        try Task.checkCancellation()
+        if interrupted {throw LocalIssue.memory}
+        try result.get()
+    }
+}
+#endif
+
 @MainActor final class LocalTutor {
     // The helper marks the 4B model on both platforms.
     nonisolated static let helperFolder:URL? = Bundle.main.url(forResource:"TutorHelper",withExtension:nil)
@@ -127,6 +221,7 @@ func readPicture(_ bytes:Data)throws->String {
         let instructions:String
         let compact:Bool
         let characters:Int
+        let helped:Bool
     }
     private var cache:Cache?
     private lazy var folder:URL? = {
@@ -140,13 +235,32 @@ func readPicture(_ bytes:Data)throws->String {
     var installed:Bool {folder != nil}
     private var pending:Task<ModelContainer,Error>?
     private var generation=0
+    #if os(iOS)
+    private let inference=PhoneInference()
+    private var leftApp=false
+    private var shortOfMemory=false
+    init(){
+        NotificationCenter.default.addObserver(forName:UIApplication.didEnterBackgroundNotification,object:nil,queue:.main){[weak self] _ in
+            MainActor.assumeIsolated {
+                self?.leftApp=true
+                self?.inference.interrupt()
+            }
+        }
+    }
+    #endif
     func unload(){
+        #if os(iOS)
+        inference.interrupt()
+        #endif
         generation += 1
         pending?.cancel()
         pending=nil
         cache=nil
         container=nil
         helper=nil
+        #if os(iOS)
+        MLX.Memory.clearCache()
+        #endif
     }
     // Typing and Send share the same load, even when Send arrives mid-load.
     func warmUp() async {
@@ -163,13 +277,28 @@ func readPicture(_ bytes:Data)throws->String {
         if pending==nil {
             guard MTLCreateSystemDefaultDevice() != nil else{throw LocalIssue.graphics}
             #if os(iOS)
-            guard os_proc_available_memory() > (Self.helperFolder == nil ? 2_700_000_000 : 4_100_000_000) else{throw LocalIssue.memory}
+            MLX.Memory.cacheLimit=32*1024*1024
+            MLX.Memory.clearCache()
+            guard os_proc_available_memory()>900_000_000 else{throw LocalIssue.memory}
             #else
             guard ProcessInfo.processInfo.physicalMemory>=8_000_000_000 else{throw LocalIssue.memory}
             #endif
+            #if os(iOS)
+            // The free-memory figure covers this app's limit, not the whole phone. Phones under 8 GB also
+            // need space for the file pages in use, so they skip the extra copy and the speed helper.
+            let roomy = !shortOfMemory && ProcessInfo.processInfo.physicalMemory>7_000_000_000 && os_proc_available_memory()>1_700_000_000
+            #elseif MAPPED
+            let roomy=ProcessInfo.processInfo.environment["TIGHT"]==nil
+            #else
+            let roomy=true
+            #endif
             // Warm-up and Send must share adapter installation as well as base loading.
             pending=Task {
+                #if os(iOS) || MAPPED
+                let loaded=try await mappedModel(from:folder,roomy:roomy)
+                #else
                 let loaded=try await VLMModelFactory.shared.loadContainer(from:folder,using:LocalVocabulary())
+                #endif
                 try Task.checkCancellation()
                 let adapter=Bundle.main.url(forResource:"TutorAdapter",withExtension:nil)
                 #if os(iOS)
@@ -179,7 +308,7 @@ func readPicture(_ bytes:Data)throws->String {
                     try await loaded.perform{try LoRAContainer.from(directory:url).load(into:$0.model)}
                 }
                 try Task.checkCancellation()
-                if let url=Self.helperFolder {
+                if roomy,let url=Self.helperFolder {
                     await Qwen35VLMMTPRegistration.register()
                     let draft=try? await MTPDrafterModelFactory.visionLanguage.loadContainer(from:url,using:LocalVocabulary())
                     try Task.checkCancellation()
@@ -190,23 +319,80 @@ func readPicture(_ bytes:Data)throws->String {
         }
         guard let pending else{throw LocalIssue.missingQwen}
         defer {if version==generation {self.pending=nil}}
-        let loaded=try await pending.value
-        guard version==generation else{throw CancellationError()}
+        let loaded:ModelContainer
+        do {loaded=try await pending.value}
+        catch {
+            try Task.checkCancellation()
+            if version != generation {throw LocalIssue.memory}
+            throw error
+        }
+        guard version==generation else{throw LocalIssue.memory}
         container=loaded
         return loaded
     }
-    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=LocalTutor.helperFolder==nil ? 1024 : 4096,emit:(String)->Void)async throws {
+    // iOS refuses graphics work once the app is in the background, so answer again on return.
+    // If memory runs out, answer again in the smallest setup before giving up.
+    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=LocalTutor.helperFolder==nil ? 1024 : 4096,emit:@escaping (String)->Void)async throws {
+        #if os(iOS)
+        while true {
+            while UIApplication.shared.applicationState == .background {try await Task.sleep(for:.milliseconds(300))}
+            leftApp=false
+            do {
+                return try await withError {
+                    try await reply(prompt,rules:rules,prior:prior,replyID:replyID,allowReuse:allowReuse,image:image,compact:compact,varied:varied,limit:limit,emit:emit)
+                }
+            } catch {
+                try Task.checkCancellation()
+                let memory=error is MLXError || (error as? LocalIssue) == .memory
+                guard leftApp || memory else{throw error}
+                unload()
+                if leftApp {continue}
+                if shortOfMemory {throw LocalIssue.memory}
+                shortOfMemory=true
+            }
+        }
+        #else
+        try await reply(prompt,rules:rules,prior:prior,replyID:replyID,allowReuse:allowReuse,image:image,compact:compact,varied:varied,limit:limit,emit:emit)
+        #endif
+    }
+    private func reply(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool,varied:Bool,limit:Int,emit:@escaping (String)->Void)async throws {
+        #if os(iOS)
+        defer {MLX.Memory.clearCache()}
+        #endif
+        try Task.checkCancellation()
         let container=try await prepare()
         try Task.checkCancellation()
+        #if os(iOS)
+        // A warm model can still be short of room for a new prompt or photo.
+        if os_proc_available_memory()<750_000_000 {
+            cache=nil
+            MLX.Memory.clearCache()
+        }
+        let headroom=os_proc_available_memory()
+        guard headroom > (image == nil ? 384_000_000 : 640_000_000) else {throw LocalIssue.memory}
+        #elseif MAPPED
+        let headroom=ProcessInfo.processInfo.environment["HEADROOM"].flatMap(Int.init) ?? .max
+        #endif
+        // The speed helper reads new text in one pass, at about half a megabyte per token.
+        func helperFits(_ bytes:Int)->Bool {
+            #if os(iOS) || MAPPED
+            return bytes/3*600_000+600_000_000<min(headroom,2_500_000_000)
+            #else
+            return true
+            #endif
+        }
         let session:ChatSession
         let historySize:Int
+        let helped:Bool
         reusedSession=false
         let canRemember=allowReuse && image==nil && !varied
         if let last=cache,canRemember,last.lastReply==prior.last?.id,
-           last.instructions==rules,last.compact==compact,last.characters+prompt.count<=Self.memory {
+           last.instructions==rules,last.compact==compact,last.characters+prompt.count<=Self.memory,
+           !last.helped || helperFits(prompt.utf8.count) {
             reusedSession=true
             session=last.session
             historySize=last.characters
+            helped=last.helped
         } else {
             let space=Self.memory*3/4
             var budget=space
@@ -221,9 +407,14 @@ func readPicture(_ bytes:Data)throws->String {
             historySize=space-budget
             // Greedy with no repetition penalty scored best and stopped the second-guessing
             // loops (Tests/AppEval). Only Retry samples, so it can give a different answer.
-            let guess=varied ? nil : try helper.map{try SpeculativeDecodingConfig(mtpDrafter:$0,blockSize:2)}
-            session=ChatSession(container,instructions:rules,history:history,speculativeDecoding:guess,generateParameters:.init(
-                maxTokens:limit,temperature:varied ? 0.6 : 0,topP:varied ? 0.9 : 1),
+            let fits=helperFits(prompt.utf8.count+rules.utf8.count+history.reduce(0){$0+$1.content.utf8.count})
+            helped=helper != nil && !varied && fits
+            let guess=varied || !fits ? nil : try helper.map{try SpeculativeDecodingConfig(mtpDrafter:$0,blockSize:2)}
+            var parameters=GenerateParameters(maxTokens:limit,temperature:varied ? 0.6 : 0,topP:varied ? 0.9 : 1)
+            #if os(iOS) || MAPPED
+            if headroom<750_000_000 {parameters.prefill = .init(stepSize:64)}
+            #endif
+            session=ChatSession(container,instructions:rules,history:history,speculativeDecoding:guess,generateParameters:parameters,
                 // Qwen3.5 reasons aloud unless told not to. Other templates ignore this.
                 additionalContext:["enable_thinking":false])
         }
@@ -237,23 +428,39 @@ func readPicture(_ bytes:Data)throws->String {
         var answer=""
         var lastUpdate=0.0
         var looped=false
-        for try await token in session.streamResponse(to:prompt,images:picture.map{[$0]} ?? []) {
-            try Task.checkCancellation()
-            guard ProcessInfo.processInfo.thermalState.rawValue<2 else{throw LocalIssue.heat}
-            answer+=token
-            let now=ProcessInfo.processInfo.systemUptime
-            if now-lastUpdate>0.06 {
-                // Keep the useful part of a reply that starts repeating itself.
-                if looping(answer){answer=beforeRepeat(answer);looped=true;break}
-                emit(answer);lastUpdate=now
+        @MainActor func consume() async throws {
+            for try await token in session.streamResponse(to:prompt,images:picture.map{[$0]} ?? []) {
+                try Task.checkCancellation()
+                guard ProcessInfo.processInfo.thermalState.rawValue<2 else{throw LocalIssue.heat}
+            #if os(iOS)
+                if ProcessInfo.processInfo.systemUptime-lastUpdate>0.06 && os_proc_available_memory()<192_000_000 {
+                    if !answer.isEmpty {emit(answer)}
+                    throw LocalIssue.memory
+                }
+            #endif
+                answer+=token
+                let now=ProcessInfo.processInfo.systemUptime
+                if now-lastUpdate>0.06 {
+                    // Keep the useful part of a reply that starts repeating itself.
+                    if looping(answer){answer=beforeRepeat(answer);looped=true;break}
+                    emit(answer);lastUpdate=now
+                }
             }
         }
+        #if os(iOS)
+        try await inference.run(consume,drain:{await session.synchronize()})
+        #else
+        try await consume()
+        #endif
         emit(answer)
         try Task.checkCancellation()
         if answer.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {throw LocalIssue.empty}
         let size=historySize+prompt.count+answer.count
+        #if os(iOS)
+        guard os_proc_available_memory()>750_000_000 else{return}
+        #endif
         if canRemember && !looped && size<=Self.memory {
-            cache=Cache(session:session,lastReply:replyID,instructions:rules,compact:compact,characters:size)
+            cache=Cache(session:session,lastReply:replyID,instructions:rules,compact:compact,characters:size,helped:helped)
         }
     }
     #else
