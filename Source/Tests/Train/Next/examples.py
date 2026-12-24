@@ -45,9 +45,10 @@ def clean(rows):
     rng.shuffle(out)
     return out
 
-prior=root.parent/'night7'
-replay=clean(read(prior/'round7.json'))
-fresh=clean(make(115))
-for name,rows in [('round7',fresh[:855]+replay[:535]),('practice',fresh[855:1155]),('check',fresh[1155:]+read(prior/'check.json')[:48])]:
-    print(name,len(rows))
-    (root/(name+'.json')).write_text(json.dumps(rows))
+if __name__=='__main__':
+    prior=root.parent/'night7'
+    replay=clean(read(prior/'round7.json'))
+    fresh=clean(make(115))
+    for name,rows in [('round7',fresh[:855]+replay[:535]),('practice',fresh[855:1155]),('check',fresh[1155:]+read(prior/'check.json')[:48])]:
+        print(name,len(rows))
+        (root/(name+'.json')).write_text(json.dumps(rows))

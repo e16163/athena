@@ -22,7 +22,21 @@ struct Sample:Codable {let prompt:String,answer:String}
 struct Prompt:Codable {let cat:String,accept:String,turns:[String]}
 struct Answer:Codable {let cat:String,accept:String,turns:[String],answer:String,label:String,firstMS:Int,totalMS:Int}
 let fm=FileManager.default
-let root=URL.applicationSupportDirectory.appending(path:"Night9")
+#if ROUND11
+let round11=true
+#else
+let round11=false
+#endif
+#if ROUND12
+let root=URL.applicationSupportDirectory.appending(path:"Night12")
+#else
+let root=URL.applicationSupportDirectory.appending(path:round11 ? "Night11":"Night9")
+#endif
+struct Trial: Codable {
+    let name:String
+    let rate:Float
+    let training, validation:[Sample]
+}
 let res=Bundle.main.resourceURL!
 let proc=ProcessInfo.processInfo
 enum Failure:Error {case offline, interrupted, unstable, missingModel}
@@ -67,8 +81,12 @@ func ready() throws {
 func read<T:Decodable>(_ path:String) throws -> [T] {
     try JSONDecoder().decode([T].self,from:Data(contentsOf:res.appending(path:path+".json")))
 }
-func train() async throws {
-    let training:[Sample]=try read("round7"), practice:[Sample]=try read("practice"), holdout:[Sample]=try read("check")
+func train(_ trial:Trial?=nil) async throws {
+    try verifyOffline()
+    let seed = trial == nil ? res.appending(path:"SeedAdapter") : root.appending(path:"seed")
+    let data = trial?.training
+    let validation = trial?.validation
+    let training:[Sample]=try data ?? read("round7"), practice:[Sample]=trial == nil ? try read("practice") : [], holdout:[Sample]=try validation ?? read("check")
     Memory.cacheLimit=700_000_000
     MLXRandom.seed(7)
     log("Loading local 4B model, \(training.count) training, \(practice.count) practice, \(holdout.count) validation")
@@ -82,7 +100,7 @@ func train() async throws {
         }
         let settings=LoRAConfiguration(numLayers:16,loraParameters:.init(rank:8,scale:2,keys:["self_attn.q_proj","self_attn.v_proj","self_attn.o_proj","linear_attn.out_proj","mlp.gate_proj","mlp.up_proj","mlp.down_proj"]))
         model.freeze()
-        try LoRAContainer.from(directory:res.appending(path:"SeedAdapter")).load(into:model)
+        try LoRAContainer.from(directory:seed).load(into:model)
         guard model.trainableParameters().flattened().reduce(0, { $0+$1.1.size }) == 5832704 else{throw Failure.unstable}
         log("Trainable parameters \(model.trainableParameters().flattened().reduce(0){$0+$1.1.size})")
         func loss(_ m:Module,_ x:MLXArray,_ start:Int)->MLXArray {
@@ -132,6 +150,14 @@ func train() async throws {
         }
         let start=try losses(holdout)
         log("Initial validation loss \(start.reduce(0,+)/Float(start.count))")
+        if let trial {
+            try fit(training,trial.name,trial.rate)
+            return
+        }
+        if round11 {
+            try fit(training,"r11",0.000009)
+            return
+        }
         try fit(training,"r9",0.000015)
         let errors=try losses(practice)
         try JSONEncoder().encode(errors).write(to:root.appending(path:"difficulty.json"),options:.atomic)
@@ -185,21 +211,52 @@ func train() async throws {
             do {
                 try fm.createDirectory(at:root,withIntermediateDirectories:true)
                 try verifyOffline()
-                log("Preparing offline continuation from Round 7")
+                #if !ROUND12
+                log(round11 ? "Preparing offline continuation from Round 6":"Preparing offline continuation from Round 7")
+                #endif
                 let activity=proc.beginActivity(options:[.idleSystemSleepDisabled,.automaticTerminationDisabled],reason:"Athena offline training and regression checks")
                 defer{proc.endActivity(activity)}
                 try await Task.sleep(for:.seconds(2))
                 log("Checking resources")
                 try ready()
+                #if ROUND12
+                for index in 0..<12 {
+                    let file=root.appending(path:"trial-\(index).json")
+                    log("Awaiting trial \(index)")
+                    let deadline=proc.systemUptime+900
+                    while !fm.fileExists(atPath:file.path) {
+                        try ready()
+                        if proc.systemUptime>deadline {throw Failure.interrupted}
+                        try await Task.sleep(for:.seconds(3))
+                    }
+                    let trial=try JSONDecoder().decode(Trial.self,from:Data(contentsOf:file))
+                    if trial.name=="done" {break}
+                    guard trial.name.range(of:"^r[0-9]+[a-z]*$",options:.regularExpression) != nil,
+                          (0...0.00002).contains(trial.rate) else {throw Failure.unstable}
+                    let dir=root.appending(path:trial.name)
+                    guard !fm.fileExists(atPath:dir.path) else {throw Failure.unstable}
+                    if trial.training.isEmpty {
+                        try fm.copyItem(at:root.appending(path:"seed"),to:dir)
+                    } else {
+                        guard !trial.validation.isEmpty else {throw Failure.unstable}
+                        try await train(trial)
+                    }
+                    Memory.clearCache()
+                    try await test(trial.name)
+                    Memory.clearCache()
+                    log("Completed \(trial.name)")
+                }
+                #else
                 log("Loading examples")
-                if !fm.fileExists(atPath:root.appending(path:"r10/adapter_config.json").path){try await train()}
+                if !fm.fileExists(atPath:root.appending(path:round11 ? "r11/adapter_config.json":"r10/adapter_config.json").path){try await train()}
                 log("Ready for evaluation")
-                while !fm.fileExists(atPath:root.appending(path:"Evaluate").path) {
+                while !round11 && !fm.fileExists(atPath:root.appending(path:"Evaluate").path) {
                     try ready()
                     try await Task.sleep(for:.seconds(5))
                 }
                 Memory.clearCache()
-                for n in ["r9","r10"] {try await test(n);Memory.clearCache()}
+                for n in (round11 ? ["r11"]:["r9","r10"]) {try await test(n);Memory.clearCache()}
+                #endif
                 log("Finished")
             } catch {log("Stopped: \(error)")}
             app.terminate(nil)

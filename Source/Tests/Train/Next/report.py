@@ -4,14 +4,19 @@ import json,statistics,sys,shutil
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here.parent))
 from Night import report as grading
-work=grading.work.parent/'night9'
-home=Path.home()/'Library/Containers/local.bd.AthenaNight9/Data/Library/Application Support/Night9'
+round11='--r11' in sys.argv
+night='Night12' if '--r12' in sys.argv else 'Night11' if round11 else 'Night9'
+work=grading.work.parent/night.lower()
+home=Path.home()/f'Library/Containers/local.bd.Athena{night}/Data/Library/Application Support/{night}'
 grading.work=work
 def collect():
     summary={}
-    for name,d in [('b16',grading.home/'b16'),('r7',grading.home/'r7'),('r9',home/'r9'),('r10',home/'r10')]:
+    rounds=['r11'] if round11 else ['r9','r10']
+    if night=='Night12':
+        rounds=sorted(d.name for d in home.glob("r[0-9]*") if d.is_dir())
+    for name,d in [('b16',grading.home/'b16'),('r7',grading.home/'r7')]+[(n,home/n) for n in rounds]:
         sets={}
-        if name in ('r9','r10') and (d/'adapter_config.json').exists():
+        if name in rounds and (d/'adapter_config.json').exists():
             (work/name).mkdir(exist_ok=True)
             for key in ['adapter_config.json','adapters.safetensors']:
                 if not (work/name/key).exists():shutil.copy2(d/key,work/name/key)
@@ -19,7 +24,7 @@ def collect():
             rec=grading.stats(d,s)
             if rec:
                 sets[s]=rec
-                if name in ('r9','r10'):shutil.copy2(d/(s+'.json'),work/name/(s+'.json'))
+                if name in rounds:shutil.copy2(d/(s+'.json'),work/name/(s+'.json'))
         v=summary[name]=dict(sets=sets)
         if len(sets)==len(grading.sets):
             base=summary['b16']['sets']
