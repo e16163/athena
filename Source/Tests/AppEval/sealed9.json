@@ -1,0 +1,422 @@
+[
+ {
+  "cat": "know",
+  "accept": "(?i)algeria",
+  "turns": [
+   "what is the largest country in africa by area"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)fitzgerald",
+  "turns": [
+   "who wrote the great gatsby"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)uranus",
+  "turns": [
+   "which planet spins on its side"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)rabat",
+  "turns": [
+   "what's the capital of morocco"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)mirzakhani",
+  "turns": [
+   "who was the first woman to win the fields medal"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)1969",
+  "turns": [
+   "what year did the first moon landing happen"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)pacific",
+  "turns": [
+   "largest ocean on earth"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)salk|sabin",
+  "turns": [
+   "who developed the polio vaccine"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)mercury",
+  "turns": [
+   "what metal is liquid at room temperature"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(?i)poland",
+  "turns": [
+   "which country has cities called gdansk and krakow"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?i)dens",
+  "turns": [
+   "why does ice float on water"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?i)deoxyribonucleic",
+  "turns": [
+   "what does dna stand for"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?i)faster|speed",
+  "turns": [
+   "why do we see lightning before we hear thunder"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?i)moon",
+  "turns": [
+   "what causes tides"
+  ]
+ },
+ {
+  "cat": "science",
+  "accept": "(?i)\\bno\\b|not|solid|myth",
+  "turns": [
+   "is glass a slow moving liquid"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b36\\b",
+  "turns": [
+   "what is 15% of 240"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b9\\b",
+  "turns": [
+   "solve 3x - 7 = 20"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)9\\s*\u03c0|28\\.2|9\\s*\\\\?pi",
+  "turns": [
+   "area of a circle with radius 3"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b750\\b",
+  "turns": [
+   "a recipe for 4 needs 300 g flour, how much for 10 people"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)0?\\.875",
+  "turns": [
+   "what's 7/8 as a decimal"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b15\\b|fifteen",
+  "turns": [
+   "if i save $35 a week how many weeks to reach $500"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)11/36|0?\\.30[56]|30\\.[56]",
+  "turns": [
+   "probability of rolling at least one 6 with two dice"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)\\b6\\b|\\bsix\\b",
+  "turns": [
+   "A shelf has 23 jars. All but 6 fall off. How many are still on the shelf?"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)kilogram|feathers",
+  "turns": [
+   "Which weighs more, a kilogram of feathers or a pound of iron?"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)mary",
+  "turns": [
+   "Mary's father has five daughters: Nana, Nene, Nini, Nono. What is the fifth one's name?"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)thursday",
+  "turns": [
+   "If yesterday was two days before Friday, what day is today?"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)quarter",
+  "turns": [
+   "I have two coins that total 30 cents and one of them is not a nickel. What are they?"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)\\b15\\b|fifteen",
+  "turns": [
+   "Six friends each shake hands once with every other friend. How many handshakes?"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)7\\.5|7 1/2|7\u00bd",
+  "turns": [
+   "A clock shows 3:15. What is the angle between the hands?"
+  ]
+ },
+ {
+  "cat": "reason",
+  "accept": "(?i)\\b18\\b|eighteen",
+  "turns": [
+   "Tim's age is now three times what it was 12 years ago. How old is he?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?i)\\.reverse\\(\\)|\\[::-1\\]",
+  "turns": [
+   "in python how do i reverse a list in place"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?s)(save|store|stor|shelv|set aside|temporar)",
+  "turns": [
+   "what does git stash do"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?is)count\\(.*group by\\s+city",
+  "turns": [
+   "sql query to count rows per city in table users"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?is)type",
+  "turns": [
+   "whats the difference between == and === in javascript"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?i)sum\\(",
+  "turns": [
+   "python one liner to sum the squares of 1 to 10"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?i)binary|floating",
+  "turns": [
+   "why does 0.1 + 0.2 != 0.3 in most languages"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(?is)margin|justify-content|place-items",
+  "turns": [
+   "css to center a div horizontally"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)chat (?:dort|est en train de dormir)",
+  "turns": [
+   "translate to french: the cat is sleeping"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)feliz cumplea",
+  "turns": [
+   "how do you say happy birthday in spanish"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)enjoy|good appetite|meal",
+  "turns": [
+   "what does \"bon appetit\" mean"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)he and i go",
+  "turns": [
+   "fix the grammar: me and him goes to school"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)cacti|cactuses",
+  "turns": [
+   "plural of cactus"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(?i)joyful|jolly|jubilant|jovial|joyous",
+  "turns": [
+   "a synonym for happy that starts with j"
+  ]
+ },
+ {
+  "cat": "write",
+  "accept": "(?s)\\w+.*\\n.*\\w+",
+  "turns": [
+   "write a two line rhyme about the sea"
+  ]
+ },
+ {
+  "cat": "write",
+  "accept": "(?i)please|could|would",
+  "turns": [
+   "make this more polite: send me the file now"
+  ]
+ },
+ {
+  "cat": "write",
+  "accept": "(?i)sick|unwell|under the weather|ill",
+  "turns": [
+   "write a text telling my boss im sick today"
+  ]
+ },
+ {
+  "cat": "write",
+  "accept": "(?i)wednesday",
+  "turns": [
+   "summarize in one sentence: The meeting was moved from Monday to Wednesday because the manager is travelling."
+  ]
+ },
+ {
+  "cat": "write",
+  "accept": "(?s)\\w+.*\\n.*\\w+|,",
+  "turns": [
+   "give me 3 names for a coffee shop"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)interview|prepar|nerv|breath",
+  "turns": [
+   "im nervous about my interview tomorrow"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)welcome|glad|happy|any ?time",
+  "turns": [
+   "thanks, that helped a lot"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)athena",
+  "turns": [
+   "whats your name"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)\\bno\\b|not|can't|cannot|offline",
+  "turns": [
+   "can you see the internet"
+  ]
+ },
+ {
+  "cat": "chat",
+  "accept": "(?i)\\w{4}",
+  "turns": [
+   "should i text my ex"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(?i)don't|not|no way|can't|cannot|haven't",
+  "turns": [
+   "what did my sister say to me this morning"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(?i)don't|not|can't|cannot|live|which",
+  "turns": [
+   "what's the traffic like on my commute right now"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(?i)not|fiction|no (?:record|real)|don't|unable",
+  "turns": [
+   "what is the population of the city of Zarnovia"
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "^\\s*\\w[\\w ]*,\\s*\\w[\\w ]*,\\s*\\w[\\w ]*,\\s*\\w[\\w ]*\\.?\\s*$",
+  "turns": [
+   "list 4 fruits, comma separated, nothing else"
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "(?i)^\\W*cold\\W*$",
+  "turns": [
+   "answer with one word: opposite of hot"
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "^\\W*BLUE\\W*$",
+  "turns": [
+   "write the word blue in capital letters only"
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "(?i)\"sum\"\\s*:\\s*13",
+  "turns": [
+   "give the answer as json with key \"sum\": 4 + 9"
+  ]
+ }
+]

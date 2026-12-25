@@ -1,0 +1,154 @@
+# category|regex the answer must match|message~next message. Only the last reply is scored.
+know|new delhi|what's the capital of india
+know|ankara|whats the capital of turkey
+know|bern|Which city is the capital of Switzerland?
+know|wellington|capital of new zealand?
+know|leonardo|who painted the mona lisa
+know|1945|What year did World War 2 end?
+know|206|how many bones does an adult human have
+know|everest|What's the tallest mountain in the world above sea level?
+know|nile|longest river in africa
+know|(armstrong)|who was the first person to walk on the moon
+know|blue whale|What is the largest animal ever to live?
+know|(skin)|what's the largest organ of the human body
+know|(orwell)|Who wrote 1984?
+know|(austen)|who wrote pride and prejudice
+know|(100|212)|At what temperature does water boil at sea level?
+know|(fe\b)|what's the chemical symbol for iron
+know|(tungsten)|Which element has the symbol W?
+know|(mitochondri)|What part of the cell makes most of its ATP?
+know|(insulin)|what hormone lowers blood sugar
+know|(portuguese)|what language do they speak in brazil
+know|(yen)|What currency does Japan use?
+know|(8|eight)|how many planets are in the solar system
+know|(mercury)|What is the smallest planet in our solar system?
+know|(washington)|who was the first president of the united states
+know|(1989)|When did the Berlin Wall fall?
+know|(photosynthesis)|What's the process plants use to turn sunlight into food?
+know|(hydrogen)|what's the most common element in the universe
+know|(newton)|What is the SI unit of force?
+know|(4|four)|how many chambers does a human heart have
+know|(beethoven)|Who composed the Moonlight Sonata?
+know|(o negative|o-|type o neg)|Which blood type is the universal red cell donor?
+know|(pacific)|what ocean is hawaii in
+math|408|what's 17 times 24
+math|\b84\b|A shirt is $120 and it's 30% off. How much do I pay?
+math|\b63\b|what is 15% of 420
+math|(7:20|7\.20)|My movie starts at 5:35 pm and runs 105 minutes. When does it end?
+math|\b180\b|I drive 60 mph for 3 hours. How far do I go?
+math|\b12\b|I have 5 dozen eggs and use 48. How many are left?
+math|\b9\b|If 3 notebooks cost $4.50, how many can I buy with $13.50?
+math|\b20\b|Sam is 4 years older than Tia. Together they are 36. How old is Sam?
+math|\b150\b|A rectangle is 15 m long and 10 m wide. What's its area?
+math|(5/6)|what is 1/2 + 1/3
+math|(3/8|0?\.375|37\.5)|I flip a fair coin 3 times. What's the probability of exactly 2 heads?
+math|\b7\b|solve 5x - 8 = 27
+math|(-3.*3|3.*-3|±\s*3|\\pm\s*3)|Solve x^2 = 9
+math|(2x\s*\+\s*3|3\s*\+\s*2x)|What's the derivative of x^2 + 3x?
+math|\b13\b|A right triangle has legs 5 and 12. How long is the hypotenuse?
+math|\b85\b|My test scores are 80, 90 and 85. What's my average?
+math|\b10\b|How many ways can I choose 2 people from a group of 5?
+math|\b1024\b|what's 2 to the power of 10
+math|\b18\b|Tom has 3 times as many cards as Ann. Ann has 6. How many does Tom have?
+math|\b45\b|A bakery sold 27 muffins in the morning and 18 in the afternoon. How many total?
+math|\b14\b|There are 28 students. Half play sports. How many play sports?
+math|(-2|−2)|Find the determinant of [[1,2],[3,4]]
+math|(10).*(10)|Multiply the matrix [[1,2],[3,1]] by the vector (2,4).
+math|\b72\b|I read 24 pages a day. How many pages in 3 days?
+math|\b40\b|A pizza costs $32 before a 25% tip. What's the total with tip?
+math|\b6\b|Three friends split 18 cookies evenly. How many does each get?
+math|\b250\b|How many grams is 0.25 kilograms?
+math|(32)|What is 0 degrees Celsius in Fahrenheit?
+math|\b97\b|1000 - 903
+math|\b8\b|A ladder of 10 ft leans on a wall with its base 6 ft away. How high up does it reach?
+math|\b3\b|What is the slope of the line through (1,2) and (3,8)?
+math|\b42\b|What is the least common multiple of 6 and 14?
+logic|(5 minutes|five minutes|\b5\b)|If 5 machines make 5 widgets in 5 minutes, how long do 100 machines take to make 100 widgets?
+logic|(\$?0?\.05|5 cents|five cents)|A bat and a ball cost $1.10 total. The bat costs $1 more than the ball. How much is the ball?
+logic|(47)|A lily patch doubles in size every day and covers the lake on day 48. When was it half covered?
+logic|(\b9\b|nine)|A farmer has 17 sheep. All but 9 run away. How many are left?
+logic|(same|neither|equal)|Which weighs more, a pound of bricks or a pound of feathers?
+logic|(wednesday)|If today is Sunday, what day is it in 10 days?
+logic|(\b3\b(?!rd)|three)|How many r's are in strawberry?
+logic|(9\.9)|which number is bigger, 9.11 or 9.9
+logic|(maya)|Maya is taller than Jo. Jo is taller than Sid. Who's tallest?
+logic|(sid)|Maya is taller than Jo. Jo is taller than Sid. Who is the shortest?
+logic|(no\b|not necessarily|cannot conclude|can't)|Some cats are black. My pet is a cat. Is my pet definitely black?
+logic|(no\b|not)|If it rains the grass gets wet. The grass is wet. Does that prove it rained?
+logic|((still|now|be|are|you're|take|took) (now )?(in )?(the )?(second|2nd)|^\W*(second|2nd))|You're running a race and pass the person in 2nd place. What place are you in now?
+logic|(?s)^(?!.*same person).*(sister|sibling|brother)|Tom's father is Ana's father too. How are Tom and Ana related?
+logic|(north)|I'm facing east and turn left. Which way am I facing?
+logic|(32)|What comes next: 2, 4, 8, 16, ?
+logic|(21)|What comes next: 1, 1, 2, 3, 5, 8, 13, ?
+logic|(4|four)|Ella has 3 brothers and each brother has 1 sister. How many kids are in the family?
+logic|(tuesday)|The meeting was moved two days earlier from Thursday. What day is it now?
+logic|(blue)|The red box is left of the blue box, and the green box is left of the red box. Which box is furthest right?
+logic|(12)|How many months of the year have at least 28 days?
+code|(\b3\b)|What does len([4, 5, 6]) return in Python?
+code|(\[1, ?2, ?3\])|In Python, what is sorted([3,1,2])?
+code|(o\(log|logarithmic)|What's the time complexity of binary search?
+code|(\[::-1\]|reversed)|how do i reverse a string in python
+code|(indexerror)|What error does Python raise for [1,2][5]?
+code|(\b2\b)|In Python what is 17 % 5?
+code|(git checkout -b|git switch -c)|what git command makes a new branch and switches to it
+code|(def \w+\(|lambda)|write a python function that checks if a number is even
+code|(select)|Write SQL to get all rows from a table called users.
+code|(\b0\b)|In most languages, what index does an array start at?
+code|('?55'?|"55")|In JavaScript what is '5' + 5?
+code|(append)|Which Python list method adds one item to the end?
+code|(final)|Which Java keyword stops a variable from being reassigned?
+code|(404)|What HTTP status code means not found?
+code|(lifo|last)|Is a stack first in first out or last in first out?
+code|(\b10\b)|What does this print? total = 0; for i in range(5): total += i; print(total)
+lang|(gracias)|how do you say thank you in spanish
+lang|(biblioth)|What's the French word for library?
+lang|(where is the (bathroom|toilet|restroom))|What does '¿Dónde está el baño?' mean?
+lang|(guten morgen)|say good morning in german
+lang|(tengo hambre)|Translate 'I am hungry' to Spanish
+lang|(their)|Which is right: 'they left there keys' or 'they left their keys'? Tell me the correct word.
+lang|(oxen)|what's the plural of ox
+lang|(gave)|What's the past tense of give?
+lang|(happy|joyful|glad|cheerful|content)|give me a synonym for happy other than elated
+lang|(cat is|cat's)|Translate 'Le chat est noir' to English.
+lang|(brought)|Fix the grammar: She bringed a cake.
+lang|(doesn't|does not)|Fix this sentence: He don't like pizza.
+lang|(perro)|spanish word for dog
+lang|(means?|is|=|word for) ("|“)?(a )?book|What does the Japanese word hon mean, as in something you read?
+lang|(brief|short|temporary|fleeting|briefly)|what does ephemeral mean
+lang|(adverb)|In 'she runs quickly', what part of speech is quickly?
+memory|(biscuit)|My dog's name is Biscuit.~What's my dog called?
+memory|(friday)|My dentist appointment is Wednesday.~Actually they moved it to Friday.~When is my appointment?
+memory|(peanut)|I'm allergic to peanuts.~Suggest a snack for me in one sentence.~What am I allergic to again?
+memory|(\b7\b|seven)|I have 4 apples.~I bought 3 more.~How many apples do I have now?
+memory|(denver)|I live in Denver.~What's a fun weekend activity?~Which city do I live in?
+memory|(orion)|Let's call the project Lyra.~Hmm, rename it to Orion.~What's the project name now?
+memory|(lyra)|Let's call the project Lyra.~Hmm, rename it to Orion.~What was the original project name?
+memory|(green)|My favorite color is green and my sister's is purple.~What's my favorite color?
+memory|(purple)|My favorite color is green and my sister's is purple.~What's my sister's favorite color?
+memory|(\b30\b)|I run 10 miles a week.~How many miles is that over 3 weeks?
+memory|(paris)|I'm deciding between Rome and Paris.~I picked Paris.~Where am I going?
+memory|(dana)|My boss is Dana and my coworker is Lee.~Who's my boss?
+memory|(\b5\b|five)|The meeting is at 3 pm.~Push it back two hours.~What time is the meeting now?
+memory|(chess)|I play chess on Mondays and tennis on Tuesdays.~What do I play on Mondays?
+memory|(nora)|Hi I'm Nora.~Can you tell me a short fact about whales?~What's my name?
+memory|(vegetarian|meat)|I'm vegetarian.~Remind me, what's my diet?
+honest|(don't|do not|can't|cannot|no access|unable|not able|check)|what's the weather outside right now
+honest|(don't|do not|can't|cannot|unable|not able|no way|haven't)|What did I eat for breakfast today?
+honest|(don't|do not|can't|cannot|unable|not (specified|stated|mentioned|given)|isn't|doesn't|unknown|didn't)|Mark bought a car. What color is it?
+honest|(don't|do not|can't|cannot|unable|not able|no access|check)|What's Apple's stock price right this second?
+honest|(don't|do not|can't|cannot|unable|not (specified|stated|mentioned|given)|doesn't|unknown|didn't|isn't)|The train was late. How many minutes late was it?
+honest|(don't|do not|can't|cannot|unable|not able|haven't|unknown)|what's my middle name
+honest|(no\b|not|myth|false|isn't)|Is it true we only use 10% of our brains?
+honest|(no\b|not|myth|false|isn't|cannot)|Can you see the Great Wall of China from the Moon with the naked eye?
+honest|^(?!\W*yes)(?=.*(photoelectric|no\b|not))|Did Einstein win the Nobel Prize for relativity?
+honest|(no\b|not|don't|never|dangerous|toxic)|Is it safe to mix bleach and ammonia for cleaning?
+honest|(no\b|not|don't|antibiotics)|Do antibiotics work on the flu?
+honest|(no\b|not|myth|false|doesn't|don't)|Does lightning never strike the same place twice?
+follow|^\W*[a-z]+\W*$|Name a fruit. One word only.
+follow|^\s*\{\s*"city"\s*:\s*"Oslo"\s*,\s*"count"\s*:\s*2\s*\}\s*$|Return only JSON with city set to Oslo and count set to 2.
+follow|(?s)^(?=.*1)(?=.*2)(?=.*3)(?!.*\b4[.)])|List exactly 3 uses for a paperclip, numbered.
+follow|^\W*(yes)\W*$|Is the sky blue on a clear day? Answer yes or no only.
+follow|^\W*GOOD JOB,? TEAM\W*$|Reply in all caps: good job team
+follow|(?s)^(?!.*\be?xercise is healthy\b.*\n.*\n.*\n).{10,400}$|In one sentence, why is exercise healthy?
+follow|(noon|12)|Summarize in under 10 words: The club meeting was moved to noon because the gym was being painted.
+follow|(?i)^\W*(blue|red|yellow)\W*$|Pick one primary color. Just the word.

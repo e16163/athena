@@ -21,7 +21,15 @@ targets:
     - Art/Kythori.icns
     - path: Tutor.js
       buildPhase: resources
-    - path: TutorModel
+    - path: Release/Combo/wiki.sqlite
+      buildPhase: resources
+    - path: Release/Combo/TutorModel
+      type: folder
+      buildPhase: resources
+    - path: Release/Combo/TutorHelper
+      type: folder
+      buildPhase: resources
+    - path: Release/Combo/TutorAdapter
       type: folder
       buildPhase: resources
     settings:
@@ -32,7 +40,7 @@ targets:
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
         PRODUCT_NAME: Athena
-        CURRENT_PROJECT_VERSION: 10
+        CURRENT_PROJECT_VERSION: 20
         INFOPLIST_KEY_CFBundleDisplayName: Athena
         MARKETING_VERSION: '0.5'
     dependencies:
@@ -58,6 +66,8 @@ targets:
     - Art/Kythori.icns
     - path: Tutor.js
       buildPhase: resources
+    - path: Release/Combo/wiki.sqlite
+      buildPhase: resources
     - path: TutorModel
       type: folder
       buildPhase: resources
@@ -69,7 +79,7 @@ targets:
         CODE_SIGN_IDENTITY: "-"
         CODE_SIGN_STYLE: Manual
         PRODUCT_NAME: KythoriProbe
-        CURRENT_PROJECT_VERSION: 10
+        CURRENT_PROJECT_VERSION: 17
         INFOPLIST_KEY_CFBundleDisplayName: Athena
         MARKETING_VERSION: '0.5'
     dependencies:

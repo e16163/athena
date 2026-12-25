@@ -9,7 +9,8 @@ const current=measure(require('../Tutor.js'));
 console.log('18 independent prompts, JS string lengths',current);
 if(process.argv[2])console.log('Baseline',measure(require(require('node:path').resolve(process.argv[2]))));
 assert.equal(current.systems,1);
-assert(current.characters<7000);
+// 7188 with the current rules. Shorter wordings scored worse in Tests/AppEval.
+assert(current.characters<7300);
 // Synthetic fixtures validate reporting only. No model is invoked here.
 const rows=['local','system'].flatMap(id=>cases.map((q,i)=>[id,q,i===0?'vision':i===11||i===12?'lookup':id==='local'?'Qwen · offline':'On device','response','500','100',i===2?'hit':'miss','20']));
 const r=compare(rows,rows);

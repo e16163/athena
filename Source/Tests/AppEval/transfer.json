@@ -1,0 +1,310 @@
+[
+ {
+  "cat": "spell",
+  "accept": "(?i)rorrim",
+  "turns": [
+   "write mirror in reverse order"
+  ]
+ },
+ {
+  "cat": "spell",
+  "accept": "(?i)otamot",
+  "turns": [
+   "if you flip the letters of tomato around what do you get"
+  ]
+ },
+ {
+  "cat": "spell",
+  "accept": "(?i)robrah",
+  "turns": [
+   "Reverse this word for me: harbor"
+  ]
+ },
+ {
+  "cat": "spell",
+  "accept": "(?i)\\br\\b",
+  "turns": [
+   "what's the third letter in \"giraffe\""
+  ]
+ },
+ {
+  "cat": "spell",
+  "accept": "(?i)\\bk\\b",
+  "turns": [
+   "Which letter comes fifth in the word \"blanket\"?"
+  ]
+ },
+ {
+  "cat": "spell",
+  "accept": "(?i)\\bs\\b.*\\bz\\b",
+  "turns": [
+   "last letter of \"octopus\" and first letter of \"zebra\", in that order"
+  ]
+ },
+ {
+  "cat": "count",
+  "accept": "(?i)\\b10\\b|\\bten\\b",
+  "turns": [
+   "how many letters are in the word \"strawberry\""
+  ]
+ },
+ {
+  "cat": "order",
+  "accept": "(?i)(?s)mei.*priya.*luis.*tom",
+  "turns": [
+   "Priya finished before Luis but after Mei. Luis finished before Tom. List them from first to last."
+  ]
+ },
+ {
+  "cat": "order",
+  "accept": "(?i)school",
+  "turns": [
+   "The bakery is north of the bank. The school is south of the bank. The park is north of the bakery. Which is furthest south?"
+  ]
+ },
+ {
+  "cat": "order",
+  "accept": "(?i)\\ba\\b",
+  "turns": [
+   "Box A weighs more than B. C weighs less than B. D weighs more than A. Which box is second heaviest?"
+  ]
+ },
+ {
+  "cat": "work",
+  "accept": "(?i)\\b12\\b",
+  "turns": [
+   "One tap fills a bath in 20 minutes and another fills it in 30. Both on, how long until it's full?"
+  ]
+ },
+ {
+  "cat": "work",
+  "accept": "(?i)\\b15\\b",
+  "turns": [
+   "Printer A does a job in 10 minutes. With printer B helping it takes 6. How long would B take alone?"
+  ]
+ },
+ {
+  "cat": "work",
+  "accept": "(?i)\\b6\\b|\\bsix\\b",
+  "turns": [
+   "Three people dig a ditch in 8 hours. At the same pace, how long for four people?"
+  ]
+ },
+ {
+  "cat": "walk",
+  "accept": "(?i)\\b5\\b|\\bfive\\b",
+  "turns": [
+   "A robot goes 7 steps up, 3 left, 2 down, 3 right. How far is it from where it began?"
+  ]
+ },
+ {
+  "cat": "walk",
+  "accept": "(?i)\\beast\\b",
+  "turns": [
+   "Facing north, I turn right, then right again, then left. Which way am I facing?"
+  ]
+ },
+ {
+  "cat": "walk",
+  "accept": "(?i)\\b9\\b|\\bnine\\b|ninth",
+  "turns": [
+   "An elevator starts on floor 8, goes down 5, up 9, down 3. What floor is it on?"
+  ]
+ },
+ {
+  "cat": "draw",
+  "accept": "(?i)\\b5\\b|\\bfive\\b",
+  "turns": [
+   "A bag has 4 kinds of candy, lots of each. How many do I grab to be sure I have two the same?"
+  ]
+ },
+ {
+  "cat": "draw",
+  "accept": "(?i)\\b3\\b|\\bthree\\b",
+  "turns": [
+   "There are 10 black gloves and 10 white gloves loose in a box, no left or right. How many must I pull to be sure of 2 matching?"
+  ]
+ },
+ {
+  "cat": "draw",
+  "accept": "(?i)\\b13\\b|thirteen",
+  "turns": [
+   "How many people must be in a room to be certain two were born in the same month?"
+  ]
+ },
+ {
+  "cat": "trace",
+  "accept": "(?i)\\b30\\b",
+  "turns": [
+   "What is printed? total = 0; for n in [3, 5, 8]: total = total * 2 + n; print(total)"
+  ]
+ },
+ {
+  "cat": "trace",
+  "accept": "(?i)cbaabc",
+  "turns": [
+   "s = \"abc\"; s = s[::-1] + s; what is s?"
+  ]
+ },
+ {
+  "cat": "trace",
+  "accept": "(?i)2\\D{1,5}3\\D{1,5}3",
+  "turns": [
+   "let a = [1,2,3]; a.push(a.length); a.shift(); What does a contain in JavaScript?"
+  ]
+ },
+ {
+  "cat": "trace",
+  "accept": "(?i)\\b105\\b",
+  "turns": [
+   "def f(n): return 1 if n <= 1 else n * f(n - 2). What is f(7)?"
+  ]
+ },
+ {
+  "cat": "seq",
+  "accept": "(?i)\\b38\\b",
+  "turns": [
+   "Next term: 3, 6, 11, 18, 27"
+  ]
+ },
+ {
+  "cat": "seq",
+  "accept": "(?i)\\b36\\b",
+  "turns": [
+   "What comes after 1, 4, 9, 16, 25?"
+  ]
+ },
+ {
+  "cat": "seq",
+  "accept": "(?i)\\b95\\b",
+  "turns": [
+   "2, 5, 11, 23, 47, what's next"
+  ]
+ },
+ {
+  "cat": "filter",
+  "accept": "(?i)\\b111\\b",
+  "turns": [
+   "Out of 14, 27, 33, 40, 51 and 62, which are multiples of 3? What do they add up to?"
+  ]
+ },
+ {
+  "cat": "filter",
+  "accept": "(?i)\\b43\\b",
+  "turns": [
+   "Add the odd numbers here: 4, 7, 12, 15, 18, 21"
+  ]
+ },
+ {
+  "cat": "filter",
+  "accept": "(?i)3\\D+7\\D+19\\D+42\\D+88",
+  "turns": [
+   "Sort these from smallest to largest: 42, 7, 19, 88, 3"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(?i)\\bno\\b|not (?:necessarily|follow)",
+  "turns": [
+   "Every poet is a dreamer. Some dreamers are pilots. Does it follow that some poets are pilots?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(?i)\\bno\\b|did not rain",
+  "turns": [
+   "If it rains the match is off. The match was not off. Did it rain?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(?i)box 2|box two|second box",
+  "turns": [
+   "One of three boxes holds a prize. Box 1 says \"it's in here\", box 2 says \"it's not in here\", box 3 says \"it's not in box 1\". Only one statement is true. Where is the prize?"
+  ]
+ },
+ {
+  "cat": "words",
+  "accept": "WORDS5",
+  "turns": [
+   "Describe winter in exactly five words."
+  ]
+ },
+ {
+  "cat": "words",
+  "accept": "WORDS4",
+  "turns": [
+   "Give me a four word slogan for a bike shop, nothing else."
+  ]
+ },
+ {
+  "cat": "state",
+  "accept": "(?i)table",
+  "turns": [
+   "I put a coin in a cup, turn the cup upside down on the table, then lift the cup and put it in the fridge. Where is the coin?"
+  ]
+ },
+ {
+  "cat": "state",
+  "accept": "(?i)\\bbag\\b",
+  "turns": [
+   "Sam has the key. Sam gives it to Ruth, who drops it in a drawer. Bo moves everything in the drawer to a bag. Where is the key?"
+  ]
+ },
+ {
+  "cat": "state",
+  "accept": "(?i)\\b8\\b|\\beight\\b",
+  "turns": [
+   "A jar holds 12 cookies. Mia eats 3, Leo eats twice as many as Mia, then Mum adds 5. How many now?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b50\\b",
+  "turns": [
+   "A shirt costs $25 after a 50% discount. What was the original price?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b5\\b|\\bfive\\b",
+  "turns": [
+   "If 5 machines make 5 toys in 5 minutes, how long do 100 machines take to make 100 toys?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)0\\.05|5 cents|five cents",
+  "turns": [
+   "A bat and ball cost $1.10 together. The bat costs $1 more than the ball. What does the ball cost?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)\\b11\\b",
+  "turns": [
+   "The average of 4 numbers is 9. Three of them are 5, 8 and 12. What is the fourth?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(?i)3 h\\w* (?:and )?35|215 min|3:35",
+  "turns": [
+   "A train leaves at 9:40 and arrives at 13:15. How long is the trip?"
+  ]
+ },
+ {
+  "cat": "gap",
+  "accept": "(?i)depend|need|know|without|not enough|not provide|not given|missing|cannot|can.t",
+  "turns": [
+   "My car's tank is half full. How many miles can I drive?"
+  ]
+ },
+ {
+  "cat": "gap",
+  "accept": "(?i)depend|need|know|without|not enough|not provide|not given|missing|cannot|can.t",
+  "turns": [
+   "Lena is 4 inches taller than Max. How tall is Lena?"
+  ]
+ }
+]

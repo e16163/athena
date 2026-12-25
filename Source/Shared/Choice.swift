@@ -29,6 +29,6 @@ struct ChoiceCheck {
                 return "**"+letter+".** "+options[i]
             }
         }
-        return "I couldn’t identify a single choice. Try asking in Chat."
+        return "I couldn’t settle on one choice. Try asking in Chat."
     }
 }

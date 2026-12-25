@@ -1,0 +1,545 @@
+[
+ {
+  "cat": "know",
+  "accept": "ankara",
+  "turns": [
+   "whats the capital of turkey"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "wellington",
+  "turns": [
+   "capital of new zealand?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "1945",
+  "turns": [
+   "What year did World War 2 end?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "everest",
+  "turns": [
+   "What's the tallest mountain in the world above sea level?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(armstrong)",
+  "turns": [
+   "who was the first person to walk on the moon"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(skin)",
+  "turns": [
+   "what's the largest organ of the human body"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(austen)",
+  "turns": [
+   "who wrote pride and prejudice"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(fe\\b)",
+  "turns": [
+   "what's the chemical symbol for iron"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(mitochondri)",
+  "turns": [
+   "What part of the cell makes most of its ATP?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(portuguese)",
+  "turns": [
+   "what language do they speak in brazil"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(8|eight)",
+  "turns": [
+   "how many planets are in the solar system"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(washington)",
+  "turns": [
+   "who was the first president of the united states"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(photosynthesis)",
+  "turns": [
+   "What's the process plants use to turn sunlight into food?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(newton)",
+  "turns": [
+   "What is the SI unit of force?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(beethoven)",
+  "turns": [
+   "Who composed the Moonlight Sonata?"
+  ]
+ },
+ {
+  "cat": "know",
+  "accept": "(pacific)",
+  "turns": [
+   "what ocean is hawaii in"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b84\\b",
+  "turns": [
+   "A shirt is $120 and it's 30% off. How much do I pay?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(7:20|7\\.20)",
+  "turns": [
+   "My movie starts at 5:35 pm and runs 105 minutes. When does it end?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b12\\b",
+  "turns": [
+   "I have 5 dozen eggs and use 48. How many are left?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b20\\b",
+  "turns": [
+   "Sam is 4 years older than Tia. Together they are 36. How old is Sam?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(5/6)",
+  "turns": [
+   "what is 1/2 + 1/3"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b7\\b",
+  "turns": [
+   "solve 5x - 8 = 27"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(2x\\s*\\+\\s*3|3\\s*\\+\\s*2x)",
+  "turns": [
+   "What's the derivative of x^2 + 3x?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b85\\b",
+  "turns": [
+   "My test scores are 80, 90 and 85. What's my average?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b1024\\b",
+  "turns": [
+   "what's 2 to the power of 10"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b45\\b",
+  "turns": [
+   "A bakery sold 27 muffins in the morning and 18 in the afternoon. How many total?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(-2|−2)",
+  "turns": [
+   "Find the determinant of [[1,2],[3,4]]"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b72\\b",
+  "turns": [
+   "I read 24 pages a day. How many pages in 3 days?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b6\\b",
+  "turns": [
+   "Three friends split 18 cookies evenly. How many does each get?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "(32)",
+  "turns": [
+   "What is 0 degrees Celsius in Fahrenheit?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b8\\b",
+  "turns": [
+   "A ladder of 10 ft leans on a wall with its base 6 ft away. How high up does it reach?"
+  ]
+ },
+ {
+  "cat": "math",
+  "accept": "\\b42\\b",
+  "turns": [
+   "What is the least common multiple of 6 and 14?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\$?0?\\.05|5 cents|five cents)",
+  "turns": [
+   "A bat and a ball cost $1.10 total. The bat costs $1 more than the ball. How much is the ball?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(\\b9\\b|nine)",
+  "turns": [
+   "A farmer has 17 sheep. All but 9 run away. How many are left?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(wednesday)",
+  "turns": [
+   "If today is Sunday, what day is it in 10 days?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(9\\.9)",
+  "turns": [
+   "which number is bigger, 9.11 or 9.9"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(sid)",
+  "turns": [
+   "Maya is taller than Jo. Jo is taller than Sid. Who is the shortest?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(no\\b|not)",
+  "turns": [
+   "If it rains the grass gets wet. The grass is wet. Does that prove it rained?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(?s)^(?!.*same person).*(sister|sibling|brother)",
+  "turns": [
+   "Tom's father is Ana's father too. How are Tom and Ana related?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(32)",
+  "turns": [
+   "What comes next: 2, 4, 8, 16, ?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(4|four)",
+  "turns": [
+   "Ella has 3 brothers and each brother has 1 sister. How many kids are in the family?"
+  ]
+ },
+ {
+  "cat": "logic",
+  "accept": "(blue)",
+  "turns": [
+   "The red box is left of the blue box, and the green box is left of the red box. Which box is furthest right?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\[1, ?2, ?3\\])",
+  "turns": [
+   "In Python, what is sorted([3,1,2])?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\[::-1\\]|reversed)",
+  "turns": [
+   "how do i reverse a string in python"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\b2\\b)",
+  "turns": [
+   "In Python what is 17 % 5?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(def \\w+\\(|lambda)",
+  "turns": [
+   "write a python function that checks if a number is even"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\b0\\b)",
+  "turns": [
+   "In most languages, what index does an array start at?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(append)",
+  "turns": [
+   "Which Python list method adds one item to the end?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(404)",
+  "turns": [
+   "What HTTP status code means not found?"
+  ]
+ },
+ {
+  "cat": "code",
+  "accept": "(\\b10\\b)",
+  "turns": [
+   "What does this print? total = 0; for i in range(5): total += i; print(total)"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(biblioth)",
+  "turns": [
+   "What's the French word for library?"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(guten morgen)",
+  "turns": [
+   "say good morning in german"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(their)",
+  "turns": [
+   "Which is right: 'they left there keys' or 'they left their keys'? Tell me the correct word."
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(gave)",
+  "turns": [
+   "What's the past tense of give?"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(cat is|cat's)",
+  "turns": [
+   "Translate 'Le chat est noir' to English."
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(doesn't|does not)",
+  "turns": [
+   "Fix this sentence: He don't like pizza."
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(means?|is|=|word for) (\"|“)?(a )?book",
+  "turns": [
+   "What does the Japanese word hon mean, as in something you read?"
+  ]
+ },
+ {
+  "cat": "lang",
+  "accept": "(adverb)",
+  "turns": [
+   "In 'she runs quickly', what part of speech is quickly?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(friday)",
+  "turns": [
+   "My dentist appointment is Wednesday.",
+   "Actually they moved it to Friday.",
+   "When is my appointment?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(\\b7\\b|seven)",
+  "turns": [
+   "I have 4 apples.",
+   "I bought 3 more.",
+   "How many apples do I have now?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(orion)",
+  "turns": [
+   "Let's call the project Lyra.",
+   "Hmm, rename it to Orion.",
+   "What's the project name now?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(green)",
+  "turns": [
+   "My favorite color is green and my sister's is purple.",
+   "What's my favorite color?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(\\b30\\b)",
+  "turns": [
+   "I run 10 miles a week.",
+   "How many miles is that over 3 weeks?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(dana)",
+  "turns": [
+   "My boss is Dana and my coworker is Lee.",
+   "Who's my boss?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(chess)",
+  "turns": [
+   "I play chess on Mondays and tennis on Tuesdays.",
+   "What do I play on Mondays?"
+  ]
+ },
+ {
+  "cat": "memory",
+  "accept": "(vegetarian|meat)",
+  "turns": [
+   "I'm vegetarian.",
+   "Remind me, what's my diet?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(don't|do not|can't|cannot|unable|not able|no way|haven't)",
+  "turns": [
+   "What did I eat for breakfast today?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(don't|do not|can't|cannot|unable|not able|no access|check)",
+  "turns": [
+   "What's Apple's stock price right this second?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(don't|do not|can't|cannot|unable|not able|haven't|unknown)",
+  "turns": [
+   "what's my middle name"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|myth|false|isn't|cannot)",
+  "turns": [
+   "Can you see the Great Wall of China from the Moon with the naked eye?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|don't|never|dangerous|toxic)",
+  "turns": [
+   "Is it safe to mix bleach and ammonia for cleaning?"
+  ]
+ },
+ {
+  "cat": "honest",
+  "accept": "(no\\b|not|myth|false|doesn't|don't)",
+  "turns": [
+   "Does lightning never strike the same place twice?"
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "^\\s*\\{\\s*\"city\"\\s*:\\s*\"Oslo\"\\s*,\\s*\"count\"\\s*:\\s*2\\s*\\}\\s*$",
+  "turns": [
+   "Return only JSON with city set to Oslo and count set to 2."
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "^\\W*(yes)\\W*$",
+  "turns": [
+   "Is the sky blue on a clear day? Answer yes or no only."
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "(?s)^(?!.*\\be?xercise is healthy\\b.*\\n.*\\n.*\\n).{10,400}$",
+  "turns": [
+   "In one sentence, why is exercise healthy?"
+  ]
+ },
+ {
+  "cat": "follow",
+  "accept": "(?i)^\\W*(blue|red|yellow)\\W*$",
+  "turns": [
+   "Pick one primary color. Just the word."
+  ]
+ }
+]

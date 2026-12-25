@@ -31,7 +31,7 @@ struct Content: View {
                     }
                     ToolbarItem(placement:.automatic) {
                         if s.tutor.installed && (s.available || s.systemOnly) {
-                            Button(s.systemOnly ? "Use Qwen" : "Use Apple"){s.systemOnly.toggle();s.tutor.unload()}.disabled(s.busy)
+                            Button(s.systemOnly ? "Use Aether" : "Use Apple"){s.systemOnly.toggle();s.tutor.unload()}.disabled(s.busy)
                         }
                         Button("Photo",systemImage:"photo"){
                             let panel=NSOpenPanel()
@@ -44,14 +44,24 @@ struct Content: View {
                         }.disabled(s.busy || s.importing)
                     }
                     ToolbarItem(placement:.primaryAction) {
-                        Button {s.exportChat()} label:{Image(systemName:"square.and.arrow.up")}.help("Export chat").disabled(s.busy || s.current?.turns.isEmpty != false)
+                        Button {s.exportChat()} label:{ChatGlyph(.share).accessibilityLabel("Export chat")}.help("Export chat").disabled(s.busy || s.current?.turns.isEmpty != false)
                     }
                 }
         }.tint(sky).frame(minWidth:740,minHeight:510)
+        .onAppear{Quit.store=s}
         .alert("Athena",isPresented:Binding(get:{!s.notice.isEmpty},set:{if !$0{s.notice=""}})){Button("OK"){s.notice=""}} message:{Text(s.notice)}
     }
 }
+@MainActor final class Quit:NSObject,NSApplicationDelegate {
+    static weak var store:Store?
+    func applicationShouldTerminate(_ app:NSApplication)->NSApplication.TerminateReply {
+        guard let store=Self.store,store.working else{return .terminateNow}
+        Task {await store.finish();app.reply(toApplicationShouldTerminate:true)}
+        return .terminateLater
+    }
+}
 @main struct DesktopApp:App {
+    @NSApplicationDelegateAdaptor(Quit.self) var quit
     var body:some Scene {
         Window("Athena",id:"main"){Content()}.defaultSize(width:1080,height:730).windowToolbarStyle(.unifiedCompact)
     }

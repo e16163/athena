@@ -5,6 +5,13 @@ import ImageIO
 import Vision
 #if canImport(MLXVLM)
 import MLXVLM
+#if os(iOS) || MAPPED
+import MLX
+import MLXNN
+#endif
+#if os(iOS)
+import UIKit
+#endif
 import Metal
 import MLXLMCommon
 import Tokenizers
@@ -34,11 +41,67 @@ struct LocalVocabulary:MLXLMCommon.TokenizerLoader {
         }
     }
 }
+#if os(iOS) || MAPPED
+// iOS closes an app that holds too much memory, but file pages do not count: it can drop them and
+// read them again. So point the model at its weights in the app bundle instead of copying 2.4 GB in.
+func mappedModel(from folder:URL,roomy:Bool) async throws -> ModelContainer {
+    struct Tensor:Decodable {let dtype:String,shape:[Int],data_offsets:[Int]}
+    enum Entry:Decodable {
+        case tensor(Tensor),other
+        init(from decoder:any Swift.Decoder){self=(try? Tensor(from:decoder)).map{.tensor($0)} ?? .other}
+    }
+    let types:[String:DType]=["BF16":.bfloat16,"F16":.float16,"F32":.float32,"U32":.uint32]
+    let file=try Data(contentsOf:folder.appending(path:"model.safetensors"),options:.alwaysMapped) as NSData
+    guard file.length>8 else{throw LocalIssue.missingQwen}
+    let header=Int(file.bytes.loadUnaligned(as:UInt64.self))
+    guard header>0,header<file.length-8 else{throw LocalIssue.missingQwen}
+    let entries=try JSONDecoder().decode([String:Entry].self,from:file.subdata(with:NSRange(location:8,length:header)))
+    let start=UnsafeMutableRawPointer(mutating:file.bytes),page=Int(getpagesize())
+    var weights=[String:MLXArray]()
+    for (name,entry) in entries {
+        guard case .tensor(let t)=entry else{continue}
+        let from=8+header+t.data_offsets[0],size=t.data_offsets[1]-t.data_offsets[0]
+        guard let type=types[t.dtype],size>0,from+size<=file.length,size==t.shape.reduce(type.size,*) else{throw LocalIssue.missingQwen}
+        if size<page {
+            weights[name]=MLXArray(Data(bytes:start+from,count:size),t.shape,dtype:type)
+            continue
+        }
+        // Metal can only borrow whole pages, so borrow the pages around the tensor and slice it out.
+        // stage_combo.sh pads the file so every tensor starts on a multiple of its element size.
+        let lead=from%page,count=size/type.size
+        guard lead%type.size==0 else{throw LocalIssue.missingQwen}
+        let span=(lead+size+page-1)/page*page
+        let pages=MLXArray(rawPointer:start+from-lead,[span/type.size],dtype:type){withExtendedLifetime(file){}}
+        weights[name]=pages[(lead/type.size)..<(lead/type.size+count)].reshaped(t.shape)
+    }
+    let settings=try Data(contentsOf:folder.appending(path:"config.json"))
+    let base=try JSONDecoder().decode(BaseConfiguration.self,from:settings)
+    let model=try Qwen35(JSONDecoder().decode(Qwen35Configuration.self,from:settings))
+    weights=try model.sanitize(weights:weights,metadata:["format":"mlx"])
+    quantize(model:model){path,_ in
+        weights[path+".scales"]==nil ? nil : base.perLayerQuantization?.quantization(layer:path)?.asTuple
+    }
+    try model.update(parameters:ModuleParameters.unflattened(weights),verify:[.all])
+    // Copies 430 MB so that answers match the standard loader word for word. Skip it when short of room.
+    if roomy {try model.prepare()}
+    eval(model)
+    let words=try await LocalVocabulary().load(from:folder)
+    let processor=try Qwen3VLProcessor(JSONDecoder().decode(Qwen3VLProcessorConfiguration.self,
+        from:Data(contentsOf:folder.appending(path:"preprocessor_config.json"))),tokenizer:words)
+    return ModelContainer(context:ModelContext(
+        configuration:ModelConfiguration(directory:folder,eosTokenIds:base.effectiveEOSTokenIds,reasoningConfig:model.reasoningConfig),
+        model:model,processor:processor,tokenizer:words))
+}
+#endif
 #endif
 
 struct Lesson {
     let calculation: (kind:String,text:String)?
     let compact:Bool
+    // The message answers Athena's study question, so "1/2" is marked and not calculated.
+    let answering:Bool
+    // Athena's own question, to be answered before she sees the user's answer. Otherwise she tends to agree with it.
+    let check:String
     let rules:String
     let prompt:String
     let fallback:String
@@ -50,17 +113,24 @@ struct Lesson {
         }
         return js?.objectForKeyedSubscript("planTurn")
     }()
-    @MainActor init(_ question:String,_ turns:[Turn]){
+    // Points for a graph of y in x, or nil when the formula is not one the app can draw.
+    @MainActor static func curve(_ formula:String)->String? {
+        guard let points=planner?.context.objectForKeyedSubscript("curve").call(withArguments:[formula]),points.isString else{return nil}
+        return points.toString()
+    }
+    @MainActor init(_ question:String,_ turns:[Turn],verdict:(answer:String,correct:Bool)?=nil){
         let history=turns.enumerated().map{ index,turn in
             index < turns.count-6 ? (turn.user ? String(turn.text.prefix(320)) : "") : String(turn.text.suffix(1100))
         }
-        let result=Self.planner?.call(withArguments:[question,history])?.toDictionary()
+        let result=Self.planner?.call(withArguments:[question,history,LocalTutor.helperFolder != nil]+(verdict.map{[["answer":$0.answer,"correct":$0.correct]]} ?? []))?.toDictionary()
         if let tool=result?["tool"] as? [String:String],let kind=tool["kind"],let text=tool["text"] {
             calculation=(kind,text)
         } else if let country=Reference.shared.reverseCapital(question) {
             calculation=(country.source,country.title)
         } else {calculation=nil}
         compact=result?["compact"] as? Bool ?? false
+        answering=result?["answering"] as? Bool ?? false
+        check=result?["check"] as? String ?? ""
         rules=result?["rules"] as? String ?? "Teach directly. Work through examples and explain why each step works."
         prompt=result?["prompt"] as? String ?? question
         current=result?["current"] as? String ?? question
@@ -69,15 +139,16 @@ struct Lesson {
 }
 
 enum LocalIssue:LocalizedError {
-    case graphics, memory, unavailable, picture, heat, empty
+    case graphics, memory, missingQwen, unavailable, picture, heat, empty
     var errorDescription:String? {
         switch self {
-        case .graphics:return "The local model needs access to a Metal graphics device."
-        case .memory:return "Too little free memory for the local vision model. Close other apps or use the system model."
-        case .unavailable:return "The system model is unavailable. Check Apple Intelligence and its language and model downloads."
-        case .picture:return "No readable text found. Visual reasoning needs the local Qwen model."
-        case .heat:return "The device is warm. Let it cool before retrying."
-        case .empty:return "The local model returned an empty response."
+        case .graphics:return "Aether needs this device’s graphics chip, which isn’t available right now."
+        case .memory:return "There isn’t enough free memory to run Aether. Close other apps, then ask again."
+        case .missingQwen:return "Some of Aether’s files are missing. Reinstall Athena, or switch to Apple."
+        case .unavailable:return "Apple’s model isn’t available. Check that Apple Intelligence is on and has finished downloading."
+        case .picture:return "Athena couldn’t read that picture. Try a clearer one, or switch to Aether."
+        case .heat:return "Your device is too warm. Let it cool down, then ask again."
+        case .empty:return "Athena didn’t get an answer. Try asking again."
         }
     }
 }
@@ -106,18 +177,62 @@ func readPicture(_ bytes:Data)throws->String {
     return String(text.prefix(1500))
 }
 
+#if os(iOS)
+// Cancel only the MLX worker on pressure. The caller can still use the offline fallback.
+@MainActor final class PhoneInference {
+    private var worker:Task<Void,Error>?
+    private var interrupted=false
+
+    func interrupt(){
+        interrupted=true
+        worker?.cancel()
+    }
+
+    func run(_ body:@escaping @MainActor () async throws -> Void,
+             drain:() async -> Void) async throws {
+        try Task.checkCancellation()
+        precondition(worker==nil)
+        interrupted=false
+        let task=Task { @MainActor in
+            try Task.checkCancellation()
+            try await body()
+        }
+        worker=task
+        defer {worker=nil}
+        let result=await withTaskCancellationHandler {
+            await task.result
+        } onCancel: {
+            task.cancel()
+        }
+        await drain()
+        try Task.checkCancellation()
+        if interrupted {throw LocalIssue.memory}
+        try result.get()
+    }
+}
+#endif
+
 @MainActor final class LocalTutor {
+    // The helper marks the 4B model on both platforms.
+    nonisolated static let helperFolder:URL? = Bundle.main.url(forResource:"TutorHelper",withExtension:nil)
+    // Characters of conversation kept in the model. The phone model has far less memory to spend.
+    #if os(iOS)
+    nonisolated static let memory=helperFolder==nil ? 4800 : 8000
+    #else
+    nonisolated static let memory=helperFolder==nil ? 4800 : 24000
+    #endif
     private(set) var reusedSession=false
-    // Developer experiments only. Do not change a live session's decoding policy.
-    var testGreedy=false { didSet { if oldValue != testGreedy { unload() } } }
     #if canImport(MLXVLM)
     private var container:ModelContainer?
+    // Optional helper that guesses the next words for the main model to check, for speed.
+    private var helper:MTPDrafterContainer?
     private struct Cache {
         let session:ChatSession
         let lastReply:UUID
         let instructions:String
         let compact:Bool
         let characters:Int
+        let helped:Bool
     }
     private var cache:Cache?
     private lazy var folder:URL? = {
@@ -131,71 +246,212 @@ func readPicture(_ bytes:Data)throws->String {
     var installed:Bool {folder != nil}
     private var pending:Task<ModelContainer,Error>?
     private var generation=0
+    #if os(iOS)
+    private let inference=PhoneInference()
+    private var leftApp=false
+    private var shortOfMemory=false
+    init(){
+        NotificationCenter.default.addObserver(forName:UIApplication.didEnterBackgroundNotification,object:nil,queue:.main){[weak self] _ in
+            MainActor.assumeIsolated {
+                self?.leftApp=true
+                self?.inference.interrupt()
+            }
+        }
+    }
+    #endif
     func unload(){
+        #if os(iOS)
+        inference.interrupt()
+        #endif
         generation += 1
         pending?.cancel()
         pending=nil
         cache=nil
         container=nil
+        helper=nil
+        #if os(iOS) && !targetEnvironment(simulator)
+        MLX.Memory.clearCache()
+        #endif
     }
     // Typing and Send share the same load, even when Send arrives mid-load.
     func warmUp() async {
         guard container==nil,pending==nil,
               !ProcessInfo.processInfo.isLowPowerModeEnabled,
-              ProcessInfo.processInfo.thermalState == .nominal else{return}
-        _ = try? await prepare()
+              ProcessInfo.processInfo.thermalState.rawValue<2 else{return} // a slightly warm phone still loads it when asked
+        #if os(iOS)
+        // The first pass reads the weights from storage and builds the graphics code. Do it before the first message.
+        // generate() also loads the model, and survives the app being left while it loads.
+        try? await generate("Hi",rules:"",prior:[],replyID:UUID(),allowReuse:false,image:nil,compact:true,limit:1){_ in}
+        #else
+        _=try? await prepare()
+        #endif
+    }
+    var ready:Bool {container != nil}
+    // Names a chat without losing the session that the next message continues.
+    func title(_ turns:[Turn]) async -> String? {
+        let kept=cache,version=generation
+        defer {if version==generation,container != nil {cache=kept}}
+        var name=""
+        let talk=turns.prefix(4).map{($0.user ? "User: ":"Assistant: ")+String($0.text.prefix(300))}.joined(separator:"\n")
+        do {
+            try await generate("Conversation:\n"+talk+"\n\nWrite a title of 2 to 5 words for the topic of this conversation. Reply with only the title.",
+                rules:"You name conversations.",prior:[],replyID:UUID(),allowReuse:false,image:nil,compact:true,limit:16){name=$0}
+        } catch {return nil}
+        return Chat.clean(name) ?? String((turns.first?.text ?? "Chat").prefix(48))
     }
     private func prepare() async throws -> ModelContainer {
-        guard let folder else{throw LocalIssue.unavailable}
+        guard let folder else{throw LocalIssue.missingQwen}
         guard ProcessInfo.processInfo.thermalState.rawValue<2 else{throw LocalIssue.heat}
         if let container {return container}
         let version=generation
         if pending==nil {
             guard MTLCreateSystemDefaultDevice() != nil else{throw LocalIssue.graphics}
             #if os(iOS)
-            guard os_proc_available_memory()>2_700_000_000 else{throw LocalIssue.memory}
+            MLX.Memory.cacheLimit=32*1024*1024
+            MLX.Memory.clearCache()
+            guard os_proc_available_memory()>900_000_000 else{throw LocalIssue.memory}
             #else
             guard ProcessInfo.processInfo.physicalMemory>=8_000_000_000 else{throw LocalIssue.memory}
             #endif
+            #if os(iOS)
+            // The free-memory figure covers this app's limit, not the whole phone. Phones under 8 GB also
+            // need space for the file pages in use, so they skip the extra copy and the speed helper.
+            let roomy = !shortOfMemory && ProcessInfo.processInfo.physicalMemory>7_000_000_000 && os_proc_available_memory()>1_700_000_000
+            #elseif MAPPED
+            let roomy=ProcessInfo.processInfo.environment["TIGHT"]==nil
+            #else
+            let roomy=true
+            #endif
+            // Warm-up and Send must share adapter installation as well as base loading.
             pending=Task {
-                try await VLMModelFactory.shared.loadContainer(from:folder,using:LocalVocabulary())
+                #if os(iOS) || MAPPED
+                let loaded=try await mappedModel(from:folder,roomy:roomy)
+                #else
+                let loaded=try await VLMModelFactory.shared.loadContainer(from:folder,using:LocalVocabulary())
+                #endif
+                try Task.checkCancellation()
+                let adapter=Bundle.main.url(forResource:"TutorAdapter",withExtension:nil)
+                #if os(iOS)
+                if Self.helperFolder != nil && adapter == nil {throw LocalIssue.missingQwen}
+                #endif
+                if let url=adapter {
+                    try await loaded.perform{try LoRAContainer.from(directory:url).load(into:$0.model)}
+                }
+                try Task.checkCancellation()
+                if roomy,let url=Self.helperFolder {
+                    await Qwen35VLMMTPRegistration.register()
+                    let draft=try? await MTPDrafterModelFactory.visionLanguage.loadContainer(from:url,using:LocalVocabulary())
+                    try Task.checkCancellation()
+                    self.helper=draft
+                }
+                return loaded
             }
         }
-        guard let pending else{throw LocalIssue.unavailable}
+        guard let pending else{throw LocalIssue.missingQwen}
         defer {if version==generation {self.pending=nil}}
-        let loaded=try await pending.value
-        guard version==generation else{throw CancellationError()}
+        let loaded:ModelContainer
+        do {loaded=try await pending.value}
+        catch {
+            try Task.checkCancellation()
+            if version != generation {throw LocalIssue.memory}
+            throw error
+        }
+        guard version==generation else{throw LocalIssue.memory}
         container=loaded
         return loaded
     }
-    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,limit:Int=1024,emit:(String)->Void)async throws {
-        let container=try await prepare()
+    // iOS refuses graphics work once the app is in the background, so answer again on return.
+    // If memory runs out, answer again in the smallest setup before giving up.
+    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,keep:Bool=true,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=LocalTutor.helperFolder==nil ? 1024 : 4096,emit:@escaping (String)->Void)async throws {
+        #if targetEnvironment(simulator)
+        // MLX stops the app in the simulator, which has no Apple graphics chip.
+        throw LocalIssue.graphics
+        #elseif os(iOS)
+        while true {
+            while UIApplication.shared.applicationState == .background {try await Task.sleep(for:.milliseconds(300))}
+            leftApp=false
+            do {
+                return try await withError {
+                    try await reply(prompt,rules:rules,prior:prior,replyID:replyID,allowReuse:allowReuse,keep:keep,image:image,compact:compact,varied:varied,limit:limit,emit:emit)
+                }
+            } catch {
+                try Task.checkCancellation()
+                let memory=error is MLXError || (error as? LocalIssue) == .memory
+                guard leftApp || memory else{throw error}
+                unload()
+                if leftApp {continue}
+                if shortOfMemory {throw LocalIssue.memory}
+                shortOfMemory=true
+            }
+        }
+        #else
+        try await reply(prompt,rules:rules,prior:prior,replyID:replyID,allowReuse:allowReuse,keep:keep,image:image,compact:compact,varied:varied,limit:limit,emit:emit)
+        #endif
+    }
+    private func reply(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,keep:Bool,image:Data?,compact:Bool,varied:Bool,limit:Int,emit:@escaping (String)->Void)async throws {
+        #if os(iOS)
+        defer {MLX.Memory.clearCache()}
+        #endif
         try Task.checkCancellation()
+        let container=try await prepare()
+        let version=generation
+        try Task.checkCancellation()
+        #if os(iOS)
+        // A warm model can still be short of room for a new prompt or photo.
+        if os_proc_available_memory()<750_000_000 {
+            cache=nil
+            MLX.Memory.clearCache()
+        }
+        let headroom=os_proc_available_memory()
+        guard headroom > (image == nil ? 384_000_000 : 640_000_000) else {throw LocalIssue.memory}
+        #elseif MAPPED
+        let headroom=ProcessInfo.processInfo.environment["HEADROOM"].flatMap(Int.init) ?? .max
+        #endif
+        // The speed helper reads new text in one pass, at about half a megabyte per token.
+        func helperFits(_ bytes:Int)->Bool {
+            #if os(iOS) || MAPPED
+            return bytes/3*600_000+600_000_000<min(headroom,2_500_000_000)
+            #else
+            return true
+            #endif
+        }
         let session:ChatSession
         let historySize:Int
+        let helped:Bool
         reusedSession=false
-        let canRemember=allowReuse && image==nil
+        let canRemember=allowReuse && image==nil && !varied
         if let last=cache,canRemember,last.lastReply==prior.last?.id,
-           last.instructions==rules,last.compact==compact,last.characters+prompt.count<=4800 {
+           last.instructions==rules,last.compact==compact,last.characters+prompt.count<=Self.memory,
+           !last.helped || helperFits(prompt.utf8.count) {
             reusedSession=true
             session=last.session
             historySize=last.characters
+            helped=last.helped
         } else {
-            var budget=3600
+            let space=Self.memory*3/4
+            var budget=space
             var history=[MLXLMCommon.Chat.Message]()
-            for turn in prior.suffix(8).reversed() where budget>0 {
-                let n=min(1200,budget)
-                let text=turn.text.count<=n ? turn.text : String(turn.text.prefix(n/3))+" … "+String(turn.text.suffix(n-n/3))
+            for (age,turn) in prior.reversed().enumerated() where budget>0 {
+                // What the user said stays whole for as long as it fits. Older replies shrink to their opening.
+                let n=min(turn.user || age<2 ? space/3 : 360,budget)
+                let text=turn.text.count<=n ? turn.text : turn.user || age<2 ? String(turn.text.prefix(n/3))+" … "+String(turn.text.suffix(n-n/3)) : String(turn.text.prefix(n))+" …"
                 history.insert(turn.user ? .user(text):.assistant(text),at:0)
-                budget-=text.count
+                budget-=min(budget,text.count)
             }
             if history.count%2==1 {history.removeFirst()}
-            historySize=3600-budget
-            // Preserve literal tokens for constrained answers. Leave open conversations sampled.
-            let greedy=testGreedy || compact
-            session=ChatSession(container,instructions:rules,history:history,generateParameters:.init(
-                maxTokens:limit,temperature:greedy ? 0 : 0.35,topP:greedy ? 1 : 0.9,
-                repetitionPenalty:compact ? nil : 1.08,repetitionContextSize:100))
+            historySize=space-budget
+            // Greedy with no repetition penalty scored best and stopped the second-guessing
+            // loops (Tests/AppEval). Only Retry samples, so it can give a different answer.
+            let fits=helperFits(prompt.utf8.count+rules.utf8.count+history.reduce(0){$0+$1.content.utf8.count})
+            helped=helper != nil && !varied && fits
+            let guess=varied || !fits ? nil : try helper.map{try SpeculativeDecodingConfig(mtpDrafter:$0,blockSize:2)}
+            var parameters=GenerateParameters(maxTokens:limit,temperature:varied ? 0.6 : 0,topP:varied ? 0.9 : 1)
+            #if os(iOS) || MAPPED
+            if headroom<750_000_000 {parameters.prefill = .init(stepSize:64)}
+            #endif
+            session=ChatSession(container,instructions:rules,history:history,speculativeDecoding:guess,generateParameters:parameters,
+                // Qwen3.5 reasons aloud unless told not to. Other templates ignore this.
+                additionalContext:["enable_thinking":false])
         }
         cache=nil
         var picture:UserInput.Image?
@@ -206,36 +462,79 @@ func readPicture(_ bytes:Data)throws->String {
         }
         var answer=""
         var lastUpdate=0.0
-        for try await token in session.streamResponse(to:prompt,images:picture.map{[$0]} ?? []) {
-            try Task.checkCancellation()
-            guard ProcessInfo.processInfo.thermalState.rawValue<2 else{throw LocalIssue.heat}
-            answer+=token
-            let now=ProcessInfo.processInfo.systemUptime
-            if now-lastUpdate>0.06 {if looping(answer){throw LocalIssue.empty};emit(answer);lastUpdate=now}
+        var looped=false
+        @MainActor func consume() async throws {
+            for try await token in session.streamResponse(to:prompt,images:picture.map{[$0]} ?? []) {
+                try Task.checkCancellation()
+                guard ProcessInfo.processInfo.thermalState.rawValue<2 else{throw LocalIssue.heat}
+            #if os(iOS)
+                if ProcessInfo.processInfo.systemUptime-lastUpdate>0.06 && os_proc_available_memory()<192_000_000 {
+                    if !answer.isEmpty {emit(answer)}
+                    throw LocalIssue.memory
+                }
+            #endif
+                answer+=token
+                let now=ProcessInfo.processInfo.systemUptime
+                if now-lastUpdate>0.06 {
+                    // Keep the useful part of a reply that starts repeating itself.
+                    if looping(answer){answer=beforeRepeat(answer);looped=true;break}
+                    emit(answer);lastUpdate=now
+                }
+            }
         }
+        #if os(iOS)
+        try await inference.run(consume,drain:{await session.synchronize()})
+        #else
+        // A stopped reply may still be using the graphics chip. Let it finish before the next one starts.
+        do {try await consume()} catch {await session.synchronize();throw error}
+        // A cancelled stream can also just end, without an error.
+        if looped || Task.isCancelled {await session.synchronize()}
+        #endif
         emit(answer)
         try Task.checkCancellation()
         if answer.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {throw LocalIssue.empty}
         let size=historySize+prompt.count+answer.count
-        if canRemember && size<=4800 {
-            cache=Cache(session:session,lastReply:replyID,instructions:rules,compact:compact,characters:size)
+        #if os(iOS)
+        guard os_proc_available_memory()>750_000_000 else{return}
+        #endif
+        // A session keeps its model in memory, so one from a model that was dropped mid-reply must go too.
+        // Notes and one-off instructions would confuse later replies, so a session that holds them is not kept.
+        if canRemember && keep && !looped && version==generation && size<=Self.memory {
+            cache=Cache(session:session,lastReply:replyID,instructions:rules,compact:compact,characters:size,helped:helped)
         }
     }
     #else
     var installed:Bool {false}
     func warmUp() async {}
+    var ready:Bool {false}
+    func title(_ turns:[Turn]) async -> String? {nil}
     func unload(){}
-    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,limit:Int=1024,emit:(String)->Void)async throws {throw LocalIssue.unavailable}
+    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,keep:Bool=true,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=1024,emit:(String)->Void)async throws {throw LocalIssue.unavailable}
     #endif
+}
+
+// Text up to the first sentence that has already been said.
+func beforeRepeat(_ text:String)->String {
+    var seen=Set<String>()
+    var end=text.endIndex
+    text.enumerateSubstrings(in:text.startIndex...,options:.bySentences){sentence,range,_,stop in
+        let words=tokens(sentence ?? "")
+        if words.count>=4 && !seen.insert(words.joined(separator:" ")).inserted {end=range.lowerBound;stop=true}
+    }
+    return String(text[..<end]).trimmingCharacters(in:.whitespacesAndNewlines)
 }
 
 // Detect repeated multi-word loops even when a counter changes each iteration.
 func looping(_ text:String)->Bool {
     guard text.count>240 else{return false}
-    let words=tokens(String(text.suffix(720))).map{$0.first?.isNumber==true ? "#" : $0}
-    for n in 5...18 where words.count>=n*5 {
-        let suffix=words.suffix(n*5)
-        if Set(suffix).count>=4 && suffix.dropFirst(n).elementsEqual(suffix.dropLast(n)){return true}
+    let words=tokens(String(text.suffix(1600)))
+    // A times table changes its numbers on every line. Only many such lines count as a loop.
+    let shapes=words.map{$0.first?.isNumber==true ? "#" : $0}
+    for n in 5...18 {
+        for (list,times) in [(words,5),(shapes,14)] where list.count>=n*times {
+            let suffix=list.suffix(n*times)
+            if Set(suffix).count>=4 && suffix.dropFirst(n).elementsEqual(suffix.dropLast(n)){return true}
+        }
     }
     return false
 }

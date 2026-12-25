@@ -55,9 +55,7 @@ import MLXLMCommon
                 ["I found an old coin with no markings. Can you tell me exactly when it was made?"]
             ]
             var rows=[[String]]()
-            let greedy=ProcessInfo.processInfo.environment["KYTHORI_PROBE_GREEDY"]=="1"
-            store.tutor.testGreedy=greedy
-            let output=smoke ? folder.deletingLastPathComponent().appending(path:"AthenaSmoke.json") : URL.applicationSupportDirectory.appending(path:greedy ? "KythoriGreedyProbe.json":"KythoriChatProbe.json")
+            let output=smoke ? folder.deletingLastPathComponent().appending(path:"AthenaSmoke.json") : URL.applicationSupportDirectory.appending(path:"KythoriChatProbe.json")
             // Unseen prompts. No app logic reads this test fixture.
             let audit=[
                 ["What fraction of 45 is 18? Give only a simplified fraction."],
@@ -104,7 +102,7 @@ import MLXLMCommon
                             let elapsed=Int((ProcessInfo.processInfo.systemUptime-start)*1000)
                             let hit=t.label.hasPrefix("Qwen") ? (store.tutor.reusedSession ? "hit":"miss") : "-"
                             let first=store.firstTextMS.map{String($0)} ?? "-"
-                            rows.append([system ? "system":"local",q,t.label,t.text,String(elapsed),first,hit,"-",greedy ? "greedy":"default"])
+                            rows.append([system ? "system":"local",q,t.label,t.text,String(elapsed),first,hit,"-","default"])
                             try? JSONEncoder().encode(rows).write(to:output,options:.atomic)
                         }
                     }
