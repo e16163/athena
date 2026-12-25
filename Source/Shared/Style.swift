@@ -59,7 +59,7 @@ struct Reply:View {
         Group {
             if typing || live {
                 let end=min(Double(text.count),shown)
-                let part=Self.settled(text,Int(end))
+                let part=Self.settled(text,Int(end),live:live)
                 LessonView(text:part,typing:reduceMotion || !shown.isFinite ? nil : shown-Double(part.count)).equatable()
             } else {LessonView(text:text).equatable()}
         }
@@ -73,7 +73,7 @@ struct Reply:View {
         }
     }
     // The first letters of a reply up to the end of a word, without a half-written drawing, formula or table.
-    static func settled(_ text:String,_ count:Int)->String {
+    static func settled(_ text:String,_ count:Int,live:Bool=false)->String {
         var end=text.index(text.startIndex,offsetBy:count,limitedBy:text.endIndex) ?? text.endIndex
         while end<text.endIndex,!text[end].isWhitespace {end=text.index(after:end)}
         var part=String(text[..<end])
@@ -84,7 +84,7 @@ struct Reply:View {
         }
         if part.components(separatedBy:"$$").count%2==0,let start=part.range(of:"$$",options:.backwards) {part=String(part[..<start.lowerBound])}
         var lines=part.components(separatedBy:"\n")
-        if end<text.endIndex,text[end] != "\n",lines.last?.hasPrefix("|")==true {lines.removeLast()}
+        if end<text.endIndex ? text[end] != "\n" : live,lines.last?.hasPrefix("|")==true {lines.removeLast()}
         let table=lines.reversed().prefix{$0.hasPrefix("|")}.count
         if table>0 && table<3 {lines.removeLast(table)}
         part=lines.joined(separator:"\n")
@@ -188,6 +188,9 @@ struct Bubble: View {
                             Text("[\(n+1)] "+p.source).bold()
                             Text(p.text).textSelection(.enabled)
                         }.frame(maxWidth:.infinity,alignment:.leading).padding(8)
+                    }
+                    if item.references.contains(where:{$0.source.hasPrefix(Wiki.source)}) {
+                        Text("Shortened from [Wikipedia](https://en.wikipedia.org) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).").font(ChatType.small).padding(8)
                     }
                 }.font(.callout).foregroundStyle(.secondary)
             }

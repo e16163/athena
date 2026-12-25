@@ -50,4 +50,30 @@ const curve=new Function(require('fs').readFileSync(__dirname+'/../Tutor.js','ut
 const at=(f,x)=>+curve(f).split('|').map(p=>p.split(',')).find(p=>+p[0]===x)[1]
 for(const [f,x,y] of [['x^2',3,9],['-x^2',3,-9],['2x+1',2,5],['3(x-1)^2',2,3],['x(x+1)',2,6],['2^x',3,8],['2^-x',1,0.5],['sin(x)',0,0],['e^x',1,2.718],['2x^2-3x',2,2],['-2x',1,-2],['1/x',2,0.5],['x*-2',1,-2]]) ok(at(f,x)===y,f+' at '+x+' gave '+at(f,x))
 ok(curve('1/x').includes('||') && curve('5')===null && curve('x+')===null && curve('y')===null)
+// The three buttons on the home screen each start a message the app has instructions for.
+const starters=[...require('fs').readFileSync(__dirname+'/../Shared/Conversation.swift','utf8').match(/static let starters=\[(.+)\]/)[1].matchAll(/"([^"]+)"/g)].map(m=>m[1])
+for(const [i,hint] of ['Teach one short lesson','three specific directions','Give the plan itself in time order'].entries()) ok(run(starters[i]+'the French Revolution').current.includes(hint),starters[i])
+ok(!run('What are black holes?').current.includes('three specific directions'))
+for(const h of ['make a bar chart of ','draw a triangle with sides ','help me plan ']) {const s=performance.now();run(h+' '.repeat(15800)+'!z');ok(performance.now()-s<250,h+'is slow with many spaces')}
+ok(run('def f():\n'+' '.repeat(12)+'pass').current.includes(' '.repeat(12)))
+// Squeezing spaces must not flatten code, or the exact answer is lost.
+ok(run('What does this print?\n\nscore = 1\nfor i in range(1, 4):\n    if i % 3 == 0:\n        score += 5\n    else:\n        score += 2\nprint(score)').tool?.text==='10','nested code trace')
+// Real chats from the 25 December 2026 test round.
+ok(!run('who is euclid',['quiz me on geometry','What is the area of a square with side 10?']).answering,'a new question is not a quiz answer')
+ok(run('Help me plan how to maie a medium rare kibe beef').current.includes('numbered steps'),'a recipe is not split into days')
+ok(run('help me plan a birthday party').current.includes('time order'))
+ok(run('draw a diagram of a parallelogram').tool?.text.startsWith('[[parallelogram:6,4]]'))
+ok(run('solve 5(x - 4) = 3x + 18 plz').tool?.text==='**x = 19**')
+ok(run('solve 2(x+1)-3(x-2)=4').tool?.text==='**x = 4**')
+ok(!run('solve (x+1)(x-2)=0').tool)
+ok(run('make it a bar chart',['my data: red 4, blue 9, green 2','Nice']).tool?.text==='[[bar:red=4|blue=9|green=2]]')
+ok(run('in roman numerals',['when did the berlin wall fall','It fell in 1989.']).tool?.text.includes('MCMLXXXIX'))
+ok(run('how to cook salmon in a pan').current.includes('numbered list'))
+ok(!run('how do i make friends at a new school').current.includes('numbered list'))
+ok(!run('It took 5 painters 12 days to finish one house. The next house has 10 painters. How many days this time?').current.includes('It is now'),'a sum is not about today')
+ok(run('how many days to christmas').current.includes('It is now') && run('how many days left in the year').current.includes('It is now'),'days to a date need today')
+ok(!run('what year',['who wrote dune','Frank Herbert wrote it.']).current.includes('It is now'),'a follow-up year is not this year')
+ok(!run('The meeting was moved two days earlier from Thursday. What day is it now?').current.includes('It is now'),'a puzzle sets its own day')
+ok(!run('If today is Monday, what day is it in 10 days?').current.includes('It is now') && run('what day is it').current.includes('It is now'))
+ok(!run('What time does the party start?',['The party starts at 8 pm.','Got it.']).current.includes('It is now') && run('what time is it').current.includes('It is now'),'only the clock needs the clock')
 console.log(n+' teaching checks passed')

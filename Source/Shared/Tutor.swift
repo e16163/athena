@@ -142,13 +142,13 @@ enum LocalIssue:LocalizedError {
     case graphics, memory, missingQwen, unavailable, picture, heat, empty
     var errorDescription:String? {
         switch self {
-        case .graphics:return "The local model needs access to a Metal graphics device."
-        case .memory:return "There isn’t enough free memory to run Aether. Close other apps, then tap Retry."
-        case .missingQwen:return "The bundled Aether model or adapter is missing. Reinstall Athena or select Apple."
-        case .unavailable:return "The system model is unavailable. Check Apple Intelligence and its language and model downloads."
-        case .picture:return "No readable text found. Visual reasoning needs the local Aether model."
-        case .heat:return "The device is warm. Let it cool before retrying."
-        case .empty:return "The local model returned an empty response."
+        case .graphics:return "Aether needs this device’s graphics chip, which isn’t available right now."
+        case .memory:return "There isn’t enough free memory to run Aether. Close other apps, then ask again."
+        case .missingQwen:return "Some of Aether’s files are missing. Reinstall Athena, or switch to Apple."
+        case .unavailable:return "Apple’s model isn’t available. Check that Apple Intelligence is on and has finished downloading."
+        case .picture:return "Athena couldn’t read that picture. Try a clearer one, or switch to Aether."
+        case .heat:return "Your device is too warm. Let it cool down, then ask again."
+        case .empty:return "Athena didn’t get an answer. Try asking again."
         }
     }
 }
@@ -277,7 +277,7 @@ func readPicture(_ bytes:Data)throws->String {
     func warmUp() async {
         guard container==nil,pending==nil,
               !ProcessInfo.processInfo.isLowPowerModeEnabled,
-              ProcessInfo.processInfo.thermalState == .nominal else{return}
+              ProcessInfo.processInfo.thermalState.rawValue<2 else{return} // a slightly warm phone still loads it when asked
         #if os(iOS)
         // The first pass reads the weights from storage and builds the graphics code. Do it before the first message.
         // generate() also loads the model, and survives the app being left while it loads.
@@ -362,7 +362,7 @@ func readPicture(_ bytes:Data)throws->String {
     }
     // iOS refuses graphics work once the app is in the background, so answer again on return.
     // If memory runs out, answer again in the smallest setup before giving up.
-    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=LocalTutor.helperFolder==nil ? 1024 : 4096,emit:@escaping (String)->Void)async throws {
+    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,keep:Bool=true,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=LocalTutor.helperFolder==nil ? 1024 : 4096,emit:@escaping (String)->Void)async throws {
         #if targetEnvironment(simulator)
         // MLX stops the app in the simulator, which has no Apple graphics chip.
         throw LocalIssue.graphics
@@ -372,7 +372,7 @@ func readPicture(_ bytes:Data)throws->String {
             leftApp=false
             do {
                 return try await withError {
-                    try await reply(prompt,rules:rules,prior:prior,replyID:replyID,allowReuse:allowReuse,image:image,compact:compact,varied:varied,limit:limit,emit:emit)
+                    try await reply(prompt,rules:rules,prior:prior,replyID:replyID,allowReuse:allowReuse,keep:keep,image:image,compact:compact,varied:varied,limit:limit,emit:emit)
                 }
             } catch {
                 try Task.checkCancellation()
@@ -385,15 +385,16 @@ func readPicture(_ bytes:Data)throws->String {
             }
         }
         #else
-        try await reply(prompt,rules:rules,prior:prior,replyID:replyID,allowReuse:allowReuse,image:image,compact:compact,varied:varied,limit:limit,emit:emit)
+        try await reply(prompt,rules:rules,prior:prior,replyID:replyID,allowReuse:allowReuse,keep:keep,image:image,compact:compact,varied:varied,limit:limit,emit:emit)
         #endif
     }
-    private func reply(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool,varied:Bool,limit:Int,emit:@escaping (String)->Void)async throws {
+    private func reply(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,keep:Bool,image:Data?,compact:Bool,varied:Bool,limit:Int,emit:@escaping (String)->Void)async throws {
         #if os(iOS)
         defer {MLX.Memory.clearCache()}
         #endif
         try Task.checkCancellation()
         let container=try await prepare()
+        let version=generation
         try Task.checkCancellation()
         #if os(iOS)
         // A warm model can still be short of room for a new prompt or photo.
@@ -430,11 +431,12 @@ func readPicture(_ bytes:Data)throws->String {
             let space=Self.memory*3/4
             var budget=space
             var history=[MLXLMCommon.Chat.Message]()
-            for turn in prior.suffix(space/450).reversed() where budget>0 {
-                let n=min(space/3,budget)
-                let text=turn.text.count<=n ? turn.text : String(turn.text.prefix(n/3))+" … "+String(turn.text.suffix(n-n/3))
+            for (age,turn) in prior.reversed().enumerated() where budget>0 {
+                // What the user said stays whole for as long as it fits. Older replies shrink to their opening.
+                let n=min(turn.user || age<2 ? space/3 : 360,budget)
+                let text=turn.text.count<=n ? turn.text : turn.user || age<2 ? String(turn.text.prefix(n/3))+" … "+String(turn.text.suffix(n-n/3)) : String(turn.text.prefix(n))+" …"
                 history.insert(turn.user ? .user(text):.assistant(text),at:0)
-                budget-=text.count
+                budget-=min(budget,text.count)
             }
             if history.count%2==1 {history.removeFirst()}
             historySize=space-budget
@@ -495,7 +497,9 @@ func readPicture(_ bytes:Data)throws->String {
         #if os(iOS)
         guard os_proc_available_memory()>750_000_000 else{return}
         #endif
-        if canRemember && !looped && size<=Self.memory {
+        // A session keeps its model in memory, so one from a model that was dropped mid-reply must go too.
+        // Notes and one-off instructions would confuse later replies, so a session that holds them is not kept.
+        if canRemember && keep && !looped && version==generation && size<=Self.memory {
             cache=Cache(session:session,lastReply:replyID,instructions:rules,compact:compact,characters:size,helped:helped)
         }
     }
@@ -505,7 +509,7 @@ func readPicture(_ bytes:Data)throws->String {
     var ready:Bool {false}
     func title(_ turns:[Turn]) async -> String? {nil}
     func unload(){}
-    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=1024,emit:(String)->Void)async throws {throw LocalIssue.unavailable}
+    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,keep:Bool=true,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=1024,emit:(String)->Void)async throws {throw LocalIssue.unavailable}
     #endif
 }
 
@@ -523,10 +527,14 @@ func beforeRepeat(_ text:String)->String {
 // Detect repeated multi-word loops even when a counter changes each iteration.
 func looping(_ text:String)->Bool {
     guard text.count>240 else{return false}
-    let words=tokens(String(text.suffix(720))).map{$0.first?.isNumber==true ? "#" : $0}
-    for n in 5...18 where words.count>=n*5 {
-        let suffix=words.suffix(n*5)
-        if Set(suffix).count>=4 && suffix.dropFirst(n).elementsEqual(suffix.dropLast(n)){return true}
+    let words=tokens(String(text.suffix(1600)))
+    // A times table changes its numbers on every line. Only many such lines count as a loop.
+    let shapes=words.map{$0.first?.isNumber==true ? "#" : $0}
+    for n in 5...18 {
+        for (list,times) in [(words,5),(shapes,14)] where list.count>=n*times {
+            let suffix=list.suffix(n*times)
+            if Set(suffix).count>=4 && suffix.dropFirst(n).elementsEqual(suffix.dropLast(n)){return true}
+        }
     }
     return false
 }

@@ -41,6 +41,10 @@ struct LocalPlaces {
             return k.count>3 && k.hasSuffix("s") ? String(k.dropLast()):k
         }
     }
+    /// The bundled list covers one chain, so "near Houston" alone must not be answered from it.
+    static func names(_ query:String)->Bool {
+        FileManager.default.fileExists(atPath:extraURL.path) || query.range(of:#"(?i)\bh[ae]ngr?y"#,options:.regularExpression) != nil
+    }
     func search(_ query:String,origin:CLLocation?)->String? {
         let q=Self.key(query)
         let phrase=" "+q.joined(separator:" ")+" "

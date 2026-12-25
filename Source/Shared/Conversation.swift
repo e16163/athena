@@ -23,26 +23,29 @@ struct Conversation:View {
     var body: some View {
         VStack(spacing:0){
             if !s.useQwen && !s.available && s.mode != .search && s.mode != .practice {
-                Text("Apple model unavailable. Check Apple Intelligence or use a local model.").font(ChatType.small).padding(12)
+                Text("Apple’s model isn’t available. Turn on Apple Intelligence, or switch to Aether.").font(ChatType.small).padding(12)
             }
             if empty {
                 Spacer(minLength:0)
                 if !focused || !compact {
                     VStack(spacing:16) {
+                        AthenaGlow()
                         Text("How can I help?").font(ChatType.heading).tracking(-0.65).multilineTextAlignment(.center)
+                        Text("Athena can be wrong. Check important answers, especially about health, law or money.")
+                            .font(ChatType.small).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth:300)
                     }.padding(.bottom,20)
                     if compact {Spacer(minLength:0)}
                 }
             } else {
                 ScrollViewReader { reader in
                     ScrollView {
-                        LazyVStack(spacing:25) {
+                        VStack(spacing:25) {
                             ForEach(s.current?.turns ?? []) { item in Bubble(item:item,s:s) }
-                            Color.clear.frame(height:1).id("bottom")
-                        }.frame(maxWidth:730).padding(20).frame(maxWidth:.infinity)
+                        }.frame(maxWidth:730).padding(20).frame(maxWidth:.infinity).id("bottom")
                     }.onChange(of:s.current?.turns.last?.id,initial:true){following=true;reader.scrollTo("bottom",anchor:.bottom)}
                     .scrollDismissesKeyboard(.interactively)
                     // Follows a reply as it grows, until the user scrolls away from the end.
+                    // Only moves on when the reply has grown. Every row is laid out, so its height is exact and never jumps back.
                     .onScrollGeometryChange(for:CGFloat.self){$0.contentSize.height} action:{old,new in
                         if new>old && following {reader.scrollTo("bottom",anchor:.bottom)}
                     }
@@ -86,13 +89,19 @@ struct Conversation:View {
             #endif
         }
     }
+    // Tutor.js gives each of these its own instructions.
+    static let starters=["Teach me about ","I’m curious about ","Help me plan "]
     @ViewBuilder var suggestions:some View {
-        suggestion("Write","pencil","Help me write ")
-        suggestion("Explore","safari","I’m curious about ")
-        suggestion("Plan","list.bullet","Help me plan ")
+        suggestion("Learn","graduationcap",Self.starters[0])
+        suggestion("Explore","safari",Self.starters[1])
+        suggestion("Plan","list.bullet",Self.starters[2])
     }
     func suggestion(_ title:String,_ icon:String,_ prompt:String)->some View {
-        Button {s.mode = .chat;s.draft=prompt;focused=true} label:{
+        Button {
+            // Keeps a topic that is already typed.
+            let topic=Self.starters.first{s.draft.hasPrefix($0)}.map{String(s.draft.dropFirst($0.count))} ?? s.draft
+            s.mode = .chat;s.draft=prompt+topic;focused=true
+        } label:{
             HStack(spacing:6){Image(systemName:icon).foregroundStyle(sky);Text(title)}
                 .font(ChatType.small).fixedSize().padding(.vertical,10).padding(.horizontal,13)
                 .overlay(Capsule().stroke(.secondary.opacity(0.2)))

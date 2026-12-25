@@ -8,7 +8,7 @@ struct LessonView:View,Equatable {
     let text:String
     // While a reply types out: how far the typing point is past the end of the text. The last letters fade in behind it.
     var typing:Double?=nil
-    static let pattern=try! NSRegularExpression(pattern:#"(?m)^[ \t]*```[^\n`]*\n[\s\S]*?(?:^[ \t]*```|\z)|^[ \t]*\|.+\|[ \t]*\n[ \t]*\|[ :|-]+\|[ \t]*(?:\n[ \t]*\|.*\|[ \t]*)+|\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|`?\[\[(?:vector|flow|bar|line|pie|graph|triangle|circle|rectangle):[^\]\n]+\]\]`?\.?"#)
+    static let pattern=try! NSRegularExpression(pattern:#"(?m)^[ \t]*```[^\n`]*\n[\s\S]*?(?:^[ \t]*```|\z)|^[ \t]*\|.+\|[ \t]*\n[ \t]*\|[ :|-]+\|[ \t]*(?:\n[ \t]*\|.*\|[ \t]*)+|\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|`?\[\[[a-z]+:[^\]\n]+\]\]`?\.?"#)
     // Prices such as "$5 and $10" are not math.
     static let inlineMath=try! NSRegularExpression(pattern:#"\\\((.+?)\\\)|\$(?!\s)([^\n\$]+?)(?<!\s)\$(?!\d)"#)
     var blocks:[String] {
@@ -53,6 +53,9 @@ struct LessonBlock:View,Equatable {
             }
         } else if part.hasPrefix("[["),part.hasSuffix("]]"),let drawing=Drawing(part) {
             drawing
+        } else if part.range(of:#"^\[\[[a-z]+:[^\]\n]+\]\]$"#,options:.regularExpression) != nil {
+            // A drawing the app does not know. Its code means nothing to a reader.
+            EmptyView()
         } else if part.hasPrefix("|"),part.contains("\n") {
             TableView(source:part)
         } else if part.hasPrefix("```"),part.contains("\n") {
@@ -182,9 +185,9 @@ struct Drawing:View {
                 items.append(Item(id:items.count,name:"",value:xy[1],x:xy[0],run:run))
             }
             guard items.count>1 else{return nil}
-        case "triangle","circle","rectangle":
+        case "triangle","circle","rectangle","parallelogram":
             sides=body[body.index(after:colon)...].split(separator:",").compactMap(number)
-            guard sides.count==["triangle":3,"circle":1,"rectangle":2][kind],sides.allSatisfy({$0>0}) else{return nil}
+            guard sides.count==["triangle":3,"circle":1,"rectangle":2,"parallelogram":2][kind],sides.allSatisfy({$0>0}) else{return nil}
             let s=sides.sorted()
             if kind=="triangle" && s[0]+s[1]<=s[2] {return nil}
         default:return nil
@@ -241,6 +244,16 @@ struct Drawing:View {
                 paint(Path(CGRect(x:middle.x-w/2,y:middle.y-h/2,width:w,height:h)))
                 label(sides[0],middle.x,middle.y+h/2+14)
                 label(sides[1],middle.x+w/2+22,middle.y)
+            } else if kind=="parallelogram" {
+                // Base and height, leaning a third of the base to the right.
+                let lean=sides[0]/3,scale=min(room.width/(sides[0]+lean),room.height/sides[1]),w=sides[0]*scale,h=sides[1]*scale,k=lean*scale
+                let left=middle.x-(w+k)/2,top=middle.y-h/2,foot=middle.y+h/2
+                var path=Path();path.move(to:CGPoint(x:left,y:foot));path.addLine(to:CGPoint(x:left+w,y:foot));path.addLine(to:CGPoint(x:left+w+k,y:top));path.addLine(to:CGPoint(x:left+k,y:top));path.closeSubpath()
+                paint(path)
+                var height=Path();height.move(to:CGPoint(x:left+k,y:top));height.addLine(to:CGPoint(x:left+k,y:foot))
+                context.stroke(height,with:.color(.secondary),style:StrokeStyle(lineWidth:1.5,dash:[4,4]))
+                label(sides[0],left+w/2,foot+14)
+                label(sides[1],left+k+14,middle.y)
             } else {
                 // The longest side is not the base, so 3, 4, 5 stands on its 4 with the right angle at the left.
                 let s=sides.sorted(),a=s[0],b=s[1],c=s[2]

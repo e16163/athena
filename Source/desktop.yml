@@ -21,6 +21,8 @@ targets:
     - Art/Kythori.icns
     - path: Tutor.js
       buildPhase: resources
+    - path: Release/Combo/wiki.sqlite
+      buildPhase: resources
     - path: Release/Combo/TutorModel
       type: folder
       buildPhase: resources
@@ -63,6 +65,8 @@ targets:
     - Art/Kythori.png
     - Art/Kythori.icns
     - path: Tutor.js
+      buildPhase: resources
+    - path: Release/Combo/wiki.sqlite
       buildPhase: resources
     - path: TutorModel
       type: folder

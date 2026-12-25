@@ -216,7 +216,17 @@ function ratio(a,b) {
     return b/g===1 ? String(a/g) : a/g+"/"+b/g;
 }
 // {v:"x", c:[constant, x, x^2, ...]} for a one-letter polynomial with whole coefficients, else null.
+// 5(x-4) becomes 5x-20. Anything with brackets it cannot open goes to the model.
+function openBrackets(text) {
+    return text.replace(/\s/g,"").replace(/([+-]?)(\d*)\*?\(([^()]+)\)(?![\^(a-z\d*])/g,(whole,sign,n,inside,at,all)=>{
+        const p=/[a-z)*]$/.test(all.slice(0,at)) && !sign ? null : polynomial(inside);
+        if(!p) return whole;
+        const k=(sign==="-"?-1:1)*(n===""?1:n);
+        return p.c.map((c,i)=>c*k ? (c*k<0?"-":"+")+Math.abs(c*k)+(i ? p.v+(i>1?"^"+i:"") : "") : "").join("")||"+0";
+    });
+}
 function polynomial(text) {
+    if(text.includes("(")) {const open=openBrackets(text);if(open.includes("(")) return null;text=open.replace(/^\+/,"")}
     const s=text.replace(/\s/g,"").replace(/²/g,"^2").replace(/³/g,"^3");
     if(!/^[+-]?(?:\d{1,6}\*?)?(?:[a-z](?:\^\d)?)?(?:[+-](?:\d{1,6}\*?)?(?:[a-z](?:\^\d)?)?)*$/.test(s) || /[+*-]$|[+-]{2}|\*[+-]|^$/.test(s)) return null;
     const c=Array(10).fill(0);
@@ -305,6 +315,7 @@ function mathTool(q) {
         }
         return {kind:"Algebra",short:out||"0",text:"**"+(out||"0")+"**"};
     }
+    q=q.replace(/[ ,]+(?:plz|pls|please|thanks|thx)$/,"");
     const equation=q.match(/^(?:solve|find [a-z] (?:if|when|in|for)|what is [a-z] (?:if|when)|what's [a-z] (?:if|when))(?: for [a-z])?(?: the equation)?:? ([^=]+)=([^=]+?)(?: for ([a-z]))?$/)||
         q.match(/^([^=]+)=([^=]+?)[,.;?]? (?:what is|what's|whats|solve for|find) ([a-z])$/);
     if(equation) {
@@ -837,6 +848,7 @@ function everydayTool(input) {
     const q=input.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/[−–]/g,"-").replace(/[“”]/g,'"').replace(/\s+/g," ")
         .replace(/[.,]? (?:(?:just|only) the (?:number|answer|result)|(?:number|digits?|answer|result|one word) only|one word)[.!]?$/,"").replace(/[?.!= ]+$/,"");
 
+    if(/\b\d+-\d+-\d|\b\d{3}-\d{4}\b/.test(q)) return null;
     const exact=mathTool(q)||clockTool(q)||orderTool(q);
     if(exact) return exact;
     const ask=q.match(/^(?:hey |ok |so |please |can you |could you )*(?:what(?:'s|s| is| does)|calculate|compute|work out|how much is|tell me|solve)? ?(.+?)(?: equals?)?$/);
@@ -907,12 +919,14 @@ function markAnswer(question, history, verdict) {
     const parts=(history.at(-1)||"").split(/\n+|(?<=[.!?:])\s+/).map(t=>t.replace(/\*\*/g,"").trim()).filter(Boolean);
     let at=parts.findLastIndex(t=>t.endsWith("?"));
     if(at<0) at=parts.findLastIndex(t=>/^(?:solve|find|calculate|simplify|convert|name|add|subtract|multiply|divide)\b/i.test(t));
+    // Only a question that ends the reply is waiting for an answer. Answer choices may follow it.
+    if(at>=0 && parts.slice(at+1).some(t=>!/^(?:[-*•]\s*)?\(?[a-d1-4][).:]/i.test(t))) return {hint:""};
     const asked=parts[at];
     const q=question.trim();
     if(!asked || !q || q.length>200 || q.includes("?")) return {hint:""};
     if(/\b(?:don'?t|do not) (?:know|get|understand)\b|\b(?:no idea|not sure|idk|give up|confused|i'm lost|stuck|hint)\b/i.test(q))
         return {hint:"The user is stuck on "+JSON.stringify(asked.slice(0,200))+" Explain it more simply with one small example, then ask an easier question about the same idea.\n"};
-    if(/^(?:stop|quit|exit|end|enough|no more|next|skip|another|more|continue|go on|thanks?|thank you|ok(?:ay)?|yes|yeah|sure|ready|no|hi|hello|hey|teach|explain|quiz|test|give|show|make|draw|write|tell|what|why|how|can|could|please|let'?s|i want|harder|easier)\b/i.test(q)) return {hint:""};
+    if(/^(?:stop|quit|exit|end|enough|no more|next|skip|another|more|continue|go on|thanks?|thank you|ok(?:ay)?|yes|yeah|sure|ready|no|hi|hello|hey|teach|explain|quiz|test|give|show|make|draw|write|tell|what|why|how|who|whos|whose|when|where|which|whats|wheres|is|are|was|were|do|does|did|has|have|can|could|should|would|please|let'?s|i want|i meant?|wait|bro|bruh|lol|nvm|never ?mind|change|forget|you|ur|you'?re|im|i'm|be|but|also|and|harder|easier)\b/i.test(q)) return {hint:""};
     // "3/4" or "-8" is an answer. "5*6" is still a calculation.
     if(/^[\d\s.()+*×÷^\/-]+$/.test(q) && Number.isNaN(plainNumber(q))) return {hint:""};
     const tool=everydayTool(asked.replace(/^(?:question \d+|q\d+)[:.)] */i,""));
@@ -929,13 +943,33 @@ function markAnswer(question, history, verdict) {
 }
 const CHART=/\b(bar|line|pie) ?(?:chart|graph|plot)\b/;
 // Draws what the message fully describes. Anything less exact goes to the model with the same tags.
-function drawingTool(input) {
+function romanTool(q,history) {
+    if(!/\b(?:in|as|to|into) roman numerals?\b|\broman numerals? (?:for|of)\b/i.test(q)) return null;
+    const n=Number((q.match(/\b\d{1,4}\b/)||(q.length<40 && (history.at(-1)||"").match(/\b\d{1,4}\b/))||[])[0]);
+    if(!n || n>3999) return null;
+    let left=n,out="";
+    for(const [v,t] of [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]]) while(left>=v) {out+=t;left-=v}
+    return {kind:"Numbers",short:out,text:"**"+out+"** is "+n+" in Roman numerals."};
+}
+function drawingTool(input,history=[]) {
+    input=input.trim().replace(/^(?:hey|ok|okay|hi),? /i,"").replace(/^(?:darw|drwa|draww|drow)\b/i,"draw").replace(/[ ,]+(?:plz|pls|please|thx|thanks)[.!?]*$/i,"");
+    const ordered=input.match(/^(?:(?:can|could) you )?(?:make|turn|put|show) (?:it|that|this|them|those)(?: (?:into|in|as))? an? ((?:bar|line|pie) ?(?:chart|graph))[.!?]*$/i),data=ordered && history.filter((_,i)=>i%2===0).reverse().find(t=>(t.match(/\d/g)||[]).length>1);
+    // "Make it a bar chart" uses the numbers from the message before.
+    if(data) input="draw a "+ordered[1]+" of "+data.replace(/^[^:\d]*: */,"");
+    else if(/^(?:an? )?(?:bar|line|pie) ?(?:chart|graph|plot)\b/i.test(input)) input="draw "+input;
     const q=input.trim().toLowerCase().replace(/−/g,"-").replace(/²/g,"^2").replace(/³/g,"^3").replace(/[.!?]+$/,"");
     const n=String.raw`(\d{1,5}(?:\.\d{1,3})?)(?: ?(?:cm|mm|m|km|in|inch|inches|ft|feet|units?))?`;
     const ask=q.match(/^(?:please |can you |could you )?(?:draw|sketch|show|make|graph|plot|create)(?: me)? (?:an? |the )?(.+)$/);
     if(!ask) return null;
-    const what=ask[1];
-    let m=what.match(new RegExp("^(?:right |scalene |isosceles |equilateral )?triangle with (?:sides?|side lengths)(?: of)?(?: length)? "+n+"(?:,| and|, and) "+n+"(?:,| and|, and) "+n+"$"));
+    const what=ask[1].replace(/^(?:simple |basic )?(?:diagram|picture|drawing|sketch) of (?:an? |the )?/,"");
+    // No sizes given: draw an ordinary one and say so.
+    const plain={parallelogram:["parallelogram:6,4","A **parallelogram** has two pairs of parallel sides, and its opposite sides and angles are equal. This one has base 6 and height 4, so its area is 6 × 4 = 24."],
+        rectangle:["rectangle:6,4","A **rectangle** has four right angles. This one is 6 by 4, so its area is 24."],square:["rectangle:4,4","A **square** has four equal sides and four right angles. This one has sides of 4, so its area is 16."],
+        circle:["circle:5","A **circle** with radius 5. Its area is 25π, about 78.5."],triangle:["triangle:3,4,5","A **triangle** with sides 3, 4 and 5. It is a right triangle, because 3² + 4² = 5²."]}[what];
+    if(plain) return {kind:"Drawing",text:"[["+plain[0]+"]]\n"+plain[1]};
+    const slanted=what.match(new RegExp("^parallelogram (?:with |of )?(?:an? )?base(?: of)? "+n+"(?:,| and|, and) (?:an? )?height(?: of)? "+n+"$"));
+    if(slanted && +slanted[1] && +slanted[2]) return {kind:"Drawing",text:"[[parallelogram:"+slanted[1]+","+slanted[2]+"]]\nA parallelogram with base "+slanted[1]+" and height "+slanted[2]+"."};
+    let m=what.match(new RegExp("^(?:right |scalene |isosceles |equilateral )?triangle with (?:sides?|side lengths)(?: of)?(?: length)? "+n+"(?:,| and|, and|) "+n+"(?:,| and|, and|) "+n+"$"));
     if(m) {
         const [a,b,c]=m.slice(1).map(Number).sort((x,y)=>x-y);
         if(a<=0 || a+b<=c) return {kind:"Drawing",text:"No triangle has sides "+a+", "+b+" and "+c+". The two shorter sides must add up to more than the longest one."};
@@ -951,7 +985,7 @@ function drawingTool(input) {
         const size=Math.hypot(+m[1],+m[2]);
         return {kind:"Drawing",text:"[[vector:"+m[1]+","+m[2]+"]]\nThe vector ("+m[1]+", "+m[2]+") has length "+(Number.isInteger(size)?size:"about "+size.toFixed(2))+"."};
     }
-    const chart=what.match(/^(bar|line|pie) ?(?:chart|graph|plot)(?: (?:of|for|with|showing))?(?: [a-z ]+:)? ?(.+)$/);
+    const chart=what.match(/^(bar|line|pie) ?(?:chart|graph|plot)(?: (?:of|for|with|showing))?(?: [a-z ,'’]+:)? ?(.+)$/);
     if(chart) {
         // Names keep the capitals the user typed.
         const items=input.trim().replace(/[.!?]+$/,"").slice(-chart[2].length).split(/ *(?:,(?! ?\d{3}\b)(?: and)?|;| and ) */).map(t=>t.match(/^(\d+(?:\.\d+)?)%? (?:for |of )?([\p{L}][\p{L}\p{N} '&-]{0,24})$/u)?.slice(1) || t.match(/^([\p{L}][\p{L}\p{N} '&-]{0,24}?)(?: ?[:=] ?| (?:is |at )?)(\d+(?:\.\d+)?)%?$/u)?.slice(1).reverse());
@@ -992,12 +1026,14 @@ function curve(formula) {
 }
 
 function planTurn(question, history, large, verdict) {
-    const q = question.trim().toLowerCase().replace(/−/g, "-");
+    // Thousands of spaces in a row froze the patterns below for a second. Shorter runs stay, because code needs its indentation.
+    const tidy = question.replace(/[^\S\n]{40,}/g, " ".repeat(40));
+    const q = tidy.trim().toLowerCase().replace(/−/g, "-");
     const recent = history.slice(-6);
     const needsLesson = /\b(teach|learn|explain|understand|lesson|walk me through|what (?:is|are)|how (?:does|do|can)|confused|break down)\b/.test(q);
     let topic = "";
     if (/\blinear\s+(?:algebra|algerba|algbra|lagrbra|algerbra|alg)\b/.test(q)) topic="linear";
-    if (!q.includes("c++") && /\bvectors?\b/.test(q) && !/\b(diseases?|virus|biology|graphics?|illustrator|programming|cpp|embedding|clone|plasmid|genetic|space|eigen)\b/.test(q)) topic="vector";
+    if (!q.includes("c++") && /\bvectors?\b/.test(q) && !/\b(diseases?|virus|biology|graphics?|illustrator|mosquito(?:es)?|malaria|attack|security|cyber\w*|programming|cpp|embedding|clone|plasmid|genetic|space|eigen)\b/.test(q)) topic="vector";
     const steps=[
       String.raw`**Linear algebra starts with movement.** Imagine a map with east to the right and north pointing up. Walking three blocks east and two north gives a displacement called a **vector**.
 
@@ -1066,21 +1102,35 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
     const rules=large ? "You are Athena, a friendly assistant. Answer accurately in a few plain sentences. For math or logic, reason briefly first, then give the answer. If a needed fact was not given, say so. Never invent live data."
         : "You are Athena, a friendly general assistant. Chat naturally. Reply briefly to casual messages. Start teaching with an example. Follow user format and language. Answer directly and stop once the question is answered. If a needed fact was not given, say so. Never invent live data.";
     let hint="";
-    if(/\btranslate\b/.test(q)) hint+="Translate into the target language, preserving speaker and tense. Output only the translation unless asked for details.\n";
+    if(/\btranslate\b(?!.*\b(?:work|works|app)\b)/.test(q)) hint+="Translate into the target language, preserving speaker and tense. Output only the translation unless asked for details.\n";
     if(large && /^(?:please |can you |could you |hey,? )*(?:teach (?:me|us)|(?:give|write) (?:me |us )?an? (?:\w+ ){0,2}(?:lesson|introduction)|i want to learn|help me learn)\b/.test(q))
         hint+="Teach one short lesson in separate paragraphs. Explain the main idea simply, then work through one concrete example step by step. End with one short practice question about a new case that has one definite answer. Leave its answer out.\n";
-    else if(needsLesson && /\b(teach|lesson|introduction|beginner)\b/.test(q) && !/\b(weather|today|right now|live|currently)\b/.test(q)) hint+="For an introduction use 45 words.\n";
+    else if(!large && needsLesson && /\b(teach|lesson|introduction|beginner)\b/.test(q) && !/\b(weather|today|right now|live|currently)\b/.test(q)) hint+="For an introduction use 45 words.\n";
     if(large && /\b(?:quiz|test) (?:me|us)\b|\bask me (?:a|an|one|some) (?:\w+ )?questions?\b/.test(q))
         hint+="Ask one specific question now that has a single short answer, then wait. Do not give the answer.\n";
+    if(large && history.length && /\bbe (?:more )?specific\b|\bmore (?:detail|details|specific|info)\b/.test(q))
+        hint+="Give concrete details this time: what exactly, how it works, examples, and numbers you are sure of.\n";
+    // The Plan and Explore buttons on the home screen start a message this way.
+    if(large && /^help me plan\b/.test(q))
+        // A recipe or a how-to needs steps. Only a schedule needs days and times.
+        hint+=(/\b(?:cook|make|mak(?:e|ing)|maie|mkae|bake|grill|recipe|steak|beef|build|fix|install|set up|clean|learn how)\b/.test(q) && !/\b(?:day|week|month|schedule|trip|routine|party|budget|exam|test|study|tomorrow|tonight)s?\b/.test(q)
+            ? "Give clear numbered steps in order, with exact amounts, times and temperatures where they matter. Do not split it into days. Give cooking temperatures in °F first, then the matching °C.\n"
+            : "Give the plan itself in time order. Start each line with its day or time in **bold**, then say exactly what to do.\n")+
+            // It knows few venues outside big cities and makes up the rest, even when told not to.
+            (/\b(?:trip|travel|visit|vacation|holiday|weekend|itinerary|tour|day out|date)\b/.test(q)?"End with this exact line: I'm offline and can get place names wrong, so check each one before you go.\n":"");
+    if(large && q.length<140 && !history.length && /^(?:(?:hey|ok|pls|please|can you tell me|tell me),? )*(?:h[ow]{2} (?:to|do (?:i|you|u)|can i|should i) (?:make|cook|bake|boil|grill|roast|fry|reheat|steam|poach|brew|fix|install|clean|wash|treat|build|set up|change|replace|remove|unclog|tie|take a|sew|plant|grow|prepare|assemble|connect|reset|whip)\b|(?:whats |what are |what's |give me |list )?(?:the )?(?:steps|directions|instructions|recipe) (?:to|for|on)\b)/.test(q) && !/\b(?:code|python|javascript|function|css|html|git|sql|sentence|one line|briefly|friends?|money|sure|decisions?|mind|my)\b/.test(q))
+        hint+="Write a numbered list (1. 2. 3.) with each step on its own new line, with amounts, times and temperatures where they matter. For cooking give °F first, then °C, and the safe inside temperature for meat.\n";
+    if(large && /^i['’]m curious about\b/.test(q))
+        hint+="Give a short, lively overview with the key terms in **bold**, including one surprising fact you are sure of. Then list three specific directions to explore next, one per line, and ask which one to open.\n";
     const marking=large ? markAnswer(question,history,verdict) : {hint:""};
     hint+=marking.hint;
     if(topic || /\b(math|latex|equation|formula|integral|matrix|derivative|fraction|theorem|eigenvalues?)\b/.test(q))
         hint+="Use normal prose outside equations.\n";
-    if(/\b(?:graph|plot|diagram|visualize|flowchart)\b|\b(?:draw|sketch) (?:me )?(?:an?|the|this|that|my) (?:\w+ )?(?:picture|chart|arrow|vector|line|figure|flow|map|tree|process|triangle|circle|square)\b/.test(q))
+    if(!/\bplot (?:of|twist|summary|hole)s?\b(?!.*[=\d])/.test(q) && /\b(?:graph|plot|diagram|visualize|flowchart)\b|\b(?:draw|sketch) (?:me )?(?:an?|the|this|that|my) (?:\w+ )?(?:picture|chart|arrow|vector|line|figure|flow|map|tree|process|triangle|circle|square)\b/.test(q))
         hint+="Optional diagram on a separate line: [[vector:3,4]] with your actual numbers or [[flow:A|B|C]] with real step names. Skip placeholders.\n";
     const chart=q.match(CHART);
     if(chart) hint+="The app draws a chart from one separate line like [["+chart[1]+":First=12|Second=7]]. Write that line with the real names and plain numbers. If the user gave no numbers, use the approximate figures you know and say they are approximate.\n";
-    const fix=large && history.filter((_,i)=>i%2===0).slice(-4).reverse().find(t=>/^(?:oh |oops,? |um,? )?(?:sorry|actually|wait|no,|correction|scratch that|i meant?)\b/i.test(t.trim()) || /\b(?:moved|changed|switched|pushed|rescheduled) (?:it )?(?:to|back|up)\b/i.test(t));
+    const fix=large && history.filter((_,i)=>i%2===0).slice(-4).reverse().find(t=>!/\?\s*$|^(?:actually|wait),? (?:what|who|when|where|why|how|is|are|can|do|does)\b/i.test(t.trim()) && /^(?:oh |oops,? |um,? )?(?:sorry|actually|wait|no,|correction|scratch that|i meant?)\b/i.test(t.trim()) || /\b(?:moved|changed|switched|pushed|rescheduled) (?:it )?(?:to|back|up)\b/i.test(t));
     if(fix) hint+="The user corrected themselves: "+JSON.stringify(fix.slice(0,240))+" If it is relevant, it replaces what they said earlier.\n";
     // "Say so if a fact is missing" otherwise makes it refuse open requests and forget what it was told.
     if(large && /^(?:please |can you |could you |help me )?(?:write|create|make|plan|design|draft|give me|suggest|come up with|build|generate|compose|outline)\b/.test(q))
@@ -1089,10 +1139,10 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
         hint+="The user may have already said this earlier in the conversation. Look there first.\n";
     // Short answers are fast but hurt reasoning, so ask for them only on plain fact questions.
     if(large && !history.length && q.length<90 && /^(?:who|when|where|which|what|whats|what's|capital|currency|chemical|plural|largest|biggest|smallest|longest|tallest|highest|fastest|coldest|hottest)\b/.test(q) &&
-       !/\d|[=^+*]|\b(?:how|why|if|explain|difference|cause[sd]?|mean|pros|average|area|derivative|chance|probability|slope|next|day|comes|weigh(?:s|t)?|heavier|error|does|my|i|i'm|should|best|ideas?)\b/.test(q))
+       !/\d|[=^+*]|\b(?:how|why|if|explain|difference|cause[sd]?|mean|pros|average|area|derivative|chance|probability|slope|next|day|comes|weigh(?:s|t)?|heavier|error|does|my|i|i'm|should|best|ideas?|steps|directions|instructions|recipe)\b/.test(q))
         hint+="Answer in one short sentence.\n";
     // Other direct questions lose the background facts. Reasoning and open requests keep the full wording.
-    else if(large && q.length<140 && /^(?:is|are|was|were|do|does|did|can|who|when|where|which|what|whats|what's|how do (?:you|i|we) say|say|in (?:python|javascript|java|sql|css|html)|fix|git|sql|python|css|javascript|java|should i say|give me an? (?:synonym|antonym|word))\b/.test(q) &&
+    else if(large && !history.length && q.length<140 && /^(?:is|are|was|were|do|does|did|can|who|when|where|which|what|whats|what's|how do (?:you|i|we) say|say|in (?:python|javascript|java|sql|css|html)|fix|git|sql|python|css|javascript|java|should i say|give me an? (?:synonym|antonym|word))\b/.test(q) &&
        !/\d|[=^+*]|\b(?:if|all|every|some|than|facing|turn|pass|passed|overtake|place|next|day|week|month|chance|probability|derivative|integrate|matrix|slope|heavier|weighs?|lighter|taller|shorter|older|younger|faster|slower|(?:left|right) of|middle|brothers?|sisters?|mother|father|mom|dad|son|daughter|wife|husband|uncle|aunt|how (?:many|much|old|long)|why|explain|write|function|code|plan|ideas?|compare|difference|pros|steps?|tips|should i (?!say)|best|causes?|happen(?:s|ed)?|works?|tell me|describe|story|recipe)\b/.test(q))
         hint+="Answer in one or two short sentences with no background facts.\n";
     const messages=recent.map((s,i)=>(i%2?"Assistant: ":"User: ")+(s.length>800?s.slice(0,250)+" … "+s.slice(-540):s)).join("\n");
@@ -1106,7 +1156,7 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
     const strict=/\b(only|nothing else|no explanation|no introduction|one digit|return a number|just the answer|no other text)\b/.test(q) && !/\b(based only|using only|only if)\b/.test(q) &&
         // "Add only the even numbers" limits the task, not the reply.
         !(large && /\bonly\b/.test(q) && !/\b(?:reply|respond|answer|return|output|print|write|say|give me)\b[^.?!]{0,30}\bonly\b|\bonly[.!]?\s*$|\b(?:nothing else|no explanation|no introduction|just the answer|no other text)\b/.test(q));
-    if(/[.!]\s+[^.!?]+\?\s*$/.test(q)) hint+="Use the facts provided in the message.\n";
+    if(q.length>60 && /[.!]\s+[^.!?]+\?\s*$/.test(q)) hint+="Use the facts provided in the message.\n";
     if(/\b(?:one|single|1)[ -]line\b/.test(q)) hint+="Return a single line with no introduction or follow-up.\n";
     // Apply exact-output instructions only to this turn, never to normal conversation.
     const compact = !/\b(?:and explain|then explain|explain why|with reasoning|with an explanation)\b/.test(q) && /\b(?:one|single|return a|answer with a) (?:word|digit|letter|number|name|character)\b|\b(?:digits?|words?|names?|letters?|numbers?|surname|value|output|result|boolean|json|answer|character|noun) only\b|\b(?:just|only) (?:a |an |the |valid |its |his |her |their )?(?:digits?|numbers?|names?|letters?|character|noun|boolean|json|output|value|result|answer)\b|\b(?:nothing else|no extra text|no other text|no explanation|yes or no(?: only)?(?=[.!?]*$))\b/.test(q);
@@ -1117,7 +1167,7 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
             hint="Use the latest supplied facts, even in fiction. Never guess missing details.\n";
         }
     }
-    if(compact && /\b(?:who|whose)\b/.test(q) && !/\b(?:first|last|before|after|behind|ahead|most|least|than|[a-z]+est)\b/.test(q)){
+    if(compact && (history.length || q.length>90) && /\b(?:who|whose)\b/.test(q) && !/\b(?:first|last|before|after|behind|ahead|most|least|than|[a-z]+est)\b/.test(q)){
         hint="Copy the person's name exactly as spelled in the text.\n";
     }
     if(compact && /\bunknown\b/.test(q) && /\b(?:unstated|unspecified|not stated|missing|not specified|if|or unknown)\b/.test(q)) {
@@ -1144,11 +1194,15 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
        /^(?:please |can you |could you |hey,? )*(?:teach (?:me|us)|explain|describe|compare|tell me (?:about|how|why)|how (?:do|does|can|should|to)\b|why (?:do|does|is|are|did|was|were)\b|what (?:causes|happens|are the (?:pros|steps|stages|differences|main|types|parts|causes|benefits))|what(?:'s| is) the difference|give me (?:\w+ )?(?:tips|ideas)|help me (?:understand|learn|study|plan)|(?:\w+ )?tips (?:for|on))/.test(q) &&
        !/\b(?:words?|sentences?|lines?|paragraphs?|brief|briefly|short|quick|poem|story|email|essay|letter|translate|say|spell|pronounce|plain text|formatting|markdown|bold|bullets?|lists?|table|many|much|old|long|far|tall|my name)\b/.test(q))
         hint+="Format the answer: put the key terms in **bold**, and write steps or separate points as a list, one per line.\n";
-    const current=earlierContext(q,history,large)+clock+(evidence?"Relevant principle: "+evidence+"\nBase the explanation on this principle. Avoid unsupported specifics.\n":"")+hint+(notes?"Checked example: "+notes+"\n":"")+
+    const now=new Date();
+    // A puzzle that sets its own day must not be given today's date.
+    const today=large && !/\bif (?:today|tomorrow|yesterday|the day)\b|^\W*(?!(?:hi|hey|hello|ok|okay|thanks)\b)\S+(?: \S+){2,}\. /.test(q) && !(history.length && /^\W*(?:and |so )?(?:in )?(?:what|which) (?:year|day|month|date)(?: (?:was|is) (?:that|it|this))?\W*$/.test(q)) && /\b(?:what day(?= (?:of the week )?(?:is (?:it|today|tomorrow|christmas|thanksgiving|halloween|easter|new year)|was yesterday)\b|\W*$)|(?:what|whats|what's) (?:is )?(?:the |today'?s )?(?:date|time|day|year|month)(?= (?:is it|it is|today|now|right now|rn|are we)\b|\W*$)|today'?s date|what time(?: is it| it is|(?=\W*$)| right now| rn)|days? (?:until|till|since)|how (?:many|much) (?:more )?days? (?:to|left)|how long (?:until|till)|this year|current (?:year|date|time))\b/.test(q)
+        ? "It is now "+now.toLocaleString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"numeric",minute:"2-digit"})+" on this device.\n" : "";
+    const current=earlierContext(q,history,large)+today+clock+(evidence?"Relevant principle: "+evidence+"\nBase the explanation on this principle. Avoid unsupported specifics.\n":"")+hint+(notes?"Checked example: "+notes+"\n":"")+
       (topic==="linear"?"Subject: linear algebra\n":"")+question;
     const prompt=(messages?"Recent dialogue:\n"+messages.slice(-2100)+"\n":"")+current;
-    let tool=(compact||strict) ? exactComputation(question) : null;
-    const everyday=tool || marking.hint ? null : drawingTool(question) || everydayTool(question);
+    let tool=(compact||strict) ? exactComputation(tidy) : null;
+    const everyday=tool || marking.hint ? null : drawingTool(tidy,history) || romanTool(tidy,history) || everydayTool(tidy);
     if(everyday) tool={kind:everyday.kind,text:compact||strict ? everyday.short || everyday.text : everyday.text};
     return {tool,answering:Boolean(marking.hint),check:marking.check||"",compact,rules:compact ? "You are a precise assistant. Respond in the shortest possible form matching the user request. Do not include extra text or formatting." : rules,prompt,fallback,current};
 }
