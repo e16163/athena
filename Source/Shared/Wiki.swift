@@ -145,6 +145,92 @@ actor Wiki {
             .replacingOccurrences(of:#"\b(?:\p{Lu}|v|vs|Inc|Co|Corp|Ltd|Dr|Mr|Mrs|Ms|St|Jr|al|No|e\.g|i\.e|approx)\."#,with:"",options:.regularExpression)
             .replacingOccurrences(of:#"(?i)\bif and only if\b"#,with:"exactly when",options:.regularExpression)
     }
+    /// "Yes, what role did it play" and "hmm u should tbh, what about Canada" open with a reaction. It hid the question from the lookup.
+    nonisolated static func unprefaced(_ q:String)->String {
+        q.replacingOccurrences(of:#"(?i)^\W*(?:yes|yeah|yea|yep|yup|no|nah|ok(?:ay)?|k|h+m+|lol|lmao|haha|good|nice|cool|great|thanks|thank you|thx|damn|wow|right|true|sure|alright|fair|interesting)\b(?:[ ’'\w]{0,32})[,.!;]+\s*(?:(?:uh+|um+|so|and|but|ok) )*(?=(?:what|whats|who|whos|whom|whose|where|when|why|how|which|is|are|was|were|did|does|do|can|could|has|have|tell me)\b)"#,with:"",options:.regularExpression)
+    }
+    /// "The former won him Academy Awards" does not say which film. Such a line brings the one before it.
+    nonisolated static func rooted(_ text:String,_ lines:[String])->String {
+        guard has(text,#"^(?:the (?:former|latter|film|movie|album|song|book|novel|series|show|game|two|pair)|it|this|these|both|they)\b"#),let i=lines.firstIndex(of:text),i>0,lines[i-1].count<400,!has(lines[i-1],#"^[a-z][a-z ]{2,30}: "#) else{return text}
+        return lines[i-1]+" "+text
+    }
+    /// "Who is Ryan Day" made one man of a snooker player and a football coach. The best known page with exactly that name answers alone.
+    func whois(_ q:String)->(notes:[Passage],also:String?)? {
+        guard let r=q.range(of:#"(?i)^\W*(?:(?:yo|hey|ok(?:ay)?|so|and|h+m+)\b\W*)*who(?:['’]?s| is| was) (?=[\p{L}'’.-]+ [\p{L}'’.-]+(?: [\p{L}'’.-]+)?\W*$)"#,options:.regularExpression) else{return nil}
+        let name=Self.words(String(q[r.upperBound...]))
+        guard name.count>1,!Self.has(q,#"\b(?:the|a|an|his|her|their|my|your|he|she|it|they|that|this|better|older|taller|and|or|in|of|on|at|now)\b"#) else{return nil}
+        var pages=[(id:Int64,title:String,links:Int64)]()
+        rows("select id,title,links from name join page on id=page where name=? order by links desc limit 12",[name.joined(separator:" ")]){pages.append((sqlite3_column_int64($0,0),Self.text($0,1),sqlite3_column_int64($0,2)))}
+        // "John Smith" is also a name the Doctor goes by. A page titled with the name comes before one that only answers to it.
+        let titled=pages.filter{Self.words($0.title.replacingOccurrences(of:#" \([^)]*\)$"#,with:"",options:.regularExpression))==name}
+        guard let page=titled.first ?? pages.first else{return nil}
+        let also=titled.dropFirst().first{$0.id != page.id && $0.links*4>page.links && $0.title.hasSuffix(")")}?.title
+        let all=read(page.id),opening=all.filter{$0.kind != .fact}.flatMap{Self.sentences($0.body)}.prefix(5)
+        guard let first=opening.first,Self.has(first,#"\b(?:born|is an?|was an?|is the|was the)\b"#) else{return nil}
+        return (opening.map{Passage(source:Self.source+page.title,text:$0)},also)
+    }
+    nonisolated static func rankedWork(_ q:String)->Bool {
+        has(q,#"\b(?:first|last|best|biggest|highest|most|top)\b"#) && has(q,#"\b(?:albums?|songs?|singles?|movies?|films?|books?|novels?|shows?|grammys?|oscars?|emmys?|awards?)\b"#)
+    }
+    /// Bijan Robinson's draft pick came with those of four other Robinsons, and Apple's Tim Cook was "also a historian". A full name keeps out others who share the last name.
+    nonisolated static func onePerson(_ q:String,_ notes:[Passage])->[Passage] {
+        func bare(_ s:String)->[String] {words(String(s.dropFirst(source.count)).replacingOccurrences(of:#" \([^)]*\)$"#,with:"",options:.regularExpression))}
+        guard let top=notes.first?.source,!has(q,#"\b(?:brothers?|sisters?|siblings?|father|dad|mother|mom|sons?|daughters?|wife|husband|parents?|family|related|relatives?|kids?|children|married|cousins?|uncle|aunt|or|vs|and)\b"#) else{return notes}
+        let name=bare(top),asked=Set(words(q.replacingOccurrences(of:#"['’]s\b"#,with:"",options:.regularExpression)))
+        guard name.count>1,name.count<4,name.allSatisfy({$0.allSatisfy(\.isLetter)}),Set(name).isSubset(of:asked) else{return notes}
+        return notes.filter{n in
+            let other=bare(n.source)
+            return n.source==top || other.last != name.last || other.count>4 || other != name && Set(other).isSubset(of:asked)
+        }
+    }
+    /// The captain on the 2026 World Cup page was given as the captain in 2018. When the page for the year asked about is there, its other years go.
+    nonisolated static func rightYear(_ q:String,_ notes:[Passage])->[Passage] {
+        let year=#"\b(?:1[0-9]|20)\d\d\b"#
+        guard let r=q.range(of:year,options:.regularExpression),q[r.upperBound...].range(of:year,options:.regularExpression)==nil,!has(q,#"\b(?:before|after|since|next|previous|last|first|until|compared?|other)\b"#) else{return notes}
+        let asked=String(q[r]),pages=Set(notes.map(\.source))
+        return notes.filter{n in
+            guard let y=n.source.range(of:year,options:.regularExpression),n.source[y] != asked else{return true}
+            return !pages.contains(n.source.replacingCharacters(in:y,with:asked))
+        }
+    }
+    /// Asked for the captain in 2018, it named the captain of 1998. True when every line naming the person or place in the answer is about another year.
+    nonisolated static func otherYear(_ q:String,_ answer:String,_ notes:[Passage])->Bool {
+        func years(_ s:String)->[Int] {
+            s.matches(of:#/\b(?:1[0-9]|20)\d\d\b/#).compactMap{Int(s[$0.range])}
+        }
+        let asked=Set(years(q));guard asked.count==1,let y=asked.first,has(q,#"\bwho\b"#),!has(q,#"\b(?:before|after|since|until|born)\b"#) else{return false}
+        let known=Set(words(q))
+        let named=answer.matches(of:#/\b\p{Lu}[\p{L}’'-]{2,}/#).filter{$0.range.lowerBound != answer.startIndex || answer[$0.range].count>4}.map{String(answer[$0.range])}.filter{!known.contains($0.lowercased()) && !["The","World","Cup"].contains($0)}
+        guard let name=named.last(where:{n in notes.contains{$0.text.contains(n)}}) else{return false}
+        let lines=notes.filter{$0.text.contains(name)}
+        return lines.allSatisfy{n in
+            let all=years(n.source+" "+n.text)
+            guard let low=all.min(),let high=all.max() else{return false}
+            return !(low...high).contains(y) && !has(n.text,#"\b(?:since|from|became|becomes|began|appointed|elected|took|born|until)\b"#)
+        }
+    }
+    /// "Hmmm, Bruno Mars?" asks nothing. It is a name, and the page's opening is the answer.
+    nonisolated static func onlyNames(_ q:String,_ title:String)->Bool {
+        let bare=q.replacingOccurrences(of:#"(?i)^\W*(?:(?:h+m+|uh+|um+|ok(?:ay)?|so|well|and|but|yo|hey|i mean|what about|how about|(?:do )?(?:you|u) know)\b\W*)+"#,with:"",options:.regularExpression)
+        let name=words(title.replacingOccurrences(of:#" \([^)]*\)$"#,with:"",options:.regularExpression))
+        // "What's my name?" is about the person asking, not Rihanna's song.
+        return !name.isEmpty && words(bare)==name && !has(bare,#"\b(?:i|i['’]m|im|me|my|mine|you|your|yours|we|us|our)\b"#)
+    }
+    /// "Where did Ludwig Fischer die" got Vienna, where his page says he sang. True when no line has both the place and the birth or death.
+    nonisolated static func misplaced(_ q:String,_ answer:String,_ lines:[String])->Bool {
+        guard has(q,#"\bwhere\b"#) else{return false}
+        let about:String
+        if has(q,#"\b(?:die|died|dies|dead|death|pass(?:ed)? away|killed|murdered|assassinated)\b"#) {about=#"\b(?:die[ds]?|death|dead|killed|murdered|assassinated|passed away|buried|shot|executed|suicide|crash\w*)\b"#}
+        else if has(q,#"\b(?:born|birthplace)\b"#) {about=#"\b(?:born|birth|birthplace|native of|raised)\b"#} else{return false}
+        let place=Set(answer.matches(of:#/\b\p{Lu}[\p{L}’'-]+/#).flatMap{evidence(String(answer[$0.range]))}).subtracting(evidence(q)).subtracting(months).subtracting(["he","she","they","his","her","the","in","at","on","it"])
+        return !place.isEmpty && !lines.contains{has($0,about) && !place.isDisjoint(with:evidence($0))}
+    }
+    /// "Who is Bijan Robinson" was answered in 2 seconds and doubted for 7 more. Every word of the answer has to be in the opening of that very page.
+    nonisolated static func introduces(_ q:String,_ s:String,_ title:String,_ lines:[String])->Bool {
+        let bare=q.replacingOccurrences(of:#"(?i)^\W*(?:(?:yo|hey|ok(?:ay)?|so|and|h+m+)\b\W*)*(?:who|what)(?:['’]?s| is| was| are| were)\s+(?:an? |the )?"#,with:"",options:.regularExpression)
+        guard bare != q,onlyNames(bare,title) else{return false}
+        return unsupported("x "+s,Set(evidence(([q,title]+lines.prefix(2)).joined(separator:" ")))).isEmpty
+    }
     /// One exact fact, asked in one sentence, that is not looked up: code, science, law. Nothing else checks these, so they are asked again.
     /// "In JavaScript what is '5' + 5" is worked out, not recalled, and "55" never sounded sure enough.
     nonisolated static func codes(_ q:String)->Bool {
@@ -183,6 +269,9 @@ actor Wiki {
     /// No page matched "who sang in the arms of an angel", and the Beatles were made up. A name needs a witness then.
     nonisolated static func asksName(_ q:String)->Bool {has(q,#"^\W*(?:(?:so|but|and|ok|yo|hey)\W+)*(?:who|whos|who['’]s|when|what (?:song|band|movie|film|show|book|year))\b"#) && !own(q) && !explains(q)}
     nonisolated static func own(_ q:String)->Bool {
+        if has(q,#"^\W*(?:what['’]?s|what is|do (?:you|u) (?:know|remember)) my name\b|^\W*who am i\W*$"#) {return true}
+        // "Nice" after an answer got the city in France, and "ok cool" got the history of coolness.
+        if has(q,#"^\W*(?:(?:ok(?:ay)?|oh|ah|yeah|yep|yes|no|hm+|lol|wow|that['’]?s|thats|very|so|pretty|all|got|it|bro|man|dude|cool|nice|great|thanks)\b\W*)*(?:nice|cool|great|good|awesome|sweet|perfect|amazing|thanks|thank (?:you|u)|thx|ty|ok(?:ay)?|k|bet|word|true|right|fair|interesting|sure|damn|dope|fire|got it|makes sense|alright)(?: (?:bro|man|dude|then|enough|so much|a lot))?\W*$"#) {return true}
         // "Hmm surprised you got that one" is praise, not a question.
         if has(q,#"^\W*(?:hm+\W*|ok\W+|lol\W+)?(?:surprised|impressive|not bad|well done|bruh|damn|(?:nice|good|great) (?:bro|one|job|work|man|dude|try|stuff))\b"#),!has(q,#"\?|\b(?:who|what|whats|when|where|which|why|how)\b"#) {return true}
         if has(q,#"\bhow many (?:milli|centi|kilo|deci)?(?:grams?|gram|met(?:er|re)s?|lit(?:er|re)s?|kg|cm|mm|km|ml|inches|feet|yards|miles|ounces|pounds|cups|seconds|minutes|hours) (?:is|are|in|equals?|make)\b"#) {return true}
@@ -849,6 +938,36 @@ actor Wiki {
         }
         return nil
     }
+    /// "Wembanyama's" was read as the name "wembanyamas", and nobody has that name.
+    func owned(_ q:String)->String {
+        var out=q
+        for m in q.matches(of:#/([\p{L}-]{4,})['’]s\b/#).reversed() {
+            let w=m.output.1.lowercased()
+            if count(w+"s")==0,count(w)>0 {out.replaceSubrange(m.range,with:String(m.output.1))}
+        }
+        return out
+    }
+    /// "Which university did the founder of Nvidia go to" was answered from memory, wrongly. The page of Nvidia names the founder, and then it is a question about a person.
+    func bridged(_ q:String)->String? {
+        let job=#"(?i)\bthe (founder|co-founder|creator|director|author|writer|ceo|inventor|composer|lead singer|developer|architect) of (?:the (?:movie|film|book|game|show|company|novel) )?"#
+        guard let r=q.range(of:job,options:.regularExpression) else{return nil}
+        let kind=String(q[r]).lowercased(),rest=String(q[r.upperBound...])
+        guard let end=rest.range(of:#"(?i)(?: (?:go|goes|went|attend|attended|study|studied|born|die|died|live|lives|from|marry|married|grow|grew|make|made|direct|write|win|won|start|started|get|got|work|worked|have)\b.*)?\W*$"#,options:.regularExpression) else{return nil}
+        let name=String(rest[..<end.lowerBound]),tail=String(rest[end])
+        // "Who is the founder of Nvidia" is one step.
+        guard !name.isEmpty,name.split(separator:" ").count<7,tail.contains(where:\.isLetter) || Self.has(q,#"\b(?:where|when) (?:is|was)\b|\bhow old\b"#) else{return nil}
+        let key=kind.contains("founder") ? "founders?":kind.contains("director") ? "director":kind.contains("author") || kind.contains("writer") ? "(?:author|writer)s?":kind.contains("ceo") ? "key people":"(?:creators?|inventors?|composers?|developers?|architects?|designers?)"
+        var ids=[Int64](),keys=[Self.words(name)];if keys[0].first=="the" {keys.append(Array(keys[0].dropFirst()))}
+        for k in keys where !k.isEmpty {rows("select id from name join page on id=page where name=? and links>50 order by links desc limit 8",[k.joined(separator:" ")]){ids.append(sqlite3_column_int64($0,0))}}
+        for id in ids {
+            for line in (read(id).first{$0.kind == .fact}?.body ?? "").components(separatedBy:" | ") where Self.has(line,"^"+key+": ") {
+                let list=line.components(separatedBy:": ").dropFirst().joined(separator:": ").components(separatedBy:";").map{$0.trimmingCharacters(in:.whitespaces)}
+                let who=(kind.contains("ceo") ? list.first{$0.contains("CEO")}:list.first)?.replacingOccurrences(of:#" *\(.*$"#,with:"",options:.regularExpression) ?? ""
+                if (2...4).contains(who.split(separator:" ").count),who.first?.isUppercase==true {return q.replacingCharacters(in:r.lowerBound..<q.endIndex,with:who+tail)}
+            }
+        }
+        return nil
+    }
     func lines(_ title:String)->[String] {
         var id:Int64?
         rows("select id from name join page on id=page where name=? and title=? limit 1",[Self.words(title).joined(separator:" "),title]){id=sqlite3_column_int64($0,0)}
@@ -913,6 +1032,8 @@ actor Wiki {
     /// "Amal Kumar Sarkar was never the Chief Justice of India." He was. Saying a question is wrong needs as much proof as answering it.
     nonisolated static func denies(_ question:String,_ answer:String)->Bool {
         if has(answer,#"^\W*there (?:is|are|was|were|has been|have been) no\b"#),!has(question,#"^\W*(?:is|are|was|were|did|does|do|has|have|had|can)\b"#) {return true}
+        // "Which sea is so salty people float in it" was told that no sea is.
+        if has(question,#"^\W*(?:which|what|who)\b"#),!has(question,#"\b(?:not|never|no|any)\b|n['’]t\b"#),has(answer,#"^\W*no (?:\w+ ){1,3}(?:is|are|was|were|has|have|can|did|does)\b"#) {return true}
         return !has(question,#"^\W*(?:(?:so|but|and|ok|yo|hey|wait)\W+)*(?:is|are|was|were|did|does|do|has|have|had|can|could|will|would|should|why)\b"#) && !has(question,#"\b(?:not|never|no)\b|n['’]t\b"#)
             && has(pieces(answer).first ?? "",#"\b(?:never|(?:was|were|is|are|did|does|do|has|have) not|no (?:such|mention|record|official|known))\b|n['’]t\b"#)
     }
@@ -920,7 +1041,8 @@ actor Wiki {
     func standing(_ question:String,_ answer:String)->Bool {
         // Asked twice, it said Daniel Alves kept goal for Brazil both times. A name or a record needs a line that says so.
         // From memory, Albert Pujols hit 543 home runs. It was 703.
-        witnessed(question,answer) || !Self.asksName(question) && Self.extreme(question)==nil && (Self.explains(question) || familiar(question)) && (!Self.has(question,#"\bhow many\b"#) || ordinary(question))
+        // "Which company made India's first chip" and "which school did he go to" ask for a name as much as "who" does.
+        witnessed(question,answer) || !Self.asksName(question) && !Self.has(question,#"\b(?:which|what) (?:\w+ ){0,2}(?:company|school|university|college|city|town|village|team|club|actor|actress|singer|player|president|person|hospital|newspaper|label|studio)\b"#) && Self.extreme(question)==nil && (Self.explains(question) || familiar(question)) && (!Self.has(question,#"\bhow many\b"#) || ordinary(question))
     }
     /// An answer from memory needs a witness: one line, on a page named in the question or the answer, that has both the answer and what was asked. Asked four times, it said "John Glenn" four times about a man who never met him.
     func witnessed(_ question:String,_ answer:String)->Bool {

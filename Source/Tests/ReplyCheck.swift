@@ -10,6 +10,48 @@ import Foundation
         ok(Wiki.checked("Mike Ross is a dropout. He attended the University of Texas.",known,done:true)=="Mike Ross is a dropout.","made-up detail")
         ok(Wiki.checked("Federer won 14 titles.",known,done:true).contains("double-checking"),"made-up answer")
         ok(Wiki.checked("Mike Ross is a dropout. He lives in New",known,done:false)=="Mike Ross is a dropout.","half sentence waits")
+        let cups=["2018 FIFA World Cup","2026 FIFA World Cup","2018 FIFA World Cup final","France national football team"].map{Passage(source:Wiki.source+$0,text:$0)}
+        ok(Wiki.rightYear("Who was the captain of France in the 2018 World Cup?",cups).count==3,"other year's page goes")
+        ok(Wiki.rightYear("Who won the World Cup after 2018?",cups).count==4 && Wiki.rightYear("Who won in 2018 and 2026?",cups).count==4 && Wiki.rightYear("Who won in 2018?",[cups[1]]).count==1,"other years stay when wanted")
+        let page=["He made Oppenheimer and The Odyssey.","The former won him Academy Awards.","He lives in London."]
+        ok(Wiki.rooted(page[1],page)==page[0]+" "+page[1] && Wiki.rooted(page[2],page)==page[2] && Wiki.rooted(page[1],["birth date: 1970",page[1]])==page[1],"the former keeps its line")
+        let lead=["Bijan Robinson (born January 30, 2002) is an American professional football running back for the Atlanta Falcons of the National Football League (NFL)."]
+        ok(Wiki.introduces("Who is Bijan Robinson?","Bijan Robinson is an American professional football running back for the Atlanta Falcons in the NFL.","Bijan Robinson",lead),"who is")
+        ok(!Wiki.introduces("Who is Bijan Robinson?","Bijan Robinson is a running back for the Dallas Cowboys.","Bijan Robinson",lead),"wrong team")
+        ok(!Wiki.introduces("Who is the brother of Bijan Robinson?","Bijan Robinson is an American football running back.","Bijan Robinson",lead),"not who is")
+        let clan=["Bijan Robinson","Dunta Robinson","2023 NFL draft","Tim Cook"].map{Passage(source:Wiki.source+$0,text:$0)}
+        ok(Wiki.onePerson("What was Bijan Robinson's draft pick?",clan).map{String($0.source.dropFirst(Wiki.source.count))}==["Bijan Robinson","2023 NFL draft","Tim Cook"],"one Robinson")
+        ok(Wiki.onePerson("Who is the brother of Bijan Robinson?",clan).count==4 && Wiki.onePerson("Which Robinson was drafted first?",clan).count==4,"family stays")
+        ok(Wiki.onePerson("who is tim cook",["Tim Cook","Tim Cook (historian)"].map{Passage(source:Wiki.source+$0,text:$0)}).count==1,"one Tim Cook")
+        ok(Wiki.rankedWork("which album won adele her first grammy") && !Wiki.rankedWork("what is the largest planet") && !Wiki.rankedWork("who wrote the album 21"),"ranked work")
+        func note(_ s:String,_ t:String)->Passage {Passage(source:Wiki.source+s,text:t)}
+        let cup="Who was the captain of France in the 2018 World Cup?"
+        ok(Wiki.otherYear(cup,"Didier Deschamps was the captain of France in the 2018 World Cup.",[note("France national football team","During the captaincy of Didier Deschamps, Les Bleus won the 1998 World Cup and Euro 2000.")]),"1998 captain")
+        ok(Wiki.otherYear(cup,"France's captain in the 2018 World Cup was Kylian Mbappé.",[note("2026 FIFA World Cup","France captain Kylian Mbappé won his second Golden Boot.")]),"2026 captain")
+        ok(!Wiki.otherYear(cup,"Hugo Lloris was the captain.",[note("Hugo Lloris","He captained France from 2012.")]),"captain since")
+        ok(!Wiki.otherYear("Who was the US president in 1995?","Bill Clinton was the president in 1995.",[note("Bill Clinton","President of the United States, 1993 to 2001.")]),"year inside a term")
+        ok(!Wiki.onlyNames("What's my name?","What's My Name? (Rihanna song)") && !Wiki.onlyNames("who am i","Who Am I?"),"about the user")
+        ok(["nice","ok cool","thanks","that's cool","ok thanks bro","fair enough"].allSatisfy(Wiki.own),"a reaction")
+        ok(!["what is nice","is that true","cool runnings","why is that right","who is good charlotte"].contains(where:Wiki.own),"not a reaction")
+        ok(Wiki.onlyNames("I mean what about Bruno mars","Bruno Mars"),"just a name")
+        ok(Wiki.denies("which sea is so salty people float in it","No sea is so salty that people can float in it."),"denied a which")
+        ok(!Wiki.denies("which country has no army","No country has fewer than Costa Rica."),"asked with a no")
+        let sang=["Johann Ignaz Ludwig Fischer (c. 18 August 1745 – 10 July 1825) was a German opera singer.","Ludwig Fischer was born in Mainz.","He sang in Vienna from 1780."]
+        ok(Wiki.misplaced("Where did Johann Ignaz Ludwig Fischer die?","Johann Ignaz Ludwig Fischer died in Vienna.",sang),"sang there, not died there")
+        ok(!Wiki.misplaced("Where was Ludwig Fischer born?","He was born in Mainz.",sang),"born there")
+        ok(!Wiki.misplaced("Where did Chopin die?","Chopin died in Paris, France.",["death place: Paris, France"]),"infobox")
+        ok(!Wiki.misplaced("Where is Vienna?","Vienna is in Austria.",[]),"not about a death")
+        ok(!Wiki.otherYear("Who won the 2018 World Cup?","France won the 2018 World Cup.",[note("2018 FIFA World Cup","France beat Croatia.")]),"right year")
+        let block=String(repeating:"Linear algebra helps machines learn from data. ",count:12)+"Mrs. Smith agrees."
+        let parts=LessonBlock.spaced(block).components(separatedBy:"\n\n")
+        ok(parts.count==4 && parts.allSatisfy{$0.count<260},"long block is split: "+parts.map{String($0.count)}.joined(separator:","))
+        ok(LessonBlock.spaced(String(block.prefix(300))).hasPrefix(parts[0]+"\n\n"),"split does not move while writing")
+        let point="1. "+String(repeating:"word ",count:12)
+        ok(LessonBlock.spaced(point+"\n"+point+"\n"+point).components(separatedBy:"\n\n").count==3 && LessonBlock.spaced("- milk\n- eggs")=="- milk\n- eggs","long list items get space")
+        ok(LessonBlock.spaced("- "+block)=="- "+block && LessonBlock.spaced("Short. Answer.")=="Short. Answer.","lists and short answers stay")
+        for (q,t) in [("Yes, what role did it play during ww1","what role did it play during ww1"),("Hmm u should tbh, what about canada","what about canada"),("Good job tbh, uh what about the country Panama","what about the country Panama"),("no, i mean the river","no, i mean the river"),("nice france population","nice france population"),("what is the good, bad and ugly","what is the good, bad and ugly")] {ok(Wiki.unprefaced(q)==t,"opening reaction: "+q)}
+        for (q,t) in [("Hmmm, Bruno Mars?","Bruno Mars"),("ok what about marie curie","Marie Curie"),("titanic","Titanic (1997 film)")] {ok(Wiki.onlyNames(q,t),"only a name: "+q)}
+        for q in ["how old is bruno mars","bruno mars songs","what is his most popular album"] {ok(!Wiki.onlyNames(q,"Bruno Mars"),"a question: "+q)}
         ok(!Wiki.wants("that makes no sense",followsUp:false) && !Wiki.wants("whats wrong here: for i in range(5) print(i)",followsUp:false),"not a lookup")
         ok(Wiki.wants("30th president of the us?",followsUp:false) && Wiki.wants("when did javascript come out",followsUp:false),"a lookup")
         ok(Wiki.disputes("nah hes born in kenya ur wrong") && !Wiki.disputes("no i said paris") && !Wiki.disputes("no what is the capital"),"pushback")

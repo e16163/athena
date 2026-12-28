@@ -76,6 +76,8 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
     @Published var camera=false
     @Published var history=false
     @Published var busy=false
+    /// The newest reply is a draft that its checks may still change. It stays hidden until they are done.
+    @Published private(set) var checking=false
     @Published var importing=false
     @Published var notice=""
     @Published var filter=""
@@ -337,7 +339,7 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
     static func recall(_ typed:String,_ prior:[Turn]) async->(notes:[Passage],support:String,unknown:String?,evidence:Set<String>,question:String,guess:Bool) {
         // "Hatbout stockfish" is "what about" typed in a hurry.
         let last=prior.last(where:\.user)?.text
-        let q=Wiki.elided(Wiki.plainly(typed.replacingOccurrences(of:#"(?i)^\W*(?:w?hatb?a?bout|wbout)\b"#,with:"what about",options:.regularExpression).replacingOccurrences(of:#"\b(\w{2,}s)['’]s (\w+)"#,with:"$2 of $1",options:.regularExpression),followsUp:!prior.isEmpty),last)
+        let q=await Wiki.shared.owned(Wiki.elided(Wiki.plainly(typed.replacingOccurrences(of:#"(?i)^\W*(?:w?hatb?a?bout|wbout)\b"#,with:"what about",options:.regularExpression).replacingOccurrences(of:#"\b(\w{2,}s)['’]s (\w+)"#,with:"$2 of $1",options:.regularExpression),followsUp:!prior.isEmpty),last))
         if q.range(of:#"(?i)\b(?:who won|did .* win|who(?:s|'s| is) winning|score|results?|news|traffic|stock|price)\b.*\b(?:today|tonight|last night|yesterday|right now|right this (?:second|minute|moment)|at the moment|this morning|latest)\b|\b(?:last night|today|yesterday)['’]?s (?:game|match|score|news|results?)\b|\bscore (?:of|in|for) (?:the |an? )?(?:[a-z.]+ ){1,3}(?:game|match)\W*$"#,options:.regularExpression) != nil {
             return ([],"(This is about something very recent, which you cannot see offline. Say that in one sentence and suggest where to check. Do not guess.)\n",nil,[],q,false)
         }
@@ -375,8 +377,18 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
         var odd=two==nil ? await Wiki.shared.unknown(q,found):nil
         // "alignof" in a long exact question is a keyword, not a typo. A made-up name has a capital.
         if let w=odd,Wiki.specific(q),w==w.lowercased(),q.contains(w) {odd=nil}
+        if two==nil,odd==nil,let own=await Wiki.shared.whois(q)?.notes {
+            let text=own.map{"- "+$0.source.dropFirst(Wiki.source.count)+": "+$0.text}.joined(separator:"\n")
+            return (own,"You know this:\n"+text+"\nAll of this is correct, even where you remember otherwise. Say who this is in one or two sentences, using only what is written here.",nil,Set(Wiki.evidence(q+" "+text)),q,false)
+        }
         // The usual lookup had the answer in view for 36% of Google's questions, and with these lines for 58%.
         var extra=two==nil && odd==nil ? await Wiki.shared.more(q,found.notes.map{String($0.source.dropFirst(Wiki.source.count))}.reduce(into:[]){if !$0.contains($1) {$0.append($1)}},most:8):[]
+        let fit=Wiki.onePerson(q,Wiki.rightYear(q,found.notes+extra))
+        found.notes=found.notes.filter(fit.contains);extra=extra.filter(fit.contains)
+        if two==nil,!Wiki.explains(q) {
+            for i in found.notes.indices {found.notes[i].text=Wiki.rooted(found.notes[i].text,await Wiki.shared.lines(String(found.notes[i].source.dropFirst(Wiki.source.count))))}
+            for i in extra.indices {extra[i].text=Wiki.rooted(extra[i].text,await Wiki.shared.lines(String(extra[i].source.dropFirst(Wiki.source.count))))}
+        }
         if two==nil,odd != nil || found.notes.isEmpty || Wiki.partial(q,found) || Wiki.strays(q,found) {
             if let name=odd,!prior.contains(where:{$0.text.localizedCaseInsensitiveContains(name)}) {return ([],"",name,[],q,false)}
             if let near=await Wiki.shared.misspelt(found),!prior.contains(where:{$0.text.localizedCaseInsensitiveContains(near.name)}) {return ([],"",near.name+"\n"+near.page,[],q,false)}
@@ -476,9 +488,13 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
             let about=Set(Wiki.telling(q)).subtracting(["didn","didnt","dindnt","answer","question","know","really"])
             if q.range(of:#"(?i)answer(?:ed)? (?:my|the) question"#,options:.regularExpression) != nil,let old=prior.last(where:{$0.user && (about.isEmpty || !about.isDisjoint(with:Wiki.telling($0.text)))})?.text {return old==prior.last(where:\.user)?.text && prior.count>2 ? try await whole(old,Array(prior.dropLast(2)),id):old}
         }
+        // The keyboard turns "Jayden Daniels" into "Jayden Daniel’s".
+        let q=(prior.isEmpty ? q:Wiki.unprefaced(q)).replacingOccurrences(of:#"(?i)^(\W*who(?:['’]?s| is| was) [\p{L}'’.-]+ [\p{L}-]+)['’]s(\W*)$"#,with:"$1s$2",options:.regularExpression)
+        // "Who is Bijan Robinson" already makes sense alone.
+        if q.range(of:#"(?i)^\W*who(?:['’]?s| is| was) (?!(?:the|a|an|his|her|their|its|my|your|he|she|it|they|that|this|those|these|in|on|at|better|older|taller|worse|next|also|other|more|now|still)\b)[\p{L}'’.-]+ [\p{L}'’.-]+(?: [\p{L}'’.-]+)?\W*$"#,options:.regularExpression) != nil,!Wiki.has(q,#"\b(?:he|she|it|they|him|her|them|his|their|that|this|there|the|better|or|than|now|then|in|of|for)\b"#) {return q}
         if let full=Self.swapped(q,prior.last(where:\.user)?.text) {return full}
         guard !prior.isEmpty,q.count<200,!q.contains("\n"),complaint || Wiki.wants(q,followsUp:true) || q.range(of:#"(?i)\b(?:more (?:details?|info|specific)|tell me (?:all |more )?about)\b"#,options:.regularExpression) != nil else{return q}
-        let chat=prior.suffix(4).map{($0.user ? "User: ":"Assistant: ")+$0.text.prefix(300)}.joined(separator:"\n")
+        let chat=prior.suffix(4).map{($0.user ? "User: ":"Assistant: ")+($0.text==Self.unsure ? "I don’t know.":$0.text.prefix(300))}.joined(separator:"\n")
         var out=""
         try await tutor.generate("Chat:\n"+chat+"\n\nLast message: "+q+"\n\nRewritten:",rules:Self.rewriting,prior:[],replyID:id,allowReuse:false,image:nil,compact:true,limit:80){out=$0}
         out=out.trimmingCharacters(in:.whitespacesAndNewlines)
@@ -597,6 +613,7 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
         guard !names.isEmpty,parts.count<9,text.range(of:#"```|\[\[|(?m)^\s*(?:\d+\.|[•*-]) |\$|\\[a-z]"#,options:.regularExpression)==nil else{return text}
         let must=Wiki.extreme(q),admits=Self.admits
         func verdict(_ s:String,_ names:[String],first:Bool=false) async throws->String {
+            if first,let page=names.first,Wiki.introduces(q,s,page,await Wiki.shared.lines(page)) {return "Supported"}
             let lines=await Wiki.shared.backing(s,names,most:6,saying:first ? must:nil)
             // The season came from one line and the score from another: "won in 2015, defeating the Bears 17–13".
             if first,s.matches(of:#/\d+/#).count>2,!Wiki.explains(q),!Wiki.has(q,#"\b(?:how old|age|older|younger|longer|difference|how many years|how long)\b"#),!Wiki.together(s,Set(Wiki.evidence(q+" "+names.joined(separator:" "))),lines) {return "Missing"}
@@ -625,6 +642,12 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
         var kept=""
         for (k,s) in parts.enumerated() {
             if s.range(of:admits,options:.regularExpression) != nil || (k==0 && worked) {kept+=s;continue}
+            // One line of the page that says all of a later sentence needs no judge.
+            if k>0,!Wiki.explains(q) {
+                var told=false
+                for name in names.prefix(1) where !told {told=(await Wiki.shared.lines(name)).contains{Wiki.unsupported("x "+s,Set(Wiki.evidence(name+" "+$0))).isEmpty}}
+                if told {kept+=s;continue}
+            }
             var v=try await verdict(s,names,first:k==0)
             if k==0,v.contains("Supported"),Wiki.denies(q,s),!(await Wiki.shared.familiar(q)) {v="Missing"}
             if k>0 {
@@ -859,7 +882,7 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
         busy=true;save()
         task=Task {
             defer {
-                busy=false;task=nil;save();nameChats()
+                checking=false;busy=false;task=nil;save();nameChats()
             }
             side?.cancel()
             await side?.value
@@ -876,6 +899,7 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
                             return
                         }
                         data.chats[i].turns[j].label=scoped ? "Qwen · files" : picture == nil ? "Qwen · offline" : "Qwen · vision"
+                        checking=plain
                         var visionHint=""
                         if let image=picture {
                             if q.range(of:#"(?i)\b(colou?rs?|hue|shade|tint)\b"#,options:.regularExpression) != nil {
@@ -909,8 +933,9 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
                         var known="",heard="",weighed="",evidence=Set<String>(),guess=false
                         var support=support,current=lesson.current
                         if plain && resource==nil && !lesson.answering && !lesson.compact && LocalTutor.helperFolder != nil {
-                            if earlier==nil,lesson.calculation==nil {
-                                let full=try await whole(q,prior,data.chats[i].turns[j].id)
+                            if lesson.calculation==nil {
+                                var full=try await whole(q,prior,data.chats[i].turns[j].id)
+                                if let one=await Wiki.shared.bridged(full) {full=one}
                                 if full != q {if current.hasSuffix(q) {current=String(current.dropLast(q.count))+full};q=full}
                             }
                             // "Let's call the project Lyra" asks nothing, and was answered with a space mission.
@@ -919,6 +944,10 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
                             if memory.notes.isEmpty {support=memory.support} else {known=memory.support;if current.hasSuffix(q) {current=String(current.dropLast(q.count))+memory.question}}
                             data.chats[i].turns[j].references=memory.notes
                             evidence=memory.evidence;guess=memory.guess
+                            // Checked as an answer to a question, a right one was thrown away.
+                            if let page=memory.notes.first?.source,Wiki.onlyNames(q,String(page.dropFirst(Wiki.source.count))) {
+                                data.chats[i].turns[j].text=memory.notes.prefix(2).filter{$0.source==page}.map(\.text).joined(separator:" ");return
+                            }
                             if let name=memory.unknown {
                                 // "Untracked" and "goroutines" are words of the trade, not typos.
                                 if prior.isEmpty,Wiki.words(q).count>=8,!Wiki.explains(q),let own=try await tutor.knows(q) {data.chats[i].turns[j].text=own;return}
@@ -949,6 +978,8 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
                             if known.isEmpty {support+="("+hint+")\n"} else {known+="\n"+hint}
                         }
                         let steps=q.range(of:#"(?i)\b(?:how (?:to|do i|do you|can i|should i)|steps|recipe|cook|bake|plan|make a)\b"#,options:.regularExpression) != nil
+                        // Chat, code, sums and long explanations type out as they are written. A checked fact appears once.
+                        checking=plain && !steps && !Wiki.explains(q) && (!known.isEmpty || guess || earlier != nil || premise?.sure==true || Wiki.recollects(q))
                         var lent=[String](),ask=scoped ? prompt:visionHint+support+current,told=known.isEmpty ? rules:rules+"\n\n"+known
                         if premise==nil,!scoped,!steps,prior.isEmpty,picture==nil,!Wiki.explains(q),!known.hasSuffix(Self.weighing),known.hasPrefix("You know this:\n"),let cut=known.range(of:"\nAll of this is correct") {
                             lent=known[..<cut.lowerBound].split(separator:"\n").dropFirst().map{$0.hasPrefix("- ") ? String($0.dropFirst(2)):String($0)}
@@ -1014,7 +1045,7 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
                             // The page did not cover it. It may still know it well, so it answers from memory and has to say the same thing each time.
                             // Not about people: with no school on Notch's page, it sent him to the University of Gothenburg.
                             let person=notes.contains{$0.source==notes.first?.source && $0.text.contains("birth date:") || $0.text.range(of:#"\bborn (?:on |in )?(?:\w+ )?\d{1,4}\b|\(\w+ \d{1,2}, \d{4} ?[–-]"#,options:.regularExpression) != nil && $0.source==notes.first?.source}
-                            if title==nil,!person,Wiki.nameless(q,text) || Wiki.numberless(q,text) || text.range(of:#"(?i)^(?:[^.]{0,80}\b)?(?:I['’]m not (?:sure|certain)|I am not (?:sure|certain)|I (?:do not|don['’]t) (?:know|have)|there is no (?:mention|information))\b|\bdo(?:es)?(?: not|n['’]t) (?:\w+ly )?(?:state|mention|say|specify|list|give|include|provide|name|identify|describe)\b[^.]*\.(?: I['’]m not sure[^.]*\.)?\W*$|\bprovided (?:text|conversation|information|details)\b|^.{0,160}\bnot (?:\w+ly )?(?:listed|named|specified|mentioned|stated|given|identified)\b"#,options:.regularExpression) != nil {
+                            if title==nil,!Wiki.rankedWork(q),!person,Wiki.nameless(q,text) || Wiki.numberless(q,text) || text.range(of:#"(?i)^(?:[^.]{0,80}\b)?(?:I['’]m not (?:sure|certain)|I am not (?:sure|certain)|I (?:do not|don['’]t) (?:know|have)|there is no (?:mention|information))\b|\bdo(?:es)?(?: not|n['’]t) (?:\w+ly )?(?:state|mention|say|specify|list|give|include|provide|name|identify|describe)\b[^.]*\.(?: I['’]m not sure[^.]*\.)?\W*$|\bprovided (?:text|conversation|information|details)\b|^.{0,160}\bnot (?:\w+ly )?(?:listed|named|specified|mentioned|stated|given|identified)\b"#,options:.regularExpression) != nil {
                                 var own=""
                                 try await tutor.generate(q,rules:known.hasSuffix(Self.weighing) ? rules+"\n"+Self.weighing:rules,prior:prior,replyID:data.chats[i].turns[j].id,allowReuse:false,image:nil,limit:200){own=$0}
                                 if known.hasSuffix(Self.weighing) {own=Self.weighed(own,done:true)}
@@ -1033,13 +1064,22 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
                             // It must never talk about "the provided text".
                             if text.range(of:Self.leaks,options:.regularExpression) != nil {text=Self.unsure}
                             // The pages rarely spell out "64 over the Reynolds number", and the model knows it by heart.
-                            if title==nil,prior.isEmpty,text.count<200,text==Self.unsure || Wiki.has(text,Self.admits),!text.contains("Nothing I have says"),!Wiki.explains(q),let own=try await tutor.knows(q) {text=own;data.chats[i].turns[j].references=[]}
+                            if !Wiki.rankedWork(q),title==nil,prior.isEmpty,text.count<200,text==Self.unsure || Wiki.has(text,Self.admits),!text.contains("Nothing I have says"),!Wiki.explains(q),let own=try await tutor.knows(q) {text=own;data.chats[i].turns[j].references=[]}
                             if title==nil,text.count<200,text==Self.unsure || Wiki.has(text,Self.admits),!text.contains("Nothing I have says"),!Wiki.explains(q),let found=try await farther(q,rules,data.chats[i].turns[j].id) {text=found.text;data.chats[i].turns[j].references=found.notes}
+                            if Wiki.otherYear(q,text,data.chats[i].turns[j].references) {text=Self.unsure}
+                            var shown=data.chats[i].turns[j].references
+                            // With the person's own page on top, another man's death in Vienna is no answer.
+                            if let top=shown.first?.source,Set(Wiki.words(String(top.dropFirst(Wiki.source.count)).replacingOccurrences(of:#" \([^)]*\)$"#,with:"",options:.regularExpression))).isSubset(of:Wiki.words(q)) {shown=shown.filter{$0.source==top}}
+                            if text != Self.unsure,!shown.isEmpty {
+                                var lines=shown.map(\.text)
+                                for page in Set(shown.map(\.source)) {lines+=await Wiki.shared.lines(String(page.dropFirst(Wiki.source.count)))}
+                                if Wiki.misplaced(q,text,lines) {text=Self.unsure}
+                            }
                             if title==nil,text != Self.unsure,Wiki.undated(q,text) {
                                 if let found=try await farther(q,rules,data.chats[i].turns[j].id),!Wiki.undated(q,found.text) {text=found.text;data.chats[i].turns[j].references=found.notes} else {text+=" I don’t know the exact date."}
                             }
                             // "What is the melting point of iron" is school knowledge the pages word badly. Never a name: from memory, HMS Hood sank the Bismarck.
-                            if title==nil,text==Self.unsure,!person,!Wiki.asksName(q),!Wiki.explains(q) {
+                            if title==nil,!Wiki.rankedWork(q),text==Self.unsure,!person,!Wiki.asksName(q),!Wiki.explains(q) {
                                 var own=""
                                 try await tutor.generate(q+"\nAnswer in one short sentence with only the answer, no extra details.",rules:rules,prior:prior,replyID:data.chats[i].turns[j].id,allowReuse:false,image:nil,limit:80){own=$0}
                                 own=Self.spoken(own)
@@ -1083,6 +1123,14 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
                             try await tutor.generate("Question: \(q)\nAnswer A: \(old.prefix(400))\nAnswer B: \(fresh.prefix(400))\nDo A and B give the same answer to the question? Reply yes or no.",rules:"You compare answers. Reply only yes or no.",prior:[],replyID:data.chats[i].turns[j].id,allowReuse:false,image:nil,compact:true,limit:4){verdict=$0}
                             let opening=verdict.lowercased().hasPrefix("no") ? "I checked again, and my last answer was off. ":data.chats[i].turns[j].references.isEmpty ? "I still get the same answer, but I’m going from memory, so please double-check it. ":"I checked again, and I still get the same answer. "
                             if fresh.range(of:"(?i)not (?:sure|certain)|don['’]t (?:know|have)",options:.regularExpression) == nil {data.chats[i].turns[j].text=opening+fresh}
+                        }
+                        // Adele's first Album of the Year was "19" from memory, with a page open that did not say so. Records of songs, films and prizes need the page.
+                        if plain,earlier==nil,!known.isEmpty,data.chats[i].turns[j].references.isEmpty,Wiki.rankedWork(q) {data.chats[i].turns[j].text=Self.unsure}
+                        if plain,earlier==nil,!known.isEmpty,data.chats[i].turns[j].text != Self.unsure,let also=await Wiki.shared.whois(q)?.also {data.chats[i].turns[j].text+=" Someone else has this name too: "+also+"."}
+                        // "I don't know that one", with the right page open. It says what the page does say.
+                        if plain,data.chats[i].turns[j].text==Self.unsure,let top=data.chats[i].turns[j].references.first {
+                            let name=Wiki.words(String(top.source.dropFirst(Wiki.source.count)))
+                            if name.count>1,Set(name).isSubset(of:Wiki.words(q)) {data.chats[i].turns[j].text="I don’t know that for sure, and I won’t guess. What I do have: "+top.text}
                         }
                         if plain, let target=Self.requestedWords(q) {
                             var best=data.chats[i].turns[j].text
@@ -1173,6 +1221,7 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
                 }
                 if Task.isCancelled {
                     data.chats[i].turns[j].label="Stopped"
+                    if checking {data.chats[i].turns[j].text="";data.chats[i].turns[j].references=[]}
                     if data.chats[i].turns[j].text.isEmpty {data.chats[i].turns[j].text="You stopped this answer."}
                 } else {
                     let useLesson=(allowModelFallback || (recoverLowMemory && (error as? LocalIssue) == .memory)) && plain && resource==nil && !lesson.fallback.isEmpty
