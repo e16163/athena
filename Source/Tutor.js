@@ -1131,12 +1131,10 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
     const chart=q.match(CHART);
     if(chart) hint+="The app draws a chart from one separate line like [["+chart[1]+":First=12|Second=7]]. Write that line with the real names and plain numbers. If the user gave no numbers, use the approximate figures you know and say they are approximate.\n";
     const fix=large && history.filter((_,i)=>i%2===0).slice(-4).reverse().find(t=>!/\?\s*$|^(?:actually|wait),? (?:what|who|when|where|why|how|is|are|can|do|does)\b/i.test(t.trim()) && /^(?:oh |oops,? |um,? )?(?:sorry|actually|wait|no,|correction|scratch that|i meant?)\b/i.test(t.trim()) || /\b(?:moved|changed|switched|pushed|rescheduled) (?:it )?(?:to|back|up)\b/i.test(t));
-    if(fix) hint+="The user corrected themselves: "+JSON.stringify(fix.slice(0,240))+" If it is relevant, it replaces what they said earlier.\n";
+    if(fix) hint+="The user later said: "+JSON.stringify(fix.slice(0,240))+" If it is relevant, use it with what they said earlier.\n";
     // "Say so if a fact is missing" otherwise makes it refuse open requests and forget what it was told.
     if(large && /^(?:please |can you |could you |help me )?(?:write|create|make|plan|design|draft|give me|suggest|come up with|build|generate|compose|outline)\b/.test(q))
         hint+="Complete the whole request now, using sensible assumptions for anything not specified.\n";
-    if(large && history.length && /\b(?:my|mine|i|i'm|we|our)\b/.test(q) && /\?\s*$|^(?:who|what|when|where|which|how|whats|do|did|am)\b/.test(q))
-        hint+="The user may have already said this earlier in the conversation. Look there first.\n";
     // Short answers are fast but hurt reasoning, so ask for them only on plain fact questions.
     if(large && !history.length && q.length<90 && /^(?:who|when|where|which|what|whats|what's|capital|currency|chemical|plural|largest|biggest|smallest|longest|tallest|highest|fastest|coldest|hottest)\b/.test(q) &&
        !/\d|[=^+*]|\b(?:how|why|if|explain|difference|cause[sd]?|mean|pros|average|area|derivative|chance|probability|slope|next|day|comes|weigh(?:s|t)?|heavier|error|does|my|i|i'm|should|best|ideas?|steps|directions|instructions|recipe)\b/.test(q))
@@ -1175,7 +1173,6 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
     }
     if(!compact && history.length<=2 && /\b(?:did i|what(?:'s| is| was) my|do you remember|have i|i tell you|i told you|my favorite)\b/.test(q)){
         if(!history.length && /\b(?:did i|have i)\b/.test(q)) hint+="This is the first message in this chat. There are no earlier messages here. Answer questions about this chat accordingly.\n";
-        else hint+="Use only this conversation for personal facts. Answer directly from what the user shared. If absent say it hasn't been mentioned here.\n";
     }
     if(!compact && /\b(remember|rename|renamed|change the name|now called|correction|from now on|instead of|updated name)\b/.test(q))
         hint+="Use the user's latest facts for this conversation, including fictional updates. Acknowledge requested edits in chat.\n";

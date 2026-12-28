@@ -41,6 +41,9 @@ import Foundation
         // Needs the fact file: pass its path to run these.
         if CommandLine.arguments.count>1 {
             let w=Wiki(URL(fileURLWithPath:CommandLine.arguments[1]))
+            let mercury=await w.proposed("Mercury","closest planet to the sun").first?.title,metal=await w.proposed("Mercury","what metal is liquid at room temperature").first?.title
+            ok(mercury=="Mercury (planet)" && metal=="Mercury (element)","the Mercury that was meant")
+            let matrix=await w.find("what is a matrix in math");ok(matrix.fixes["a"]==nil,"a matrix is not the S matrix")
             ok(await w.vouched("where was abraham lincoln born","Abraham Lincoln was born in Hodgenville, Kentucky.",[]),"a true detail is cleared")
             let tokyo=await w.find("how many people live there",topic:"Japan",before:"whats the capital of japan",said:"The capital of Japan is Tokyo.")
             ok(tokyo.notes.first?.source.hasSuffix("Tokyo")==true,"there is Tokyo")
@@ -81,6 +84,64 @@ import Foundation
             ok(dna.fixes.isEmpty && dna.notes.first?.text.contains("Deoxyribonucleic")==true,"dna stands for")
             ok(!(await w.vouched("who designed the nike swoosh","The Nike Swoosh was designed by Paul Rand.",[])),"a false one is not")
         }
+        ok(Wiki.age("how old was jfk when he died",["John Fitzgerald Kennedy (May 29, 1917 – November 22, 1963) was"])=="46 years old at death","age at death")
+        ok(Wiki.same("George Orwell's 1984").contains("orwell"),"possessive name")
+        ok(Wiki.nameless("who killed macbeth","In the play, Macbeth is killed offstage during a duel."),"names nobody")
+        ok(!Wiki.nameless("who killed macbeth","Macduff kills Macbeth."),"names someone")
+        ok(Wiki.gap("is russia bigger than canada",[("Russia",["area km2: 17,098,246"]),("Canada",["area km2: 9984670"])])?.contains("7,113,576")==true,"area gap")
+        ok(Wiki.gap("is russia bigger than canada",[("Russia",["area km2: 17,098,246"]),("Canada",["capital: Ottawa"])])==nil,"no gap without both")
+        ok(Wiki.unsupported("The lawyer was Daniel O'Connell.",["the","lawyer","was","daniel","oconnell"]).isEmpty,"O name")
+        ok(Wiki.righted("Is Jeff Bezos richer than Elon?","Yes, Elon Musk is richer than Jeff Bezos.").hasPrefix("No"),"yes that means no")
+        ok(Wiki.righted("is russia bigger than canada","Yes, Russia is bigger than Canada.").hasPrefix("Yes"),"yes that means yes")
+        ok(Wiki.counted("How many Nobel prizes did Marie Curie win?","Marie Curie won two Nobel Prizes.",["Curie was the first person to win a Nobel Prize twice"]),"twice is two")
+        ok(Wiki.counted("How many championships has Lewis Hamilton won?","He has won seven World Drivers' Championship titles.",["a joint-record seven Formula One World Drivers' Championship titles"]),"drivers' titles")
+        ok(Wiki.counted("How many people died when the Titanic sank?","About 1,496 people died.",["it is generally accepted that 1,496 persons died in the disaster"]),"persons died")
+        ok(!Wiki.counted("How many people died when the Titanic sank?","About 2,500 people died.",["it is generally accepted that 1,496 persons died in the disaster"]),"wrong count of deaths")
+        ok(Wiki.fate("What happened to Lee Harvey Oswald?",["Oswald murdered a police officer.","Oswald himself was murdered by Jack Ruby."])==["Oswald himself was murdered by Jack Ruby."],"fate is what was done to him")
+        ok(Wiki.topmost("what is the highest grossing movie ever",["Avatar was a hit.","Endgame is also the highest-grossing film."])==["Endgame is also the highest-grossing film."],"superlative line")
+        ok(Wiki.counted("How many kids did Kanye West have?","He has four.",["with whom he has four children"]),"kids are children")
+        ok(Wiki.total("how many grand slams did serena williams win","Serena Williams",["Williams won 73 singles titles, including 23 major women's singles titles.","Williams tied Graf's record of 22 Grand Slam titles."])==23,"total is their own")
+        ok(Wiki.total("how many super bowls did tom brady win","Tom Brady",["Brady has the record for most wins with 10 Super Bowl appearances."])==nil,"appearances are not wins")
+        ok(Wiki.itself("who made you") && Wiki.itself("are you chatgpt") && !Wiki.itself("who made the iphone"),"questions about Athena")
+        ok(Wiki.denies("what is the income tax rate for indiana","Indiana does not have a state income tax."),"denies what was asked")
+        ok(!Wiki.denies("is a tomato a vegetable","No, a tomato is not a vegetable."),"no is an answer to yes or no")
+        ok(!Wiki.denies("which bird can't fly","The ostrich does not fly."),"asked for a not")
+        ok(Wiki.has("Russell won 11 championships, the most of any player",Wiki.extreme("who has the most rings in the nba")!),"rings are championships")
+        ok(!Wiki.has("Jordan scored the most points",Wiki.extreme("who has the most rings in the nba")!),"points are not rings")
+        ok(Wiki.together("They won in 2015, beating the Bears 17-13.",Set(Wiki.evidence("bears")),["In 2015 they beat the Bears 17-13."]),"one line has it all")
+        ok(!Wiki.together("They won in 2015, beating the Bears 17-13.",Set(Wiki.evidence("bears")),["In 2015 they moved.","They beat the Bears 17-13 in 1991."]),"two lines stitched into one fact")
+        ok(Wiki.wants("the cast of beauty and the beast tv series",followsUp:false) && !Wiki.wants("the weather is so very nice today",followsUp:false),"typed like a search")
+        ok(Wiki.wants("Who was the president from 1921-1922?",followsUp:false),"years are not a sum")
+        ok(Wiki.refuses("did the ancient romans use smartphones","No, they did not.") && !Wiki.refuses("who used smartphones","No one."),"a no to a yes or no question")
+        ok(!Wiki.refuses("did napoleon invent it","I'm not sure."),"not sure is not a no")
+        ok(Wiki.runnerUp("closest planet to the sun","Venus is the second planet from the Sun."),"second is not closest")
+        ok(!Wiki.runnerUp("closest planet to the sun","Mercury is the closest planet to the Sun."),"closest is closest")
+        ok(Wiki.scheduled("When does the show start now?",["The show starts at 8 pm."]) && !Wiki.scheduled("When did the war end?",["The war started in 1861."]),"times from the chat")
+        ok(Wiki.numberless("what is the formula for methane","It is one carbon atom bonded to four hydrogen atoms.") && !Wiki.numberless("what is the formula for methane","The formula is CH₄."),"a formula")
+        ok(Wiki.numberless("what is avogadros number","It is an exact value.") && !Wiki.numberless("what is a prime number","A number with two divisors."),"a constant has a value")
+        ok(Wiki.nameless("who is the main character in zelda","The main character in The Legend of Zelda is the protagonist."),"names nobody")
+        ok(!Wiki.nameless("who is the main character in zelda","Link is the main character in The Legend of Zelda.") && !Wiki.nameless("who was the first president","The first president was George Washington.") && !Wiki.nameless("who is the current pope","The current pope is Pope Leo XIV."),"names someone")
+        ok(!Wiki.wants("what is the quadratic formula",followsUp:false) && Wiki.wants("what is the formula for methane",followsUp:false),"maths formulas are its own work")
+        ok(Wiki.wants("In Severance, whom does Mark Scout replace as department head?",followsUp:false) && Wiki.wants("In Season 4, Episode 5 of Gossip Girl, what did Vanessa Abrams steal from Serena?",followsUp:false),"a fact asked the long way round")
+        ok(!Wiki.wants("If Tom has 3 apples and Ann has 5, how many do Tom and Ann have?",followsUp:false),"a sum with names in it")
+        for q in ["what is the airport code for jackson hole wyoming","when did super smash bros for wii u come out","what's the penguin called in toy story","mrs oleson little house on the prairie actress","law that restored trade with great britain and france"] {ok(Wiki.wants(q,followsUp:false),q)}
+        for q in ["what is the 4th letter of the word computer","what is this code doing","write a letter of apology","what can you do","man i am so tired of this today","the book i left in my room was red"] {ok(!Wiki.wants(q,followsUp:false),q)}
+        ok(Wiki.figures("+27").isDisjoint(with:Wiki.figures("It is 213.")) && Wiki.figures("1,500 m")==["1500"],"figures")
+        ok(Store.moved("What day is my exam now?",["My exam is on Tuesday.","It was pushed back two days."])=="Thursday","a day moved later")
+        ok(Store.moved("What day is it now?",["My visit is on Friday.","They pushed it back 3 days."])=="Monday","over the weekend")
+        ok(Store.moved("When is the party now?",["The party is on Sunday.","It got moved one day earlier."])=="Saturday","a day moved earlier")
+        ok(Store.moved("What day is class?",["Class is on Thursday.","It was moved forward one day to Wednesday."])==nil,"the new day was given")
+        ok(Store.moved("What day is it?",["It is on Monday.","It lasts two days."])==nil,"no change of day")
+        for q in ["is harvard better than gt at cs","is ucla or usc better for film","iphone vs android which is better"] {ok(Wiki.opines(q) && !Wiki.wants(q,followsUp:false),q)}
+        for q in ["who had a better record lebron or jordan","what is the best selling album","is venus hotter than mercury","did france do better than spain in the 2018 world cup"] {ok(!Wiki.opines(q),q)}
+        ok(!Wiki.opines("is it better to say who or whom"),"better to")
+        let exam=["My exam is on Tuesday.","It was pushed back two days."]
+        ok(Store.moved("What day is my exam now?",exam)=="Thursday" && Store.moved("when is it",exam)=="Thursday","moved exam")
+        for q in ["When did World War 2 end?","what day was my exam before","when should i start studying for my exam"] {ok(Store.moved(q,exam)==nil,q)}
+        ok(Store.moved("when is my exam",["My exam is on Tuesday.","My party was pushed back two days."])==nil,"another thing moved")
+        ok(Wiki.unschooled("where did notch go to school","He never finished high school.") && !Wiki.unschooled("where did steve jobs go to college","He dropped out of Reed College."),"unschooled")
+        for q in ["In JavaScript what is '5' + 5?","What does len([1,2]) return in Python?","What error does 5/0 raise in Python?","Which Python list method adds one item to the end?"] {ok(Wiki.codes(q),q)}
+        for q in ["who created python","when did java come out","who made JavaScript","what does a python eat in the wild"] {ok(!Wiki.codes(q),q)}
         print("Reply checks passed")
     }
 }

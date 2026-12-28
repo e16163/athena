@@ -23,6 +23,6 @@ defs=set(re.findall(r'^\s*([A-F0-9]{24}) (?:/\*.*?\*/ )?= \{',proj,re.M))
 assert set(re.findall('[A-F0-9]{24}',proj))==defs
 for file in [*Path('Shared').glob('*.swift'),*Path('Phone').glob('*.swift'),Path('Tutor.js')]:
     assert ('path = '+file.name+';') in proj,file
-for folder in ['TutorModel','TutorHelper','TutorAdapter']:
+for folder in ['TutorModel','TutorHelper','TutorAdapter','Meaning','Rerank']:
     assert f'path = Release/Combo/{folder};' in proj and f'{folder} in Resources' in proj
 print('Model staging fixture, corruption recovery and project references passed')
