@@ -100,6 +100,8 @@ func mappedModel(from folder:URL,roomy:Bool) async throws -> ModelContainer {
 struct Lesson {
     let calculation: (kind:String,text:String)?
     let compact:Bool
+    // A hard problem: worked out in full, with no lookup and no trimming afterwards.
+    let worked:Bool
     // The message answers Athena's study question, so "1/2" is marked and not calculated.
     let answering:Bool
     // Athena's own question, to be answered before she sees the user's answer. Otherwise she tends to agree with it.
@@ -131,6 +133,7 @@ struct Lesson {
             calculation=(country.source,country.title)
         } else {calculation=nil}
         compact=result?["compact"] as? Bool ?? false
+        worked=result?["worked"] as? Bool ?? false
         answering=result?["answering"] as? Bool ?? false
         check=result?["check"] as? String ?? ""
         rules=result?["rules"] as? String ?? "Teach directly. Work through examples and explain why each step works."
@@ -443,7 +446,8 @@ func readPicture(_ bytes:Data)throws->String {
     }
     // iOS refuses graphics work once the app is in the background, so answer again on return.
     // If memory runs out, answer again in the smallest setup before giving up.
-    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,keep:Bool=true,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=LocalTutor.helperFolder==nil ? 1024 : 4096,emit:@escaping (String)->Void)async throws {
+    nonisolated static var room:Int {helperFolder==nil ? 1024 : 4096}
+    func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,keep:Bool=true,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=LocalTutor.room,emit:@escaping (String)->Void)async throws {
         #if targetEnvironment(simulator)
         // MLX stops the app in the simulator, which has no Apple graphics chip.
         throw LocalIssue.graphics
@@ -469,6 +473,8 @@ func readPicture(_ bytes:Data)throws->String {
         try await reply(prompt,rules:rules,prior:prior,replyID:replyID,allowReuse:allowReuse,keep:keep,image:image,compact:compact,varied:varied,limit:limit,emit:emit)
         #endif
     }
+    /// The last reply ran out of room or went in circles before it was done.
+    private(set) var unfinished=false
     private var heard=(id:UUID(),said:[String:String]())
     private func reply(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,keep:Bool,image:Data?,compact:Bool,varied:Bool,limit:Int,emit:@escaping (String)->Void)async throws {
         #if os(iOS)
@@ -551,7 +557,8 @@ func readPicture(_ bytes:Data)throws->String {
         }
         var answer=""
         var lastUpdate=0.0
-        var looped=false
+        var looped=false,pieces=0
+        unfinished=false
         @MainActor func consume() async throws {
             for try await token in session.streamResponse(to:prompt,images:picture.map{[$0]} ?? []) {
                 try Task.checkCancellation()
@@ -563,6 +570,7 @@ func readPicture(_ bytes:Data)throws->String {
                 }
             #endif
                 answer+=token
+                pieces+=1
                 let now=ProcessInfo.processInfo.systemUptime
                 if now-lastUpdate>0.06 {
                     // Keep the useful part of a reply that starts repeating itself.
@@ -579,6 +587,8 @@ func readPicture(_ bytes:Data)throws->String {
         // A cancelled stream can also just end, without an error.
         if looped || Task.isCancelled {await session.synchronize()}
         #endif
+        // A piece can hold more than one token, so close to the limit counts as reaching it.
+        unfinished=looped || pieces>=limit*19/20
         emit(answer)
         try Task.checkCancellation()
         if let same,!answer.isEmpty {heard.said[same]=answer}
@@ -595,6 +605,8 @@ func readPicture(_ bytes:Data)throws->String {
     }
     #else
     var installed:Bool {false}
+    nonisolated static let room=1024
+    var unfinished:Bool {false}
     func warmUp() async {}
     var ready:Bool {false}
     func knows(_ q:String,above:Float = -0.5) async throws->String? {nil}

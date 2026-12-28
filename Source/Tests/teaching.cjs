@@ -76,4 +76,9 @@ ok(!run('what year',['who wrote dune','Frank Herbert wrote it.']).current.includ
 ok(!run('The meeting was moved two days earlier from Thursday. What day is it now?').current.includes('It is now'),'a puzzle sets its own day')
 ok(!run('If today is Monday, what day is it in 10 days?').current.includes('It is now') && run('what day is it').current.includes('It is now'))
 ok(!run('What time does the party start?',['The party starts at 8 pm.','Got it.']).current.includes('It is now') && run('what time is it').current.includes('It is now'),'only the clock needs the clock')
+// Hard problems get worked out in full. Everyday questions stay short and fast.
+for(const q of ['Which gas is most common?\nA) Oxygen\nB) Nitrogen\nC) Argon','Evaluate $\\frac{3}{4}+x^2$ at x=2','Two fair 6-sided dice are rolled. What is the probability that the sum is even?','A train leaves at 60 mph and another at 80 mph, 2 hours later. How long until the second catches up?'])
+ ok(run(q).worked && run(q).rules.includes('step by step'),q)
+for(const q of ['who won the world cup in 2022','what is the largest lake (measured by surface area) in africa','how many people live in japan','What is 15% of 200?','is harvard better than gt at cs','what are the possible outcomes that a probability can be assigned to'])
+ ok(!run(q).worked,q)
 console.log(n+' teaching checks passed')

@@ -1025,6 +1025,16 @@ function curve(formula) {
     return out.filter(Boolean).length>4 ? out.join("|") : null;
 }
 
+// Answer choices, written-out math, or a long problem with several numbers in it.
+function hardProblem(text){
+    if((text.match(/(?:^|\n)\s*\(?[A-J][).:]\s*\S/g)||[]).length>2) return true;
+    if(/\\[a-z]{2,}|\$[^$\n]*[=^_\\+*][^$\n]*\$/i.test(text)) return true;
+    const numbers=(text.match(/\d+(?:[.,]\d+)*/g)||[]).length;
+    if(text.length>60 && /\b(?:solve|compute|calculate|evaluate|determine|simplify|factor|integrate|differentiate|prove|derive|find (?:the|all|a|an|x|y|how))\b/i.test(text) && (numbers || /[=^+]/.test(text))) return true;
+    // Counting, chance, whole-number and shape problems go wrong when rushed, however short they are.
+    if(text.length>60 && (numbers || /\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|each)\b/i.test(text)) && /\b(?:probability|how many (?:different |distinct |possible )?(?:ways|combinations|arrangements|outfits|integers|digits|factors|divisors|sides)|(?:positive|negative|consecutive|even|odd) integers?|perfect (?:square|cube)|(?:common|terminating) (?:fraction|decimal)|multiples? of|divisible by|remainder|arithmetic (?:mean|sequence)|geometric (?:mean|sequence)|perimeter|surface area, in|polygon|quadrilateral|hexagon|pentagon|(?:right|isosceles|equilateral) triangle|triangle (?:has|with|whose)|interior angle)\b/i.test(text)) return true;
+    return text.length>90 && numbers>1 && /[.,;] |\bif\b/i.test(text) && /\b(?:how (?:many|much|long|far|fast|old)|what (?:is|are|was|will|would|fraction|percent)|find)\b/i.test(text);
+}
 function planTurn(question, history, large, verdict) {
     // Thousands of spaces in a row froze the patterns below for a second. Shorter runs stay, because code needs its indentation.
     const tidy = question.replace(/[^\S\n]{40,}/g, " ".repeat(40));
@@ -1191,6 +1201,8 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
        /^(?:please |can you |could you |hey,? )*(?:teach (?:me|us)|explain|describe|compare|tell me (?:about|how|why)|how (?:do|does|can|should|to)\b|why (?:do|does|is|are|did|was|were)\b|what (?:causes|happens|are the (?:pros|steps|stages|differences|main|types|parts|causes|benefits))|what(?:'s| is) the difference|give me (?:\w+ )?(?:tips|ideas)|help me (?:understand|learn|study|plan)|(?:\w+ )?tips (?:for|on))/.test(q) &&
        !/\b(?:words?|sentences?|lines?|paragraphs?|brief|briefly|short|quick|poem|story|email|essay|letter|translate|say|spell|pronounce|plain text|formatting|markdown|bold|bullets?|lists?|table|many|much|old|long|far|tall|my name)\b/.test(q))
         hint+="Format the answer: put the key terms in **bold**, and write steps or separate points as a list, one per line.\n";
+    // "A few plain sentences" cost a quarter of the MATH test. Real problems get room to be worked out, everyday questions stay short.
+    const worked=large && !compact && !strict && !marking.hint && hardProblem(question);
     const now=new Date();
     // A puzzle that sets its own day must not be given today's date.
     const today=large && !/\bif (?:today|tomorrow|yesterday|the day)\b|^\W*(?!(?:hi|hey|hello|ok|okay|thanks)\b)\S+(?: \S+){2,}\. /.test(q) && !(history.length && /^\W*(?:and |so )?(?:in )?(?:what|which) (?:year|day|month|date)(?: (?:was|is) (?:that|it|this))?\W*$/.test(q)) && /\b(?:what day(?= (?:of the week )?(?:is (?:it|today|tomorrow|christmas|thanksgiving|halloween|easter|new year)|was yesterday)\b|\W*$)|(?:what|whats|what's) (?:is )?(?:the |today'?s )?(?:date|time|day|year|month)(?= (?:is it|it is|today|now|right now|rn|are we)\b|\W*$)|today'?s date|what time(?: is it| it is|(?=\W*$)| right now| rn)|days? (?:until|till|since)|how (?:many|much) (?:more )?days? (?:to|left)|how long (?:until|till)|this year|current (?:year|date|time))\b/.test(q)
@@ -1201,7 +1213,7 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
     let tool=(compact||strict) ? exactComputation(tidy) : null;
     const everyday=tool || marking.hint ? null : drawingTool(tidy,history) || romanTool(tidy,history) || everydayTool(tidy);
     if(everyday) tool={kind:everyday.kind,text:compact||strict ? everyday.short || everyday.text : everyday.text};
-    return {tool,answering:Boolean(marking.hint),check:marking.check||"",compact,rules:compact ? "You are a precise assistant. Respond in the shortest possible form matching the user request. Do not include extra text or formatting." : rules,prompt,fallback,current};
+    return {tool,worked,answering:Boolean(marking.hint),check:marking.check||"",compact,rules:compact ? "You are a precise assistant. Respond in the shortest possible form matching the user request. Do not include extra text or formatting." : worked ? "You are a helpful assistant. Work through the problem step by step, check your work, then end with the final answer on its own line." : rules,prompt,fallback,current};
 }
 if(typeof module!=="undefined") module.exports=planTurn;
 // BEGIN FITTED CONTEXT

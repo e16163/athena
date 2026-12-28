@@ -488,6 +488,8 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
         return out
     }
     /// Asked straight out, it missed what two facts mean together. Writing both down first, out of sight, it got 15 of 16 right.
+    /// About 45 seconds of work on a Mac. Nearly every right answer on hard problems came within that.
+    static let room=1600
     static let weighing=" First, on lines starting with \"-\", write the one fact about each side that decides this, with its number or years. Then compare them. Then write \"Answer:\" and the answer in one or two plain sentences. For a yes or no question start it with yes or no, and give the reason with its numbers or years."
     static func weighed(_ text:String,done:Bool)->String {
         if let r=text.range(of:#"\**Answer:\**\s*"#,options:[.regularExpression,.backwards]) {return String(text[r.upperBound...])}
@@ -853,7 +855,7 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
         if scoped {prompt="Earlier conversation:\n"+String(context.suffix(1600))+"\nExcerpts:\n"+evidence+"\nUser question:\n"+q}
         if quiz != nil {prompt=(refs.first.map{$0.text+"\n"} ?? "")+q}
         let local=useQwen
-        let plain=mode == .chat && picture==nil
+        let plain=mode == .chat && picture==nil && !lesson.worked
         let j=data.chats[i].turns.count
         data.chats[i].turns.append(Turn(user:false,text:"",label:quiz != nil ? (refs.isEmpty ? "Quiz · model only" : "Quiz · using notes") : scoped ? "On device · using files" : "On device",references:refs))
         busy=true;save()
@@ -956,12 +958,18 @@ enum Mode:String, CaseIterable {case chat="Chat", practice="Graph Lab", quiz="Sc
                             // One fact needs few instructions, and every word of them is read again for each question.
                             ask=Wiki.single(q) && known.hasSuffix("so never mention it.") ? "Answer in one short sentence, in your own words. The lines are correct, even where you remember otherwise. If the question has something wrong in it, say so and add what is true instead. If the exact thing asked is not in the lines and you are not certain, say \"I'm not sure\". Never mention the lines.\n\nQuestion: "+ask:rules+"\n"+known[known.index(after:cut.lowerBound)...]+(Wiki.single(q) ? "\nAnswer in one short sentence. If the question has something wrong in it, say so and add what is true instead.":"")+"\n\nQuestion: "+ask
                         }
-                        try await tutor.generate(ask,rules:told,prior:scoped ? []:prior,replyID:data.chats[i].turns[j].id,allowReuse:plain,keep:earlier==nil && support.isEmpty && known.isEmpty && current==q,image:picture,compact:!lent.isEmpty || plain && lesson.compact,varied:varied){text in
+                        try await tutor.generate(ask,rules:told,prior:scoped ? []:prior,replyID:data.chats[i].turns[j].id,allowReuse:plain,keep:earlier==nil && support.isEmpty && known.isEmpty && current==q,image:picture,compact:!lent.isEmpty || plain && lesson.compact,varied:varied,limit:lesson.worked ? Self.room:LocalTutor.room){text in
                             if known.hasSuffix(Self.weighing) {weighed=text}
                             let text=known.hasSuffix(Self.weighing) ? Self.weighed(text,done:false):text
                             if self.firstTextMS==nil && !text.isEmpty {self.firstTextMS=Int((ProcessInfo.processInfo.systemUptime-started)*1000)}
                             self.data.chats[i].turns[j].text=known.isEmpty ? text:steps ? Self.spoken(text):Wiki.checked(Self.spoken(text),evidence,done:false)
                             heard=text
+                        }
+                        // Out of room, it still has to commit to an answer, from the work it has done.
+                        if lesson.worked,tutor.unfinished,!heard.isEmpty {
+                            var last=""
+                            try await tutor.generate("Stop working now. Give only your best final answer, in one short line.",rules:rules,prior:prior+[Turn(user:true,text:ask),Turn(user:false,text:heard)],replyID:data.chats[i].turns[j].id,allowReuse:false,image:nil,limit:80){last=$0}
+                            data.chats[i].turns[j].text=heard+"\n\n"+(last.lowercased().contains("answer") ? last:"Answer: "+last)
                         }
                         if known.hasSuffix(Self.weighing),heard.isEmpty {heard=Self.weighed(weighed,done:true)}
                         if !known.isEmpty && !steps {
