@@ -32,6 +32,12 @@ targets:
     - path: Release/Combo/TutorAdapter
       type: folder
       buildPhase: resources
+    - path: Release/Combo/Meaning
+      type: folder
+      buildPhase: resources
+    - path: Release/Combo/Rerank
+      type: folder
+      buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: local.bd.Kythori

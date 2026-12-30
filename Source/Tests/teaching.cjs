@@ -26,8 +26,8 @@ ok(!run('blue',['Paint my room','Which colour?']).answering)
 ok(!run('3/4',['Quiz me on maths','What is 1/2 + 1/4?'],false).answering)
 
 // Formatting is asked for on open requests only.
-for(const q of ['Explain photosynthesis','How do I change a flat tire?','What are the pros and cons of electric cars?','why is the sky blue']) ok(run(q).current.includes('**bold**'),q)
-for(const q of ['Explain why 3/4 is bigger than 2/3','Explain gravity in one sentence','How do you say hello in French?','What is the capital of France?','How many moons does Mars have?','Explain it in plain text','write a poem about rain','explain briefly why ice floats']) ok(!run(q).current.includes('**bold**'),q)
+for(const q of ['Explain photosynthesis','How do I change a flat tire?','What are the pros and cons of electric cars?','why is the sky blue']) ok(run(q).current.includes('easy to scan'),q)
+for(const q of ['Explain why 3/4 is bigger than 2/3','Explain gravity in one sentence','How do you say hello in French?','What is the capital of France?','How many moons does Mars have?','Explain it in plain text','write a poem about rain','explain briefly why ice floats']) ok(!run(q).current.includes('easy to scan'),q)
 ok(run('Teach me photosynthesis.').current.includes('practice question'))
 ok(run('Teach me photosynthesis.',[],false).current.includes('45 words'))
 ok(!run('What lesson does The Tortoise and the Hare teach?').current.includes('practice question'))
@@ -76,4 +76,7 @@ ok(!run('what year',['who wrote dune','Frank Herbert wrote it.']).current.includ
 ok(!run('The meeting was moved two days earlier from Thursday. What day is it now?').current.includes('It is now'),'a puzzle sets its own day')
 ok(!run('If today is Monday, what day is it in 10 days?').current.includes('It is now') && run('what day is it').current.includes('It is now'))
 ok(!run('What time does the party start?',['The party starts at 8 pm.','Got it.']).current.includes('It is now') && run('what time is it').current.includes('It is now'),'only the clock needs the clock')
+for(const q of ['Ok, explain how its useful in machine learning, in detail','yes explain it','cool, now describe a cell']) ok(run(q,['hi','Hello!']).current.includes('easy to scan'),q)
+ok(run('can you give me an example',['teach me vectors','A vector is an arrow.']).current.includes('one concrete example'),'example')
+ok(run('What is the Riemann hypothesis',[]).current.includes('LaTeX'),'latex');ok(!run('who won the world cup',[]).current.includes('LaTeX')&&!run('what is 12*4',[]).current.includes('LaTeX'),'no latex')
 console.log(n+' teaching checks passed')

@@ -1103,7 +1103,7 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
         : "You are Athena, a friendly general assistant. Chat naturally. Reply briefly to casual messages. Start teaching with an example. Follow user format and language. Answer directly and stop once the question is answered. If a needed fact was not given, say so. Never invent live data.";
     let hint="";
     if(/\btranslate\b(?!.*\b(?:work|works|app)\b)/.test(q)) hint+="Translate into the target language, preserving speaker and tense. Output only the translation unless asked for details.\n";
-    if(large && /^(?:please |can you |could you |hey,? )*(?:teach (?:me|us)|(?:give|write) (?:me |us )?an? (?:\w+ ){0,2}(?:lesson|introduction)|i want to learn|help me learn)\b/.test(q))
+    if(large && /^(?:please |can you |could you |hey,? |ok(?:ay)?,? |yes,? |now )*(?:teach (?:me|us|em)|(?:give|write) (?:me |us )?an? (?:\w+ ){0,2}(?:lesson|introduction)|i want to learn|help me learn)\b/.test(q))
         hint+="Teach one short lesson in separate paragraphs. Explain the main idea simply, then work through one concrete example step by step. End with one short practice question about a new case that has one definite answer. Leave its answer out.\n";
     else if(!large && needsLesson && /\b(teach|lesson|introduction|beginner)\b/.test(q) && !/\b(weather|today|right now|live|currently)\b/.test(q)) hint+="For an introduction use 45 words.\n";
     if(large && /\b(?:quiz|test) (?:me|us)\b|\bask me (?:a|an|one|some) (?:\w+ )?questions?\b/.test(q))
@@ -1131,12 +1131,10 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
     const chart=q.match(CHART);
     if(chart) hint+="The app draws a chart from one separate line like [["+chart[1]+":First=12|Second=7]]. Write that line with the real names and plain numbers. If the user gave no numbers, use the approximate figures you know and say they are approximate.\n";
     const fix=large && history.filter((_,i)=>i%2===0).slice(-4).reverse().find(t=>!/\?\s*$|^(?:actually|wait),? (?:what|who|when|where|why|how|is|are|can|do|does)\b/i.test(t.trim()) && /^(?:oh |oops,? |um,? )?(?:sorry|actually|wait|no,|correction|scratch that|i meant?)\b/i.test(t.trim()) || /\b(?:moved|changed|switched|pushed|rescheduled) (?:it )?(?:to|back|up)\b/i.test(t));
-    if(fix) hint+="The user corrected themselves: "+JSON.stringify(fix.slice(0,240))+" If it is relevant, it replaces what they said earlier.\n";
+    if(fix) hint+="The user later said: "+JSON.stringify(fix.slice(0,240))+" If it is relevant, use it with what they said earlier.\n";
     // "Say so if a fact is missing" otherwise makes it refuse open requests and forget what it was told.
     if(large && /^(?:please |can you |could you |help me )?(?:write|create|make|plan|design|draft|give me|suggest|come up with|build|generate|compose|outline)\b/.test(q))
         hint+="Complete the whole request now, using sensible assumptions for anything not specified.\n";
-    if(large && history.length && /\b(?:my|mine|i|i'm|we|our)\b/.test(q) && /\?\s*$|^(?:who|what|when|where|which|how|whats|do|did|am)\b/.test(q))
-        hint+="The user may have already said this earlier in the conversation. Look there first.\n";
     // Short answers are fast but hurt reasoning, so ask for them only on plain fact questions.
     if(large && !history.length && q.length<90 && /^(?:who|when|where|which|what|whats|what's|capital|currency|chemical|plural|largest|biggest|smallest|longest|tallest|highest|fastest|coldest|hottest)\b/.test(q) &&
        !/\d|[=^+*]|\b(?:how|why|if|explain|difference|cause[sd]?|mean|pros|average|area|derivative|chance|probability|slope|next|day|comes|weigh(?:s|t)?|heavier|error|does|my|i|i'm|should|best|ideas?|steps|directions|instructions|recipe)\b/.test(q))
@@ -1175,7 +1173,6 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
     }
     if(!compact && history.length<=2 && /\b(?:did i|what(?:'s| is| was) my|do you remember|have i|i tell you|i told you|my favorite)\b/.test(q)){
         if(!history.length && /\b(?:did i|have i)\b/.test(q)) hint+="This is the first message in this chat. There are no earlier messages here. Answer questions about this chat accordingly.\n";
-        else hint+="Use only this conversation for personal facts. Answer directly from what the user shared. If absent say it hasn't been mentioned here.\n";
     }
     if(!compact && /\b(remember|rename|renamed|change the name|now called|correction|from now on|instead of|updated name)\b/.test(q))
         hint+="Use the user's latest facts for this conversation, including fictional updates. Acknowledge requested edits in chat.\n";
@@ -1191,9 +1188,16 @@ $$A\begin{pmatrix}3\\4\end{pmatrix}=\begin{pmatrix}6\\4\end{pmatrix}$$
     }
     // Only open requests get formatting. Exact, short and worked answers keep their wording.
     if(large && !compact && !strict && !marking.hint && !/\d|[=^`]/.test(q) &&
-       /^(?:please |can you |could you |hey,? )*(?:teach (?:me|us)|explain|describe|compare|tell me (?:about|how|why)|how (?:do|does|can|should|to)\b|why (?:do|does|is|are|did|was|were)\b|what (?:causes|happens|are the (?:pros|steps|stages|differences|main|types|parts|causes|benefits))|what(?:'s| is) the difference|give me (?:\w+ )?(?:tips|ideas)|help me (?:understand|learn|study|plan)|(?:\w+ )?tips (?:for|on))/.test(q) &&
+       /^(?:please |can you |could you |hey,? |(?:ok(?:ay)?|yes|yeah|yep|no|nah|h+m+|so|and|but|well|cool|nice|great|thanks|alright|wow|lol)\b[,.!]* (?:(?:now|so|then|and|but),? )?)*(?:teach (?:me|us|em)|explain|describe|compare|tell me (?:about|how|why)|how (?:do|does|can|should|to)\b|why (?:do|does|is|are|did|was|were)\b|what (?:causes|happens|are the (?:pros|steps|stages|differences|main|types|parts|causes|benefits))|what(?:'s| is) the difference|(?:give|show) (?:me |us )?(?:\w+ )?(?:tips|ideas)|help me (?:understand|learn|study|plan)|(?:\w+ )?tips (?:for|on))/.test(q) &&
        !/\b(?:words?|sentences?|lines?|paragraphs?|brief|briefly|short|quick|poem|story|email|essay|letter|translate|say|spell|pronounce|plain text|formatting|markdown|bold|bullets?|lists?|table|many|much|old|long|far|tall|my name)\b/.test(q))
-        hint+="Format the answer: put the key terms in **bold**, and write steps or separate points as a list, one per line.\n";
+        hint+="Make it easy to scan: one short opening sentence, then each point on its own line as \"- **Key term:** one or two short sentences\". Number the points only if they are steps. Leave a blank line between parts. Never write a long paragraph.\n";
+    if(large && !compact && !strict && history.length && /^(?:please |can you |could you |ok(?:ay)?,? |yes,? )*(?:give|show) (?:me |us )?(?:an?|another|one) (?:\w+ )?example\b/.test(q))
+        hint+="Give one concrete example with real things and small numbers, worked through in 2 to 4 short numbered steps, each on its own line. Put the result in **bold**. Leave out everything else.\n";
+    // The app draws LaTeX, but the model typed "A^T * A" unless it was told.
+    if(large && !compact && !strict && !marking.hint &&
+       /\b(?:math|algebra|calculus|equations?|formulas?|integrals?|matri(?:x|ces)|vectors?|derivatives?|theorems?|eigen\w+|riemann|polynomials?|quadratic|gradients?|regression|logarithms?|trigonometry|determinants?|fourier|laplace|taylor series|bayes|standard deviation|pythagor\w+)\b/.test(q+" "+(history.at(-1)||"").toLowerCase()) &&
+       /\b(?:explain|teach|show|examples?|derive|prove|formulas?|equations?|theorem|hypothesis|how (?:do|does|is|its|it's)|what(?:'s| is| are)|why)\b/.test(q))
+        hint+="Write every formula and math symbol in LaTeX: inside a sentence as $x^2$, and a main formula alone on its own line as $$y=mx+b$$. Never type math as plain text.\n";
     const now=new Date();
     // A puzzle that sets its own day must not be given today's date.
     const today=large && !/\bif (?:today|tomorrow|yesterday|the day)\b|^\W*(?!(?:hi|hey|hello|ok|okay|thanks)\b)\S+(?: \S+){2,}\. /.test(q) && !(history.length && /^\W*(?:and |so )?(?:in )?(?:what|which) (?:year|day|month|date)(?: (?:was|is) (?:that|it|this))?\W*$/.test(q)) && /\b(?:what day(?= (?:of the week )?(?:is (?:it|today|tomorrow|christmas|thanksgiving|halloween|easter|new year)|was yesterday)\b|\W*$)|(?:what|whats|what's) (?:is )?(?:the |today'?s )?(?:date|time|day|year|month)(?= (?:is it|it is|today|now|right now|rn|are we)\b|\W*$)|today'?s date|what time(?: is it| it is|(?=\W*$)| right now| rn)|days? (?:until|till|since)|how (?:many|much) (?:more )?days? (?:to|left)|how long (?:until|till)|this year|current (?:year|date|time))\b/.test(q)

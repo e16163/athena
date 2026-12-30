@@ -5,8 +5,8 @@ import ImageIO
 import Vision
 #if canImport(MLXVLM)
 import MLXVLM
-#if os(iOS) || MAPPED
 import MLX
+#if os(iOS) || MAPPED
 import MLXNN
 #endif
 #if os(iOS)
@@ -20,7 +20,9 @@ import os
 // Only load tokenizers from the same local folder as the bundled weights.
 struct LocalVocabulary:MLXLMCommon.TokenizerLoader {
     func load(from directory:URL) async throws -> any MLXLMCommon.Tokenizer {
-        let tokens=try await Tokenizers.AutoTokenizer.from(modelFolder:directory)
+        // The speed helper uses the model's own words, so the app carries one copy of them.
+        let own=FileManager.default.fileExists(atPath:directory.appending(path:"tokenizer.json").path)
+        let tokens=try await Tokenizers.AutoTokenizer.from(modelFolder:own ? directory:directory.deletingLastPathComponent().appending(path:"TutorModel"))
         return Vocabulary(tokens:tokens)
     }
     private struct Vocabulary:MLXLMCommon.Tokenizer {
@@ -235,6 +237,37 @@ func readPicture(_ bytes:Data)throws->String {
         let helped:Bool
     }
     private var cache:Cache?
+    // The checks give the same long instructions every time. They are read once, and each check starts from a copy.
+    private final class Primed:@unchecked Sendable {
+        let cache:[any KVCache],state:LMOutput.State?
+        init(_ cache:[any KVCache],_ state:LMOutput.State?){self.cache=cache;self.state=state}
+    }
+    private static let fixed:Set<String>=[Store.rewriting]
+    #if os(iOS) || MAPPED
+    private static let step=128
+    #else
+    private static let step:Int?=nil
+    #endif
+    private var primed=[String:Primed](),lent=[String]()
+    private func prime(_ rules:String,_ container:ModelContainer) async throws->Primed? {
+        if let ready=primed[rules] {return ready}
+        // Page lines are read once and shared by every check of one answer. An answer goes back and forth between two sets, so the newest two are kept.
+        while lent.count>1 {primed[lent.removeFirst()]=nil}
+        if rules.hasPrefix(Store.shown) {lent.append(rules)}
+        let made=try await container.perform {context->Primed? in
+            // The template needs a question, so one is added and then cut off again where the user's turn starts.
+            let input=try await context.processor.prepare(input:UserInput(chat:[.system(rules),.user("x")],additionalContext:["enable_thinking":false]))
+            let all=input.text.tokens.reshaped([-1]).asArray(Int.self)
+            guard let mark=context.tokenizer.convertTokenToId("<|im_start|>"),let cut=all.indices.filter({all[$0]==mark}).dropFirst().first else{return nil}
+            let cache=try context.model.newCache(parameters:nil)
+            guard case .logits(let out)=try context.model.prepare(LMInput(tokens:MLXArray(all[..<cut].map(Int32.init))[.newAxis]),cache:cache,state:nil,windowSize:Self.step) else{return nil}
+            // Only what was read is kept, so the guess at the next word is never worked out.
+            eval(cache)
+            return Primed(cache,out.state)
+        }
+        primed[rules]=made
+        return made
+    }
     private lazy var folder:URL? = {
         let candidates=[Bundle.main.resourceURL?.appending(path:"TutorModel")].compactMap{$0}
         return candidates.first{url in
@@ -254,9 +287,11 @@ func readPicture(_ bytes:Data)throws->String {
         NotificationCenter.default.addObserver(forName:UIApplication.didEnterBackgroundNotification,object:nil,queue:.main){[weak self] _ in
             MainActor.assumeIsolated {
                 self?.leftApp=true
+                Meaning.resting=true
                 self?.inference.interrupt()
             }
         }
+        NotificationCenter.default.addObserver(forName:UIApplication.willEnterForegroundNotification,object:nil,queue:.main){_ in Meaning.resting=false}
     }
     #endif
     func unload(){
@@ -267,6 +302,7 @@ func readPicture(_ bytes:Data)throws->String {
         pending?.cancel()
         pending=nil
         cache=nil
+        primed=[:];lent=[]
         container=nil
         helper=nil
         #if os(iOS) && !targetEnvironment(simulator)
@@ -288,6 +324,51 @@ func readPicture(_ bytes:Data)throws->String {
     }
     var ready:Bool {container != nil}
     // Names a chat without losing the session that the next message continues.
+    /// What the model knows by heart. Asked for a trivia fact from memory it was right 16 times in 280, and for textbook knowledge 49 times in 53,
+    /// when it called the question textbook knowledge and was sure of every word that was not in the question. Anything else gives nil.
+    func knows(_ q:String,above:Float = -0.5) async throws->String? {
+        #if targetEnvironment(simulator)
+        return nil
+        #else
+        try Task.checkCancellation()
+        let container=try await prepare()
+        #if os(iOS)
+        // The graphics chip may not be used in the background, and a phone short of memory goes without.
+        guard UIApplication.shared.applicationState != .background,os_proc_available_memory()>500_000_000 else{return nil}
+        defer {MLX.Memory.clearCache()}
+        var known:String?
+        do {try await inference.run({known=try await withError {try await self.recite(q,above,container)}},drain:{})} catch {try Task.checkCancellation()}
+        return known
+        #else
+        return try await recite(q,above,container)
+        #endif
+        #endif
+    }
+    private func recite(_ q:String,_ above:Float,_ container:ModelContainer) async throws->String? {
+        try await container.perform {context->String? in
+            let end="<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",tk=context.tokenizer
+            guard let model=context.model as? any LanguageModel else{return nil}
+            func read(_ ids:[Int])->MLXArray {model(LMInput.Text(tokens:MLXArray(ids.map(Int32.init)).reshaped(1,-1)),cache:nil,state:nil).logits[0]}
+            let sort=tk.encode(text:"<|im_start|>system\nYou sort questions. Reply only Yes or No.<|im_end|>\n<|im_start|>user\nQuestion: \(q)\n\nIs this about a general idea, rule, tool or method in a technical subject, rather than about one particular person, place, event, company or work? Reply Yes or No."+end,addSpecialTokens:false)
+            let odds=softmax(read(sort)[sort.count-1].asType(.float32),axis:-1)
+            func chance(_ w:[String])->Float {w.compactMap{tk.convertTokenToId($0)}.map{odds[$0].item(Float.self)}.reduce(0,+)}
+            let yes=chance(["Yes","yes"," Yes"]),no=chance(["No","no"," No"])
+            guard yes>=0.8*(yes+no) else{return nil}
+            let ask=tk.encode(text:"<|im_start|>system\nYou are Athena, a friendly assistant. Answer accurately in a few plain sentences. For math or logic, reason briefly first, then give the answer. If a needed fact was not given, say what is missing. If you do not know, say so.<|im_end|>\n<|im_start|>user\n\(q)\nAnswer in one short sentence with only the answer, no extra details."+end,addSpecialTokens:false)
+            let said:GenerateResult=try MLXLMCommon.generate(input:LMInput(tokens:MLXArray(ask.map(Int32.init))),parameters:GenerateParameters(maxTokens:70,temperature:0),context:context){(_:[Int]) in .more}
+            let ids=tk.encode(text:said.output,addSpecialTokens:false)
+            guard !ids.isEmpty,ids.count<70 else{return nil}
+            let start=ask.count-1,seen=read(ask+ids)[start..<(start+ids.count)].asType(.float32)
+            let sure=log(softmax(seen,axis:-1))
+            let each=takeAlong(sure,MLXArray(ids.map(Int32.init)).reshaped(-1,1),axis:-1).reshaped(-1).asArray(Float.self)
+            let asked=Set(tokens(q))
+            for (id,p) in zip(ids,each) where p < above {
+                let w=tk.decode(tokenIds:[id],skipSpecialTokens:false).trimmingCharacters(in:.whitespaces).lowercased()
+                if !w.isEmpty,!asked.contains(w) {return nil}
+            }
+            return said.output.trimmingCharacters(in:.whitespacesAndNewlines)
+        }
+    }
     func title(_ turns:[Turn]) async -> String? {
         let kept=cache,version=generation
         defer {if version==generation,container != nil {cache=kept}}
@@ -388,10 +469,15 @@ func readPicture(_ bytes:Data)throws->String {
         try await reply(prompt,rules:rules,prior:prior,replyID:replyID,allowReuse:allowReuse,keep:keep,image:image,compact:compact,varied:varied,limit:limit,emit:emit)
         #endif
     }
+    private var heard=(id:UUID(),said:[String:String]())
     private func reply(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,keep:Bool,image:Data?,compact:Bool,varied:Bool,limit:Int,emit:@escaping (String)->Void)async throws {
         #if os(iOS)
         defer {MLX.Memory.clearCache()}
         #endif
+        // Within one reply, the same words read again give the same answer, so they are read once.
+        let same=varied || allowReuse || image != nil ? nil:"\(limit)\(compact)\n"+rules+"\n\n"+prior.map(\.text).joined(separator:"\n")+"\n\n"+prompt
+        if heard.id != replyID {heard=(replyID,[:])}
+        if let same,let answer=heard.said[same] {emit(answer);return}
         try Task.checkCancellation()
         let container=try await prepare()
         let version=generation
@@ -447,9 +533,12 @@ func readPicture(_ bytes:Data)throws->String {
             let guess=varied || !fits ? nil : try helper.map{try SpeculativeDecodingConfig(mtpDrafter:$0,blockSize:2)}
             var parameters=GenerateParameters(maxTokens:limit,temperature:varied ? 0.6 : 0,topP:varied ? 0.9 : 1)
             #if os(iOS) || MAPPED
-            if headroom<750_000_000 {parameters.prefill = .init(stepSize:64)}
+            // The same chip draws the screen. Short steps leave it gaps, or typing and scrolling stutter.
+            parameters.prefill = .init(stepSize:headroom<750_000_000 ? 64:Self.step)
             #endif
-            session=ChatSession(container,instructions:rules,history:history,speculativeDecoding:guess,generateParameters:parameters,
+            // shortcut: only the fixed check instructions are saved, add others when they repeat as often.
+            let ready=compact && image==nil && history.isEmpty && (Self.fixed.contains(rules) || rules.hasPrefix(Store.shown)) ? try await prime(rules,container):nil
+            session=ready.map{ChatSession(container,cache:$0.cache.map{$0.copy()},state:$0.state,generateParameters:parameters,additionalContext:["enable_thinking":false])} ?? ChatSession(container,instructions:rules,history:history,speculativeDecoding:guess,generateParameters:parameters,
                 // Qwen3.5 reasons aloud unless told not to. Other templates ignore this.
                 additionalContext:["enable_thinking":false])
         }
@@ -492,6 +581,7 @@ func readPicture(_ bytes:Data)throws->String {
         #endif
         emit(answer)
         try Task.checkCancellation()
+        if let same,!answer.isEmpty {heard.said[same]=answer}
         if answer.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {throw LocalIssue.empty}
         let size=historySize+prompt.count+answer.count
         #if os(iOS)
@@ -507,6 +597,7 @@ func readPicture(_ bytes:Data)throws->String {
     var installed:Bool {false}
     func warmUp() async {}
     var ready:Bool {false}
+    func knows(_ q:String,above:Float = -0.5) async throws->String? {nil}
     func title(_ turns:[Turn]) async -> String? {nil}
     func unload(){}
     func generate(_ prompt:String,rules:String,prior:[Turn],replyID:UUID,allowReuse:Bool,keep:Bool=true,image:Data?,compact:Bool=false,varied:Bool=false,limit:Int=1024,emit:(String)->Void)async throws {throw LocalIssue.unavailable}
@@ -521,12 +612,19 @@ func beforeRepeat(_ text:String)->String {
         let words=tokens(sentence ?? "")
         if words.count>=4 && !seen.insert(words.joined(separator:" ")).inserted {end=range.lowerBound;stop=true}
     }
-    return String(text[..<end]).trimmingCharacters(in:.whitespacesAndNewlines)
+    return String(text[..<end]).replacingOccurrences(of:#"\n\s*\d+\.\s*$"#,with:"",options:.regularExpression).trimmingCharacters(in:.whitespacesAndNewlines)
 }
 
 // Detect repeated multi-word loops even when a counter changes each iteration.
 func looping(_ text:String)->Bool {
     guard text.count>240 else{return false}
+    // A list that goes round again: 67 "decisions" of Clarence Thomas were three cases on repeat.
+    var lines=[String:Int]()
+    for line in text.split(separator:"\n").dropLast() where line.first?.isNumber==true {
+        let said=tokens(String(line)).dropFirst()
+        if said.count>=8 {lines[said.joined(separator:" "),default:0]+=1}
+    }
+    if lines.values.contains(where:{$0>1}) {return true}
     let words=tokens(String(text.suffix(1600)))
     // A times table changes its numbers on every line. Only many such lines count as a loop.
     let shapes=words.map{$0.first?.isNumber==true ? "#" : $0}

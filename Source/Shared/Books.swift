@@ -37,7 +37,12 @@ struct AthenaMark:Shape {
 }
 // The logo on the home screen. It sweeps in, blue light moves through it for a few seconds, then it rests.
 struct AthenaGlow:View {
+    // Short on iPhone, where the model is loading on the same chip.
+    #if os(iOS)
+    static let length=4.0
+    #else
     static let length=9.0
+    #endif
     // The app icon's own blues, corner to corner, with a lighter one in the middle to move around.
     static let blues=[(0,0.76),(0,0.65),(0,0.56),(0,0.65),(0.2,0.8),(0,0.5),(0,0.57),(0,0.5),(0,0.44)].map{Color(red:$0.0,green:$0.1,blue:1)}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

@@ -157,6 +157,7 @@ struct Bubble: View {
     #else
     let tap:CGFloat=21
     #endif
+    var draft:Bool {s.checking && s.current?.turns.last?.id == item.id}
     var body:some View {
         VStack(alignment:item.user ? .trailing:.leading,spacing:10) {
             if !item.user && !["On device","Qwen · offline","Qwen · vision"].contains(item.label) {
@@ -167,7 +168,7 @@ struct Bubble: View {
                 Image(uiImage:photo).resizable().scaledToFit().frame(maxHeight:230).clipShape(RoundedRectangle(cornerRadius:16)).accessibilityLabel("Attached image")
             }
             #endif
-            if !item.user && item.text.isEmpty {
+            if !item.user && (item.text.isEmpty || draft) {
                 if s.busy && s.current?.turns.last?.id == item.id { ThinkingIndicator() }
                 else { Text("Response interrupted").font(ChatType.small).foregroundStyle(.secondary) }
             }
@@ -180,7 +181,7 @@ struct Bubble: View {
                     .padding(.horizontal,item.user ? 17:0).padding(.vertical,item.user ? 12:0)
                     .background(item.user ? sky.opacity(0.105):.clear,in:RoundedRectangle(cornerRadius:21))
             }
-            if !item.references.isEmpty {
+            if !item.references.isEmpty && !draft {
                 DisclosureGroup("Sources (\(item.references.count))") {
                     ForEach(item.references.indices,id:\.self){n in
                         let p=item.references[n]

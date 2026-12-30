@@ -73,10 +73,15 @@ struct LessonBlock:View,Equatable {
             }
         } else {prose(part).font(ChatType.body).lineSpacing(5).textSelection(.enabled)}
     }
+    /// The model sometimes writes one solid block. It is broken at the first sentence end after 180 characters, so text already on screen never moves.
+    nonisolated static func spaced(_ text:String)->String {
+        text.replacingOccurrences(of:#"(?m)(?:^(?![ \t]*(?:[-*+•]|\d+[.)]) )|\G(?!^))([^\n]{180,}?(?<!\b(?:Mrs|etc|Prof|Gen|Capt|Mt|vs|approx))(?<=[a-z\d)%”"]{2})[.!?]) +(?=[A-Z*“"])"#,with:"$1\n\n",options:.regularExpression)
+            .replacingOccurrences(of:#"(?m)^([ \t]*(?:[-*+•]|\d+[.)]) [^\n]{50,})\n(?=[ \t]*(?:[-*+•]|\d+[.)]) )"#,with:"$1\n\n",options:.regularExpression)
+    }
     // Keeps short math such as $x^2$ inside its sentence.
     func prose(_ raw:String)->Text {
         // A "## Heading" line shows as bold, and "- " as a bullet.
-        let part=raw.replacingOccurrences(of:#"(?m)^#{1,6} +\**(.+?)[ *]*$"#,with:"**$1**",options:.regularExpression)
+        let part=Self.spaced(raw).replacingOccurrences(of:#"(?m)^#{1,6} +\**(.+?)[ *]*$"#,with:"**$1**",options:.regularExpression)
             .replacingOccurrences(of:#"(?m)^([ \t]*)[-*+] +"#,with:"$1•  ",options:.regularExpression)
         let source=part as NSString
         var result=Text(verbatim:""),offset=0

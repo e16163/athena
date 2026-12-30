@@ -1,7 +1,8 @@
 """Developer-only. Pulls openings, fact boxes and section starts out of a full English Wikipedia dump.
 usage: build_enwiki.py dump.xml.bz2 stage.sqlite [pages]   follows the dump while it is still downloading
        build_enwiki.py deep dump.xml.bz2 packed.sqlite deep.sqlite   whole articles for the most popular pages
-       build_enwiki.py pack stage.sqlite wiki.sqlite [full,medium,short] [deep.sqlite]   the file the app ships"""
+       build_enwiki.py pack stage.sqlite wiki.sqlite [full,medium,short] [deep.sqlite]   the file the app ships
+       build_enwiki.py records wiki.sqlite   adds the table of records to it"""
 import array, bz2, collections, heapq, html, itertools, lzma, math, multiprocessing, os, re, sqlite3, sys, time, zlib
 from build_wiki import clean, plain
 
@@ -27,6 +28,9 @@ def value(v):
         if name in ('convert', 'cvt'): return ' '.join(a[:2])
         if name in ('height', 'weight', 'infobox person/height', 'infobox person/weight'): return ' '.join(x.split('=')[1].strip()+' '+x.split('=')[0].strip() for x in p[1:] if re.match(r'(?:ft|in|m|cm|kg|lbs?|st) *= *[\d.]', x))
         if name.startswith(('ubl', 'unbulleted', 'plainlist', 'flatlist', 'hlist', 'ublist', 'plain list')): return '; '.join(a)
+        # {{NFL Year|2000|2019}} and {{nbay|2009|end}}: the season a player left was dropped.
+        if a and re.search(r'year$|^(?:nfl|afl|nba|wnba|nhl|mlb|aba|by|cfb|cbb)y?$', name) and re.fullmatch(r'(?:\d{4}|present)', a[0], re.I):
+            return str(int(a[0])+1) if 'end' in a[1:] and a[0].isdigit() else '–'.join(x for x in a[:2] if re.fullmatch(r'\d{4}|present', x, re.I))
         if name.startswith(('nowrap', 'small', 'circa', 'c.', 'lang', 'nobr', 'us$', 'usd', 'abbr')): return a[-1 if name.startswith('lang') else 0] if a else ''
         return ''
     for _ in range(4):
@@ -35,6 +39,18 @@ def value(v):
         v = n
     v = re.sub(r"<[^>]+>|'''?|&nbsp;|\{\{|\}\}|\[\[|\]\]", ' ', v)
     return re.sub(r'\s*;[\s;]*', '; ', re.sub(r'\s+', ' ', v)).strip(' ;,|*')
+
+def stints(parts):
+    """years1 and team1 sit in separate slots, so LeBron's teams lost their years. Join them into one line."""
+    box = {k.strip().lower().replace('_', ''): v for k, eq, v in (p.partition('=') for p in parts) if eq}
+    out, used = [], set()
+    for team, years, name in (('team', 'years', 'teams'), ('clubs', 'years', 'clubs'), ('nationalteam', 'nationalyears', 'national teams')):
+        said = []
+        for n in range(1, 26):
+            v = value(box.get(f'{team}{n}', ''))
+            if v: used |= {f'{team}{n}', f'{years}{n}'}; y = value(box.get(f'{years}{n}', '')); said.append(f'{v} ({y})' if y else v)
+        if said: out.append(f'{name}: '+'; '.join(said)[:600])
+    return out, used
 
 def facts(text, room=900):
     m = re.search(r'\{\{\s*(?:infobox|taxobox|speciesbox|chembox|drugbox)', text[:30000], re.I)
@@ -53,10 +69,11 @@ def facts(text, room=900):
         if k in ('{{', '[['): depth += 1
         elif k in ('}}', ']]'): depth -= 1
         elif depth == 0: parts.append(box[last:x.start()]); last = x.end()
-    parts.append(box[last:]); out, size = [], 0
+    parts.append(box[last:]); out, used = stints(parts[1:]); size = sum(map(len, out))
     for p in parts[1:]:
         k, eq, v = p.partition('=')
         k = k.strip()
+        if k.lower().replace('_', '') in used: continue
         if not eq or not v.strip() or SKIP.search(k): continue
         v = value(v)[:160]
         # A single digit is a real value: height ft: 6.
@@ -294,10 +311,16 @@ def pack(stage, out, tiers, full=None):
             b = bd.execute('select box from deep where title=?', (title,)).fetchone() if title in richer else None
             if b and len(z(b[0])) > 40: facts = z(b[0])
             facts = ' | '.join(f for f in facts.split(' | ') if not re.search(r'\.(?:png|jpe?g|svg|gif|ogg|webm|tiff?)\b|^\w*(?:photo|insignia)|^(?:lc|ld|ll|lingua|glotto|subdivision type|settlement type|nickname|motto|coordinates|oclc|isbn|dewey|congress|follow|preced|succeed|label)[\w ]*:', f, re.I))
-            # What people ask for comes first, so shortening drops land areas and terms of office instead of the population.
-            facts = ' | '.join(sorted(facts.split(' | '), key=lambda f: bool(DULL.search(f))))
+            # What people ask for comes first, so shortening drops water areas and terms of office instead of the population.
+            facts = ' | '.join(sorted(facts.split(' | '), key=lambda f: bool(DULL.search(f)) and not re.match(r'area(?: total)?(?: km2)?: ', f)))
             facts = measures(facts)
+            # The United States lost its area to a long box, and Canada gives its own only in the text. Then it made one up.
+            sized = [f for f in facts.split(' | ') if re.match(r'(?:area(?: total)?(?: km2| sq mi)?|population (?:estimate|census|total)): \d', f)][:2]
+            if 'area rank:' in facts and not any(f.startswith('area') for f in sized) and title in richer:
+                m = re.search(r'(?:encompass|cover|total area|area of)[^.\n]{0,60}?(\d[\d,]{4,}) km2', z(bd.execute('select body from deep where title=?', (title,)).fetchone()[0]))
+                if m: sized.insert(0, 'area km2: '+m[1])
             facts = facts if len(facts) <= 1300 else facts[:1300].rsplit(' | ', 1)[0]
+            facts = ' | '.join(filter(None, [facts, *(f for f in sized if f not in facts)]))
             if i >= tiers[0]+tiers[1]: lead, facts = cut(lead, 450), facts[:420].rsplit(' | ', 1)[0] if len(facts) > 420 else facts
             elif i >= tiers[0]: lead = cut(lead, 1200)
             ids[title] = i+1
@@ -329,10 +352,38 @@ def pack(stage, out, tiers, full=None):
     for t, b in db.execute('select name, sum(pgsize) from dbstat group by 1 order by 2 desc limit 6'): print('  ', t, round(b/1e6), 'MB')
     print(round(os.path.getsize(out)/1e6), 'MB', round(time.time()-start), 's')
 
+EST = r"(?:largest|biggest|tallest|longest|smallest|shortest|oldest|youngest|fastest|slowest|highest|lowest|deepest|heaviest|lightest|richest|wealthiest|busiest|hottest|coldest|wettest|driest|strongest|hardest|loudest|brightest|deadliest|bloodiest|costliest|nearest|closest|farthest|earliest|greatest|widest|densest|rarest|poorest|latest)"
+MOST = r"most (?:[a-z-]+(?:ed|ous|ful|ent|ive|ant|ular|ar|al|ing|on|ble|ne)|goals|wins|points|titles|championships|medals|awards|home runs|hits|caps|appearances|followers|subscribers|people|gold)"
+LEAD = re.compile(rf"\b(?:is|was|are|were|became|remains|being|considered|as|also) (?:\w+ ){{0,5}}?the (?:[\w'’.-]+ ){{0,4}}?(?:{EST}|{MOST})\b|\bthe first (?:[\w-]+ ){{0,3}}?(?:person|man|woman|human|people|animal|american|president|team|player|ever|to|successful|commercial|computer|video|artificial|state|country|city|university|film|movie|book)\b",re.I)
+ANY = re.compile(rf"\bhold(?:s|ing)? (?:the |a |several |multiple )?(?:[\w-]+ ){{0,3}}records?\b|\b(?:set|broke|surpass\w*|overt\w+) (?:\w+ ){{0,6}}?(?:all-time|world) (?:\w+ ){{0,3}}?(?:record|list|leader)|\ball[- ]time (?:[\w-]+ )?(?:leader|leading|top|record|most|scorer|winner)|\b(?:world|earth|planet|solar system|universe)['’]s (?:[\w-]+ ){{0,2}}?(?:{EST}|{MOST})\b|\b(?:{EST}|{MOST})\b[^.]{{0,60}}? (?:in (?:the )?(?:world|history|solar system|universe|human body|nba|nfl|mlb|nhl)|on earth|of all[- ]time|ever)\b|\bmost [a-z ]{{3,40}} (?:won )?by (?:an?|any|one) \w+",re.I)
+VAGUE = re.compile(r"\bone of (?:the|its|his|her|earth)|\bamong the|\bsome of the|\b(?:second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d+(?:st|nd|rd|th))[- ](?:\w+[- ])?(?:most|\w+est)\b|\b(?:would be|claims? to be)\b",re.I)
+def records(out):
+    """Collects every sentence that claims a record, "the world's largest lake", so the app can look records up directly."""
+    db, start, by = sqlite3.connect(out), time.time(), collections.defaultdict(list)
+    db.executescript("""drop table if exists top; drop table if exists topfind; create table top(id integer primary key, page integer, body text);
+      create virtual table topfind using fts5(body, content='', detail=none, columnsize=0, tokenize='porter unicode61 remove_diacritics 2');""")
+    for i, title, links, b, at in db.execute("select id, title, links, block, at from page where links >= 12 and title not like 'List of%' order by block"): by[b].append((i, title, links, at))
+    split = lambda t: re.split(r'(?<=[a-z0-9)\]"”][.!?]) +(?=[A-Z"“])', t)
+    n = 0
+    for b, pages in by.items():
+        texts = lzma.decompress(db.execute('select data from block where id=?', (b,)).fetchone()[0]).split(b'\0')
+        for i, title, links, at in pages:
+            x = texts[at].decode().split('\1')
+            if len(x) != 3: continue
+            got = [q for q in split(x[0])[:14] if LEAD.search(q) or ANY.search(q)] + [q for l in x[2].split('\n') for q in split(l) if ANY.search(q)]
+            for q in dict.fromkeys([q for q in got if 30 < len(q) < 420][:8 if links < 2000 else 14]):
+                if VAGUE.search(q): continue
+                n += 1; db.execute('insert into top values(?,?,?)', (n, i, q)); db.execute('insert into topfind(rowid, body) values(?,?)', (n, title+' '+q))
+    db.execute("insert into topfind(topfind) values('optimize')"); db.commit()
+    print(n, 'records', round(os.path.getsize(out)/1e6), 'MB', round(time.time()-start), 's')
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'records': records(sys.argv[2]); sys.exit()
     if sys.argv[1] == 'deep': rescan(*sys.argv[2:]); sys.exit()
     if sys.argv[1] == 'pack': pack(sys.argv[2], sys.argv[3], [int(x) for x in (sys.argv[4] if len(sys.argv) > 4 else '50000,250000,1000000').split(',')], sys.argv[5] if len(sys.argv) > 5 else None); sys.exit()
     assert facts("{{Infobox person\n| name = A\n| spouse = {{marriage|[[Lori Mills]]|1985}}\n| education = [[Oregon State University]] ([[BS]])<br>[[Stanford University|Stanford]] (MS)<ref>x</ref>\n| image=a.jpg}}") == 'spouse: Lori Mills (married 1985) | education: Oregon State University (BS); Stanford (MS)'
+    assert facts("{{Infobox basketball biography\n| years1 = {{nbay|2003|start}}–{{nbay|2009|end}}\n| team1 = [[Cleveland Cavaliers]]\n| years2 = 2010–2014\n| team2 = [[Miami Heat]]}}") == 'teams: Cleveland Cavaliers (2003–2010); Miami Heat (2010–2014)'
+    assert facts("{{Infobox NFL biography\n| past_teams = * [[New England Patriots]] ({{NFL Year|2000|2019}})\n* [[Tampa Bay Buccaneers]] ({{NFL Year|2020|2022}})}}") == 'past teams: New England Patriots (2000–2019); Tampa Bay Buccaneers (2020–2022)'
     path, out = sys.argv[1:3]; limit = int(sys.argv[3]) if len(sys.argv) > 3 else 0
     if os.path.exists(out): os.remove(out)
     db = sqlite3.connect(out); db.executescript('pragma journal_mode=off; pragma synchronous=off; create table page(title text, lead blob, facts text, more blob); create table alias(name text, title text); create table info(k text, v blob);')

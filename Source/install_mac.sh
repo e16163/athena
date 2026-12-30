@@ -9,7 +9,7 @@ app=~/Applications/Athena.app; w=$(mktemp -d); new=$w/Athena.app
 build=$(sed -n 's/.*CURRENT_PROJECT_VERSION: //p' desktop.yml | head -1)
 cp -cR "$P/Athena.app" "$new"
 r=$new/Contents/Resources
-for folder in TutorModel TutorHelper TutorAdapter; do
+for folder in TutorModel TutorHelper TutorAdapter Meaning Rerank; do
   rm -rf "$r/$folder"
   cp -cR "Release/Combo/$folder" "$r/$folder"
 done
