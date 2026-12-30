@@ -1,42 +1,76 @@
-# Athena 0.5 · Offline assistant for iPhone and Apple silicon Mac
+# Athena 0.5
 
-The iPhone and desktop Xcode projects share the chat engine. The archive intentionally excludes large weights, compiled products, personal chats and credentials. The development Mac has a staged copy of the weights. Original 0.3 benchmarks refer to the earlier lookup engine and forced-choice tests only.
+Athena is a chat assistant for iPhone and Apple silicon Macs. The model runs on the device, and the app makes no network calls to answer. It has no web browsing, live weather or live business listings.
 
-The product is Athena. The original project, schemes, bundle identifiers, data directory and resource filenames keep Kythori compatibility so existing installs retain their history. Use the Xcode projects for full MLX and vision functionality. The desktop Release scheme includes the separate developer benchmark. Read Athena-Evaluation.md for measured limitations and actual model comparisons. In-app inference is entirely local. OnlineRun.json is a developer test only.
+The iPhone and Mac apps share one chat engine. The project was first called Kythori. The Xcode projects, schemes, bundle identifiers and data folder keep that name so existing installs keep their history.
+
+[Athena-Evaluation.md](Athena-Evaluation.md) has the measured limits and model comparisons. The 0.3 benchmarks cover the earlier lookup engine and forced-choice tests only.
 
 ## Build
 
-Use Xcode with the iOS 26 or newer SDK and a toolchain compatible with MLX Swift LM 3.33.0. From Source, run `python3 prepare_mac_model.py` once to fetch the pinned 4B model and helper, then `bash stage_combo.sh` to verify and stage both with the tracked r7control adapter. The base weights stay outside Git. XcodeGen is only needed to regenerate project files.
+You need Xcode with the iOS 26 SDK or newer, and a toolchain that works with MLX Swift LM 3.33.0. The model weights are not in this repo. From `Source`, download and check them once:
 
-- For iPhone, open Kythori.xcodeproj, choose the Kythori scheme and use Product → Archive. The optional bash archive.sh also checks the bundled assets and signature. The development team and ID match the prior TestFlight build.
-- For Mac, open KythoriDesktop.xcodeproj and build the KythoriDesktop scheme. Use the app named Athena. The separate KythoriProbe target runs developer tests. The older standalone build.sh intentionally builds the minimal Apple-only version without SwiftMath or MLX.
-- Model data comes from https://huggingface.co/mlx-community/Qwen3-VL-2B-Instruct-4bit . The development copy uses revision 9c4f5209e57b31f4b9dfba735de3fb983739c9cc. The 1,782,040,921-byte weight file is bundled into the app. Build tools require internet on first setup. The app code uses local files for inference. No hosted inference endpoint, web browsing, live weather or live business listings are included.
-- Dependencies include https://github.com/ml-explore/mlx-swift-lm , https://github.com/huggingface/swift-transformers and https://github.com/mgriebling/SwiftMath . Check model and dependency license requirements before distribution.
+```sh
+python3 prepare_mac_model.py
+bash stage_combo.sh
+```
 
-## Using Chat
+The first command downloads the 4B model and a small helper model that speeds up replies. The second checks both and stages them with the `r7control` adapter, which is in the repo.
 
-The installed Mac app (`Source/install_mac.sh`) uses Qwen3.5-4B, four bits, plus a small MTP helper that speeds up replies; `Source/prepare_mac_model.py` fetches both from mlx-community (Apache-2.0). Build 20 uses the same r7control adapter and 4B model on iPhone and Mac. The 2B model is for the legacy setup and developer probe.
+- **iPhone:** open `Kythori.xcodeproj`, choose the Kythori scheme and choose Archive from the Product menu. `bash archive.sh` also checks the bundled files and signature.
+- **Mac:** run `bash install_mac.sh`, or open `KythoriDesktop.xcodeproj` and build the KythoriDesktop scheme. The app is named Athena.
 
-Select Qwen to use the bundled model. It accepts text and a photo. It loads lazily. Under memory or thermal pressure, or if initialization fails, it can fall back to Apple's on-device model. The composer shows the preferred engine. Read each answer's label for the actual path. The Apple path uses optical character recognition only. The iPhone Plus menu and Mac toolbar let you switch engines. The Science quiz mode still uses Apple. New conversations reset to Chat.
+`build.sh` builds an older, smaller version that uses only Apple's model. You only need XcodeGen to regenerate the project files.
 
-Chat uses a calculator for standalone expressions, presents local listings directly and provides checked context or source text to the model when available. A failed generation can show a labeled local result or a guided exercise instead. Vector lab is a separate, limited four-step exercise. File search returns excerpts. Ask files limits the model to matching passages. The outputs can still be wrong. Local place results are incomplete and use approximate centers. See DATA.md for coverage and import format.
+## Models
 
-Prior messages have a bounded context. For simple text follow-ups a completed session can be reused when the previous reply ID and instructions match and the character budget allows. Otherwise the engine reconstructs recent user and assistant turns. Long responses can end at the 1,024-token limit. Use Continue answer or ask for more. Diagrams support 2D vectors and short flow charts. Math is a subset of LaTeX. Unsupported formulas can render poorly.
+| Model | Used for |
+| --- | --- |
+| Qwen3.5-4B, 4-bit, with the `r7control` adapter | iPhone and Mac since build 20 |
+| [Qwen3-VL-2B-Instruct, 4-bit](https://huggingface.co/mlx-community/Qwen3-VL-2B-Instruct-4bit) at revision `9c4f5209e57b31f4b9dfba735de3fb983739c9cc` (1,782,040,921 bytes) | the older setup and the developer probe |
+| Apple's on-device model | fallback, and Science quiz mode |
 
-One attached photo is resized locally. Explicit references to a photo can reuse an attachment within six recent messages. Chat JSON including JPEGs persists under Application Support/KythoriLocal. It has no extra app-level encryption. Sharing exports text and sources. Clearing file excerpts does not erase messages, attachments or imported place packs.
+The Qwen3.5 model and its helper come from mlx-community under Apache-2.0. The apps also use [mlx-swift-lm](https://github.com/ml-explore/mlx-swift-lm), [swift-transformers](https://github.com/huggingface/swift-transformers) and [SwiftMath](https://github.com/mgriebling/SwiftMath). Check the model and library licenses before you distribute a build.
 
-## Verification
+## Using chat
 
-Run node Tests/tutor.cjs for prompt and arithmetic regressions, and python3 Tests/check_packaging.py for a packaging fixture. The fixture uses dummy bytes. On Mac run swiftc -j 1 Shared/*.swift Tests/Test.swift -o test && ./test and swiftc -j 1 Shared/{Search,Places}.swift Tests/PlacesCheck.swift -o places && ./places from Source. Tests are not proof of general accuracy.
+Qwen accepts text and one photo at a time. If it can't load, or the device is short on memory or too hot, Athena can switch to Apple's model, which only reads text in photos. The label on each answer says which model wrote it. You can switch models from the Plus menu on iPhone or the toolbar on Mac.
 
-KythoriProbe starts fresh conversations in a temporary directory. It writes KythoriChatProbe.json in the user's Application Support folder. Fields are requested engine, question, route label, answer, elapsed milliseconds and first text milliseconds. A dash means there was no measured generated text. Inspect the actual route before comparing. The runner stops at serious thermal pressure and cannot measure iPhone speed. Reject fabricated live claims and separately assess factual correctness, relevance and following instructions. Test with airplane mode and Wi-Fi disabled on a physical device before claiming full device support.
+- A calculator handles standalone arithmetic. Local listings are shown directly, without the model.
+- **File search** returns excerpts. **Ask files** answers from matching passages only.
+- **Vector lab** is a separate four-step exercise.
+- Diagrams support 2D vectors and short flow charts. Math supports part of LaTeX, and some formulas render badly.
+- Replies stop at 1,024 tokens. Use **Continue answer** for more.
+- Follow-up questions can use a photo from the last six messages. Older messages drop out of the model's context.
 
-## Development and evaluation
+Answers can be wrong. Local place results are incomplete and use approximate locations. [DATA.md](DATA.md) describes the coverage and import format.
 
-Start with Source/Tests/AppEval, which tests the real engine offline. Build 14 uses the original Qwen weights; the fitted layer from Lab 12 lowered chat accuracy and is no longer used. Install on this Mac with `bash Source/install_mac.sh`.
+Chats and photos are saved as JSON in `Application Support/KythoriLocal`. The app adds no encryption of its own. Sharing a chat exports its text and sources. Clearing file excerpts does not delete messages, attachments or imported place packs.
 
-From Source, run node Tests/tutor.cjs, node Tests/clock.cjs, node Tests/retrieval.cjs and node Tests/performance.cjs. Run node Tests/fit-context.cjs to rebuild the auxiliary retrieval model. Test inputs are synthetic. Treat any examples that affected development as regression tests.
+## Test
 
-The Probe executable runs the same 18 questions for Qwen and Apple followed by 27 additional Qwen audit turns. Outputs are in Application Support as KythoriChatProbe.json and AthenaAudit.json. Run node Tests/chat-report.cjs ../Evaluation/DeviceRuns.json --review to view the recorded paired comparison. Fields after the first six are cache status, visible Qwen output re-encoded with the tokenizer after generation, and sampling mode. Copy results before repeating a mode.
+Run these from `Source`:
 
-The 1.7 GB model is omitted from the ZIP. Stage it before building as described above. The end-user app includes the model when built with these resources. Avoid pasting credentials into the project or committing model data. Legacy standalone scripts are for the older minimal Apple-only target.
+```sh
+node Tests/tutor.cjs
+node Tests/clock.cjs
+node Tests/retrieval.cjs
+node Tests/performance.cjs
+python3 Tests/check_packaging.py
+swiftc -j 1 Shared/*.swift Tests/Test.swift -o test && ./test
+swiftc -j 1 Shared/{Search,Places}.swift Tests/PlacesCheck.swift -o places && ./places
+```
+
+`Tests/AppEval` tests the real engine offline. `node Tests/fit-context.cjs` rebuilds the retrieval model. Test inputs are synthetic, and passing tests don't show that answers are accurate in general.
+
+### Compare the models
+
+The KythoriProbe target asks Qwen and Apple's model the same 18 questions, then gives Qwen 27 more. It writes `KythoriChatProbe.json` and `AthenaAudit.json` to Application Support. Copy them before you run it again.
+
+Each result has the requested model, question, answer label, answer, total time and time to first text in milliseconds. A dash means no generated text was measured. Check the label before you compare, because the app may have switched models. The probe stops if the Mac gets too hot, and it can't measure iPhone speed.
+
+To view the recorded comparison:
+
+```sh
+node Tests/chat-report.cjs ../Evaluation/DeviceRuns.json --review
+```
